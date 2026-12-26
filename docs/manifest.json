@@ -1,0 +1,46 @@
+{
+    "app":  "SliceIt",
+    "version":  "2.2.0",
+    "released":  "2026-12-26",
+    "siteUrl":  "https://Master202p-dev.github.io/SliceIt/",
+    "repoUrl":  "https://github.com/Master202p-dev/SliceIt",
+    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe",
+    "installerSize":  370176,
+    "installerSha256":  "8ea232b78af97f61003b1b3c20ac2dca2f952f2d7db7242f6f786e691f73338e",
+    "notes":  [
+                  "Полная поддержка двух языков: Русский (основной) + English в установщике, приложении, иконках папок и на сайте",
+                  "Экран выбора языка первым шагом в установщике SliceItSetup.exe с автоматической передачей в приложение",
+                  "Мгновенный переключатель RU | EN в шапке окна SliceIt без перезапуска"
+              ],
+    "notes_en":  [
+                     "Full bilingual support: Russian (primary) + English across installer, app, calendar folder icons, and website",
+                     "Step-1 language picker in SliceItSetup.exe automatically carried over to SliceIt",
+                     "Instant RU | EN language switcher in the SliceIt title bar with zero restart"
+                 ],
+    "files":  [
+                  {
+                      "name":  "SliceIt.exe",
+                      "sha256":  "18da335a38d541c35cad12429ec36e766b6befe009b80c751a264c8a3d8c49aa",
+                      "size":  200704,
+                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceIt.exe",
+                      "required":  true
+                  }
+              ],
+    "obsoleteFiles":  [
+                          "SliceIt.exe.old",
+                          "SliceIt.pdb",
+                          "SliceIt.exe.config",
+                          "SliceIt.vshost.exe",
+                          "SliceIt.vshost.exe.config",
+                          "SliceIt_old.exe",
+                          "sliceit_progress.txt",
+                          "update.tmp"
+                      ],
+    "obsoletePatterns":  [
+                             "SliceIt_*.exe",
+                             "SliceItSetup_*.exe",
+                             "*.sliceit.tmp",
+                             "*.sliceit.part",
+                             "*.sliceit.bak"
+                         ]
+}

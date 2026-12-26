@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SliceIt — Умная нарезка видео в стиле Apple</title>
+<meta name="description" content="SliceIt — быстрое бесплатное open-source приложение (RU / EN) для нарезки больших видео под лимит ГБ, сортировки по датам с иконками-календарями и умным апдейтером.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+:root {
+  --bg: #090c14;
+  --surface: rgba(255, 255, 255, 0.065);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-bright: rgba(255, 255, 255, 0.22);
+  --text: #f5f7fc;
+  --muted: rgba(235, 240, 255, 0.62);
+  --dim: rgba(235, 240, 255, 0.4);
+  --blue: #0A84FF;
+  --blue-light: #5AC8FA;
+  --purple: #BF5AF2;
+  --green: #34C759;
+  --green-light: #7EE29A;
+  --amber: #FFD60A;
+  --red: #FF453A;
+  --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.aurora { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.42;
+  will-change: transform; animation: drift 18s ease-in-out infinite alternate;
+}
+.orb-1 { width: 620px; height: 620px; background: radial-gradient(circle, #0A84FF, transparent 70%); top: -220px; left: -160px; }
+.orb-2 { width: 680px; height: 680px; background: radial-gradient(circle, #BF5AF2, transparent 70%); bottom: -260px; right: -200px; animation-delay: -7s; }
+.orb-3 { width: 420px; height: 420px; background: radial-gradient(circle, #30D158, transparent 70%); top: 45%; left: 55%; opacity: 0.16; animation-delay: -12s; }
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(32px, -28px, 0) scale(1.06); }
+  100% { transform: translate3d(-24px, 36px, 0) scale(0.96); }
+}
+
+.container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+header {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: rgba(11, 14, 24, 0.72);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.nav { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.brand {
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text);
+  font-weight: 700; font-size: 17px; letter-spacing: -0.02em;
+}
+.brand img { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 4px 14px rgba(10,132,255,0.35); }
+.brand-ver {
+  font-size: 11px; font-weight: 600; color: #6CB6FF; background: rgba(10,132,255,0.2);
+  border: 1px solid rgba(10,132,255,0.35); padding: 2px 8px; border-radius: 99px;
+}
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-links a {
+  color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500;
+  padding: 7px 11px; border-radius: 9px; transition: color .2s, background .2s;
+}
+.nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+/* Apple RU | EN pill toggle */
+.lang-toggle {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 2px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px;
+}
+.lang-thumb {
+  position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+  border-radius: 7.5px; background: linear-gradient(180deg, #3399FF, #0A78EE);
+  box-shadow: 0 3px 10px rgba(10,132,255,0.45);
+  transition: transform 0.34s var(--spring); pointer-events: none;
+}
+.lang-btn {
+  position: relative; z-index: 1; border: 0; background: transparent; color: rgba(255,255,255,0.68);
+  font: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 10px; cursor: pointer;
+  transition: color .2s; letter-spacing: 0.03em;
+}
+.lang-btn.active { color: #fff; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font-family: inherit; font-weight: 600; font-size: 15px; border-radius: 14px;
+  padding: 13px 22px; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  transition: transform 0.32s var(--spring), background 0.2s, box-shadow 0.25s, border-color 0.2s;
+  user-select: none;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(0.955); }
+.btn-primary {
+  background: linear-gradient(180deg, #3A9BFF 0%, #0A7AF0 100%);
+  color: #fff; border-color: rgba(255,255,255,0.22);
+  box-shadow: 0 10px 30px rgba(10,132,255,0.38), inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.btn-primary:hover { box-shadow: 0 14px 36px rgba(10,132,255,0.52), inset 0 1px 0 rgba(255,255,255,0.35); }
+.btn-glass { background: rgba(255,255,255,0.09); color: #fff; border-color: rgba(255,255,255,0.16); }
+.btn-glass:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.26); }
+.btn-sm { font-size: 13px; padding: 8px 14px; border-radius: 10px; }
+
+.hero {
+  padding: 68px 0 56px;
+  display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center;
+}
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600;
+  padding: 5px 12px; border-radius: 99px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: var(--muted);
+}
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+h1 { font-size: clamp(36px, 5vw, 54px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.06; margin-bottom: 18px; }
+.grad-text {
+  background: linear-gradient(125deg, #7AD4FF 0%, #2C93FF 45%, #D08BFF 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { font-size: 17px; color: var(--muted); max-width: 500px; margin-bottom: 28px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.meta-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: var(--dim); }
+.sha-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted);
+  cursor: pointer; transition: background .2s, border-color .2s;
+}
+.sha-chip:hover { background: rgba(255,255,255,0.11); border-color: rgba(90,200,250,0.45); color: #fff; }
+
+.app-stage { position: relative; }
+.stage-tabs {
+  display: inline-flex; padding: 3px; border-radius: 11px; margin-bottom: 12px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+}
+.stage-tab {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
+  padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: background .2s, color .2s;
+}
+.stage-tab.active { background: rgba(10,132,255,0.9); color: #fff; box-shadow: 0 4px 14px rgba(10,132,255,0.35); }
+
+.mac-window {
+  background: linear-gradient(155deg, rgba(38,48,86,0.78), rgba(20,24,38,0.88) 55%, rgba(52,30,82,0.78));
+  backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.18); border-radius: 22px;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.22);
+  overflow: hidden; transition: transform 0.35s var(--ease);
+}
+.mac-titlebar {
+  height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.traffic { display: flex; gap: 7px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot-r { background: #FF5F57; } .dot-y { background: #FEBC2E; } .dot-g { background: #28C840; }
+.mac-title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; opacity: 0.9; }
+.mac-title img { width: 16px; height: 16px; border-radius: 4px; }
+.mac-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.glass-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.11); border-radius: 15px; padding: 12px 14px; }
+.sim-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.sim-cap { font-size: 10px; font-weight: 600; color: var(--dim); letter-spacing: 0.04em; }
+.sim-val { font-size: 16px; font-weight: 700; margin-top: 1px; }
+.sim-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 11px; background: rgba(255,255,255,0.05); margin-top: 6px; }
+.sim-tile { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; background: linear-gradient(135deg, #5E5CE6, #0A84FF); font-size: 13px; }
+.sim-tile.ok { background: #30B350; }
+.sim-name { font-size: 12.5px; font-weight: 600; }
+.sim-info { font-size: 11px; color: var(--muted); }
+.sim-pill { margin-left: auto; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(10,132,255,0.22); color: #6CB6FF; white-space: nowrap; }
+.sim-pill.ok { background: rgba(52,199,89,0.2); color: var(--green-light); }
+
+.seg-wrap { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(255,255,255,0.08); border-radius: 10px; padding: 3px; }
+.seg-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(20% - 1.2px);
+  border-radius: 7.5px; background: linear-gradient(180deg, #3399FF, #0A78EE);
+  box-shadow: 0 4px 14px rgba(10,132,255,0.45);
+  transition: transform 0.38s var(--spring); pointer-events: none;
+}
+.seg-btn { position: relative; z-index: 1; border: 0; background: transparent; color: rgba(255,255,255,0.72); font: inherit; font-size: 12px; font-weight: 600; padding: 6px 0; cursor: pointer; transition: color .2s; }
+.seg-btn.active { color: #fff; }
+
+.ios-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px; }
+.ios-row + .ios-row { border-top: 1px solid rgba(255,255,255,0.08); margin-top: 6px; padding-top: 10px; }
+.ios-title { font-size: 13px; font-weight: 500; }
+.ios-sub { font-size: 11px; color: var(--dim); }
+.ios-switch {
+  width: 44px; height: 26px; border-radius: 99px; border: 0; cursor: pointer; position: relative;
+  background: rgba(255,255,255,0.22); transition: background 0.25s; flex-shrink: 0;
+}
+.ios-switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); transition: transform 0.34s var(--spring);
+}
+.ios-switch.on { background: var(--green); }
+.ios-switch.on::after { transform: translateX(18px); }
+
+.real-shot { display: none; width: 100%; border-radius: 20px; border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 30px 90px rgba(0,0,0,0.6); }
+.real-shot.show { display: block; }
+.mac-window.hide { display: none; }
+
+section { padding: 64px 0; }
+.sec-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 8px; }
+.sec-title { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+.sec-desc { font-size: 16px; color: var(--muted); max-width: 640px; margin-bottom: 34px; }
+
+.bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px;
+  backdrop-filter: blur(16px); transition: transform 0.35s var(--spring), border-color 0.25s, background 0.25s;
+}
+.card:hover { transform: translateY(-4px); border-color: var(--border-bright); background: rgba(255,255,255,0.09); }
+.icon-box { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; margin-bottom: 16px; }
+.ib-blue { background: rgba(10,132,255,0.2); border: 1px solid rgba(10,132,255,0.35); color: #6CB6FF; }
+.ib-green { background: rgba(52,199,89,0.2); border: 1px solid rgba(52,199,89,0.35); color: var(--green-light); }
+.ib-purple { background: rgba(191,90,242,0.2); border: 1px solid rgba(191,90,242,0.35); color: #DB9CFF; }
+.ib-amber { background: rgba(255,214,10,0.18); border: 1px solid rgba(255,214,10,0.32); color: var(--amber); }
+.card h3 { font-size: 17px; font-weight: 700; margin-bottom: 7px; letter-spacing: -0.01em; }
+.card p { font-size: 14px; color: var(--muted); }
+
+.updater-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: center; }
+.scan-panel { background: rgba(16,20,34,0.82); border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+.scan-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.scan-list { display: flex; flex-direction: column; gap: 8px; }
+.scan-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.07); font-size: 13px;
+  transition: transform 0.3s var(--spring), background 0.25s, border-color 0.25s;
+}
+.scan-item.active-step { background: rgba(10,132,255,0.14); border-color: rgba(10,132,255,0.4); transform: translateX(4px); }
+.scan-file { display: flex; align-items: center; gap: 9px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.b-green { background: rgba(52,199,89,0.2); color: var(--green-light); }
+.b-blue { background: rgba(10,132,255,0.24); color: #6CB6FF; }
+.b-red { background: rgba(255,69,58,0.22); color: #FF8A80; }
+
+.vlog-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.flt-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font: inherit; font-size: 13px; font-weight: 600; padding: 7px 15px; border-radius: 99px;
+  cursor: pointer; transition: all 0.22s var(--ease);
+}
+.flt-btn:hover { color: #fff; border-color: var(--border-bright); }
+.flt-btn.active { background: var(--blue); border-color: rgba(255,255,255,0.25); color: #fff; box-shadow: 0 6px 20px rgba(10,132,255,0.35); }
+
+.vlog-list { display: flex; flex-direction: column; gap: 18px; }
+.vlog-post { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px 28px; backdrop-filter: blur(18px); transition: border-color 0.25s; }
+.vlog-post:hover { border-color: var(--border-bright); }
+.vlog-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.vlog-ver { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; background: linear-gradient(135deg, rgba(10,132,255,0.32), rgba(191,90,242,0.3)); border: 1px solid rgba(90,200,250,0.35); color: #fff; }
+.vlog-date { font-size: 12.5px; color: var(--dim); font-weight: 500; }
+.vlog-post h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
+.vlog-story { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; padding-left: 14px; border-left: 2px solid rgba(10,132,255,0.5); }
+.vlog-items { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.vlog-items li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.8px; color: rgba(245,247,252,0.88); }
+.tag-mini { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 6px; margin-top: 2px; flex-shrink: 0; }
+.t-new { background: rgba(10,132,255,0.24); color: #6CB6FF; }
+.t-perf { background: rgba(191,90,242,0.24); color: #DF9EFF; }
+.t-fix { background: rgba(52,199,89,0.22); color: var(--green-light); }
+
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s var(--ease), transform 0.75s var(--spring); }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 24px); opacity: 0;
+  background: rgba(28, 30, 42, 0.95); border: 1px solid rgba(255,255,255,0.18);
+  padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #fff;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5); pointer-events: none; z-index: 100;
+  transition: transform 0.38s var(--spring), opacity 0.25s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+footer { border-top: 1px solid rgba(255,255,255,0.08); padding: 36px 0 48px; color: var(--dim); font-size: 13px; }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.foot-links { display: flex; gap: 18px; }
+.foot-links a { color: var(--muted); text-decoration: none; }
+.foot-links a:hover { color: #fff; }
+code {
+  font-family: ui-monospace, Consolas, monospace; font-size: 0.88em;
+  background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.1);
+  color: #bfe0ff; padding: 1px 6px; border-radius: 6px;
+}
+
+@media (max-width: 920px) {
+  .hero, .updater-grid { grid-template-columns: 1fr; }
+  .bento { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="aurora">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="assets/icon.png" alt="SliceIt">
+      <span>SliceIt</span>
+      <span class="brand-ver" id="navVer">v2.2.0</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features" data-i18n="nav_features">Возможности</a>
+      <a href="#updater" data-i18n="nav_updater">Умный апдейтер</a>
+      <a href="#vlog" data-i18n="nav_vlog">Влог обновлений</a>
+      <a href="#opensource">Open Source</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <div class="lang-thumb" id="langThumb"></div>
+        <button class="lang-btn active" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a id="navDl" href="#download" class="btn btn-primary btn-sm" data-i18n="nav_dl">Скачать</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero" id="download">
+    <div class="reveal">
+      <div class="pill-row">
+        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.2.0 · Windows 10 / 11</span></span>
+        <span class="pill">RU / EN · Open Source</span>
+      </div>
+      <h1 id="heroH1">Нарезай большие видео.<br><span class="grad-text">Красиво и без потерь.</span></h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        SliceIt режет гигабайтные записи ровно под нужный лимит ГБ за секунды (без перекодирования), раскладывает их по папкам-календарям и обновляется умным инкрементальным апдейтером.
+      </p>
+      <div class="cta-row">
+        <a id="btnDownload" href="#" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="dlLabel" data-i18n="dl_btn">Скачать SliceItSetup.exe</span>
+        </a>
+        <a id="btnRepo" href="#opensource" class="btn btn-glass">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.16v3.2c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span data-i18n="btn_code">Открытый код</span>
+        </a>
+      </div>
+      <div class="meta-strip">
+        <span id="metaSize">~330 КБ · Умный установщик (RU / EN)</span>
+        <span class="sha-chip" id="shaChip" title="Copy SHA-256">SHA-256: <span id="shaShort">…</span></span>
+      </div>
+    </div>
+
+    <!-- Interactive Apple Window Simulator / Real Screenshot -->
+    <div class="app-stage reveal">
+      <div class="stage-tabs">
+        <button class="stage-tab active" data-stage="sim" data-i18n="tab_sim">Интерактивное демо</button>
+        <button class="stage-tab" data-stage="shot" data-i18n="tab_shot">Живой скриншот v2.2</button>
+      </div>
+
+      <div class="mac-window" id="simWindow">
+        <div class="mac-titlebar">
+          <div class="traffic"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <div class="mac-title"><img src="assets/icon.png" alt=""> SliceIt</div>
+          <span style="font-size:11px;color:var(--green-light);opacity:.85" id="simModeBadge">Stream Copy</span>
+        </div>
+        <div class="mac-body">
+          <div class="glass-card">
+            <div class="sim-stats">
+              <div><div class="sim-cap" data-i18n="sim_size">ОБЪЁМ</div><div class="sim-val" id="simSizeVal">11,4 ГБ</div></div>
+              <div><div class="sim-cap" data-i18n="sim_dur">ДЛИТЕЛЬНОСТЬ</div><div class="sim-val">01:38:20</div></div>
+              <div><div class="sim-cap" data-i18n="sim_parts">ЧАСТЕЙ</div><div class="sim-val" id="simParts">5</div></div>
+            </div>
+            <div class="sim-row">
+              <div class="sim-tile">🎬</div>
+              <div>
+                <div class="sim-name">gameplay_4k_hdr.mp4</div>
+                <div class="sim-info" id="simFile1">2026-12-26 · 10,8 ГБ · ~4 ч.</div>
+              </div>
+              <span class="sim-pill" data-i18n="sim_queued">В очереди</span>
+            </div>
+            <div class="sim-row">
+              <div class="sim-tile ok">✓</div>
+              <div>
+                <div class="sim-name">intro_clip.mov</div>
+                <div class="sim-info" id="simFile2">2026-12-26 · 620 МБ · копия</div>
+              </div>
+              <span class="sim-pill ok" data-i18n="sim_copied">Скопировано</span>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;">
+              <span data-i18n="sim_max">Максимум на часть</span>
+              <strong id="simLimitText" style="color:#6CB6FF">3.5 ГБ</strong>
+            </div>
+            <div class="seg-wrap" id="segWrap">
+              <div class="seg-thumb" id="segThumb"></div>
+              <button class="seg-btn" data-idx="0" data-gb="0.5">0.5 ГБ</button>
+              <button class="seg-btn" data-idx="1" data-gb="1">1 ГБ</button>
+              <button class="seg-btn" data-idx="2" data-gb="2">2 ГБ</button>
+              <button class="seg-btn active" data-idx="3" data-gb="3.5">3.5 ГБ</button>
+              <button class="seg-btn" data-idx="4" data-gb="4">4 ГБ</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="ios-row">
+              <div><div class="ios-title" data-i18n="sim_date_t">Папки по дате с иконкой</div><div class="ios-sub" id="simDateSub">Папка 2026-12-26 · 2026-12-26_001.mp4</div></div>
+              <button class="ios-switch on" id="swDate" aria-label="Date folders"></button>
+            </div>
+            <div class="ios-row">
+              <div><div class="ios-title" data-i18n="sim_gpu_t">Точная нарезка (GPU NVENC)</div><div class="ios-sub">10-bit safe · -hwaccel auto</div></div>
+              <button class="ios-switch" id="swGpu" aria-label="GPU"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <img src="assets/preview-app.png" alt="SliceIt 2.2 Screenshot" class="real-shot" id="realShot">
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="reveal">
+      <div class="sec-eyebrow" data-i18n="feat_eye">Почему SliceIt</div>
+      <h2 class="sec-title" data-i18n="feat_title">Быстрый как диск. Красивый как macOS.</h2>
+      <p class="sec-desc" data-i18n="feat_desc">Никакого Electron и сотен мегабайт оперативки — нативный C# / WPF, который весит меньше 200 КБ, говорит на русском и английском и уважает твои оригиналы.</p>
+    </div>
+    <div class="bento">
+      <div class="card reveal">
+        <div class="icon-box ib-blue">⚡</div>
+        <h3 data-i18n="f1_t">Нарезка без перекодирования</h3>
+        <p data-i18n="f1_d">Упаковывает части максимально плотно под заданный лимит ГБ через stream copy. 10 ГБ режется за секунды с 100% оригинальным качеством.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-box ib-green">📅</div>
+        <h3 data-i18n="f2_t">Папки-календари по датам</h3>
+        <p data-i18n="f2_d">Автоматически раскладывает видео по дате съёмки и рисует для каждой папки уникальную сезонную иконку-календарь (RU и EN) прямо в Проводнике Windows.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-box ib-purple">🚀</div>
+        <h3 data-i18n="f3_t">4-поточный анализ и GPU</h3>
+        <p id="f3_d">Параллельный <code>ffprobe</code> мгновенно сканирует до 50 файлов, а GPU-режим (NVENC) поддерживает аппаратное декодирование и 10-битные исходники.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-box ib-amber">🛡️</div>
+        <h3 data-i18n="f4_t">Оригиналы неприкосновенны</h3>
+        <p data-i18n="f4_d">Исходные видео только читаются. До запуска SliceIt проверяет свободное место на диске, а при отмене аккуратно удаляет только недоделанные части.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-box ib-blue">🌐</div>
+        <h3 data-i18n="f5_t">Русский + English везде</h3>
+        <p data-i18n="f5_d">Выбирай язык на первом экране установщика или переключай RU | EN в один клик прямо в шапке окна SliceIt без перезапуска.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-box ib-green">🔄</div>
+        <h3 data-i18n="f6_t">Умный апдейтер (Open Source)</h3>
+        <p data-i18n="f6_d">Сверяет SHA-256 установленных файлов, докачивает только изменившееся и никогда не трогает твои видео, фото и документы в папке.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SMART UPDATER -->
+  <section id="updater">
+    <div class="updater-grid">
+      <div class="reveal">
+        <div class="sec-eyebrow" data-i18n="upd_eye">Открытый установщик и апдейтер</div>
+        <h2 class="sec-title" data-i18n="upd_title">Проверяет файлы. Качает только нужное. Бережёт твои медиа.</h2>
+        <p class="sec-desc" style="margin-bottom:20px;" id="upd_desc">
+          При каждом обновлении <code>SliceItSetup.exe</code> сначала сканирует папку установки, сверяет SHA-256 и классифицирует каждый лишний файл по строгим правилам безопасности:
+        </p>
+        <ul class="vlog-items" style="margin-bottom:24px;">
+          <li><span class="tag-mini t-new">SHA-256</span><span data-i18n="upd_b1">Если файл уже актуальной версии — скачивание пропускается полностью.</span></li>
+          <li><span class="tag-mini t-fix" data-i18n="upd_t2">ЗАЩИТА</span><span id="upd_b2">Любые видео (MP4, MKV, MOV…), фото (JPG, PNG, RAW…), аудио, документы и подпапки с нарезками <strong>никогда не удаляются</strong>.</span></li>
+          <li><span class="tag-mini t-perf" data-i18n="upd_t3">ОЧИСТКА</span><span id="upd_b3">Удаляются только подтверждённые устаревшие артефакты прошлых версий SliceIt (<code>.pdb</code>, <code>SliceIt_old.exe</code>, временные файлы).</span></li>
+        </ul>
+        <button class="btn btn-glass btn-sm" id="btnReplayScan" data-i18n="upd_replay">↻ Повторить симуляцию проверки</button>
+      </div>
+
+      <div class="scan-panel reveal">
+        <div class="scan-head">
+          <strong style="font-size:13.5px;" data-i18n="scan_head">Ревизия папки установки</strong>
+          <span class="badge b-green" id="scanStatus">SHA-256 · Безопасно</span>
+        </div>
+        <div class="scan-list" id="scanList">
+          <div class="scan-item"><span class="scan-file">⚙ SliceIt.exe</span><span class="badge b-blue" data-i18n="sc_1">Обновлён (SHA-256 ✓)</span></div>
+          <div class="scan-item"><span class="scan-file">🎬 vacation_4k.mp4</span><span class="badge b-green" data-i18n="sc_2">Видео · защищено</span></div>
+          <div class="scan-item"><span class="scan-file">🖼️ cover_photo.jpg</span><span class="badge b-green" data-i18n="sc_3">Фото · защищено</span></div>
+          <div class="scan-item"><span class="scan-file">📁 2026-12-26/</span><span class="badge b-green" data-i18n="sc_4">Папка · не тронута</span></div>
+          <div class="scan-item"><span class="scan-file">🧹 SliceIt_old.exe</span><span class="badge b-red" data-i18n="sc_5">Старый файл · удалён</span></div>
+          <div class="scan-item"><span class="scan-file">🧹 sliceit_progress.txt</span><span class="badge b-red" data-i18n="sc_6">Временный · удалён</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVLOG / VLOG -->
+  <section id="vlog">
+    <div class="reveal">
+      <div class="sec-eyebrow" data-i18n="vlog_eye">Влог обновлений</div>
+      <h2 class="sec-title" data-i18n="vlog_title">История релизов и разработки</h2>
+      <p class="sec-desc" data-i18n="vlog_desc">Каждое обновление публикуется открыто — с подробным разбором улучшений, исправленных багов и проверенными хешами.</p>
+    </div>
+    <div class="vlog-filters reveal">
+      <button class="flt-btn active" data-flt="all" data-i18n="flt_all">Все выпуски</button>
+      <button class="flt-btn" data-flt="design" data-i18n="flt_design">Дизайн</button>
+      <button class="flt-btn" data-flt="perf" data-i18n="flt_perf">Скорость</button>
+      <button class="flt-btn" data-flt="fix" data-i18n="flt_fix">Исправления</button>
+    </div>
+    <div class="vlog-list" id="vlogList"></div>
+  </section>
+
+  <!-- OPEN SOURCE -->
+  <section id="opensource">
+    <div class="card reveal" style="padding:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;">
+      <div style="max-width:640px;">
+        <div class="sec-eyebrow">100% Open Source · MIT License</div>
+        <h2 class="sec-title" style="font-size:28px;margin-bottom:8px;" data-i18n="os_title">Весь код приложения и установщика открыт</h2>
+        <p style="color:var(--muted);font-size:14.5px;" id="os_desc">
+          Сборка происходит стандартным компилятором .NET без скрытых бинарников. Ты можешь проверить логику классификатора файлов в <code>src/Installer.cs</code> или собрать оба <code>.exe</code> одной командой <code>.\build.ps1</code>.
+        </p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a id="btnSource" href="#" class="btn btn-primary" data-i18n="os_gh">Открыть GitHub</a>
+        <a id="btnReleases" href="#" class="btn btn-glass" data-i18n="os_rel">Все релизы</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot-row">
+    <div data-i18n="foot_copy">© 2026 SliceIt by Master202p · Open Source (MIT) · Сделано для быстрой и бережной работы с видео.</div>
+    <div class="foot-links">
+      <a href="#features" data-i18n="nav_features">Возможности</a>
+      <a href="#updater" data-i18n="foot_upd">Апдейтер</a>
+      <a href="#vlog" data-i18n="foot_vlog">Влог</a>
+      <a id="footRepo" href="#opensource">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Скопировано</div>
+
+<script>
+const I18N = {
+  ru: {
+    page_title: "SliceIt — Умная нарезка видео в стиле Apple",
+    nav_features: "Возможности", nav_updater: "Умный апдейтер", nav_vlog: "Влог обновлений", nav_dl: "Скачать",
+    hero_h1: 'Нарезай большие видео.<br><span class="grad-text">Красиво и без потерь.</span>',
+    hero_sub: "SliceIt режет гигабайтные записи ровно под нужный лимит ГБ за секунды (без перекодирования), раскладывает их по папкам-календарям и обновляется умным инкрементальным апдейтером.",
+    dl_btn: "Скачать SliceItSetup.exe", btn_code: "Открытый код",
+    tab_sim: "Интерактивное демо", tab_shot: "Живой скриншот v2.2",
+    sim_size: "ОБЪЁМ", sim_dur: "ДЛИТЕЛЬНОСТЬ", sim_parts: "ЧАСТЕЙ", sim_queued: "В очереди", sim_copied: "Скопировано",
+    sim_max: "Максимум на часть", sim_date_t: "Папки по дате с иконкой", sim_gpu_t: "Точная нарезка (GPU NVENC)",
+    feat_eye: "Почему SliceIt", feat_title: "Быстрый как диск. Красивый как macOS.",
+    feat_desc: "Никакого Electron и сотен мегабайт оперативки — нативный C# / WPF, который весит меньше 200 КБ, говорит на русском и английском и уважает твои оригиналы.",
+    f1_t: "Нарезка без перекодирования", f1_d: "Упаковывает части максимально плотно под заданный лимит ГБ через stream copy. 10 ГБ режется за секунды с 100% оригинальным качеством.",
+    f2_t: "Папки-календари по датам", f2_d: "Автоматически раскладывает видео по дате съёмки и рисует для каждой папки уникальную сезонную иконку-календарь (RU и EN) прямо в Проводнике Windows.",
+    f3_t: "4-поточный анализ и GPU", f3_d: "Параллельный <code>ffprobe</code> мгновенно сканирует до 50 файлов, а GPU-режим (NVENC) поддерживает аппаратное декодирование и 10-битные исходники.",
+    f4_t: "Оригиналы неприкосновенны", f4_d: "Исходные видео только читаются. До запуска SliceIt проверяет свободное место на диске, а при отмене аккуратно удаляет только недоделанные части.",
+    f5_t: "Русский + English везде", f5_d: "Выбирай язык на первом экране установщика или переключай RU | EN в один клик прямо в шапке окна SliceIt без перезапуска.",
+    f6_t: "Умный апдейтер (Open Source)", f6_d: "Сверяет SHA-256 установленных файлов, докачивает только изменившееся и никогда не трогает твои видео, фото и документы в папке.",
+    upd_eye: "Открытый установщик и апдейтер", upd_title: "Проверяет файлы. Качает только нужное. Бережёт твои медиа.",
+    upd_desc: "При каждом обновлении <code>SliceItSetup.exe</code> сначала сканирует папку установки, сверяет SHA-256 и классифицирует каждый лишний файл по строгим правилам безопасности:",
+    upd_b1: "Если файл уже актуальной версии — скачивание пропускается полностью.",
+    upd_t2: "ЗАЩИТА", upd_b2: "Любые видео (MP4, MKV, MOV…), фото (JPG, PNG, RAW…), аудио, документы и подпапки с нарезками <strong>никогда не удаляются</strong>.",
+    upd_t3: "ОЧИСТКА", upd_b3: "Удаляются только подтверждённые устаревшие артефакты прошлых версий SliceIt (<code>.pdb</code>, <code>SliceIt_old.exe</code>, временные файлы).",
+    upd_replay: "↻ Повторить симуляцию проверки",
+    scan_head: "Ревизия папки установки", scan_safe: "SHA-256 · Безопасно", scan_check: "Проверяю SHA-256…", scan_done: "Готово · Медиа защищены ✓",
+    sc_1: "Обновлён (SHA-256 ✓)", sc_2: "Видео · защищено", sc_3: "Фото · защищено", sc_4: "Папка · не тронута", sc_5: "Старый файл · удалён", sc_6: "Временный · удалён",
+    vlog_eye: "Влог обновлений", vlog_title: "История релизов и разработки",
+    vlog_desc: "Каждое обновление публикуется открыто — с подробным разбором улучшений, исправленных багов и проверенными хешами.",
+    flt_all: "Все выпуски", flt_design: "Дизайн", flt_perf: "Скорость", flt_fix: "Исправления",
+    tag_new: "Новое", tag_perf: "Скорость", tag_fix: "Исправлено",
+    os_title: "Весь код приложения и установщика открыт",
+    os_desc: "Сборка происходит стандартным компилятором .NET без скрытых бинарников. Ты можешь проверить логику классификатора файлов в <code>src/Installer.cs</code> или собрать оба <code>.exe</code> одной командой <code>.\\build.ps1</code>.",
+    os_gh: "Открыть GitHub", os_rel: "Все релизы",
+    foot_copy: "© 2026 SliceIt by Master202p · Open Source (MIT) · Сделано для быстрой и бережной работы с видео.",
+    foot_upd: "Апдейтер", foot_vlog: "Влог",
+    sha_copied: "SHA-256 скопирован в буфер ✓",
+    unit_gb: "ГБ", unit_kb: "КБ", release_lbl: "Релиз", meta_sub: "Умный установщик (RU / EN)"
+  },
+  en: {
+    page_title: "SliceIt — Apple-Style Lossless Video Splitter",
+    nav_features: "Features", nav_updater: "Smart Updater", nav_vlog: "Devlog", nav_dl: "Download",
+    hero_h1: 'Split huge videos.<br><span class="grad-text">Fast, sleek & lossless.</span>',
+    hero_sub: "SliceIt packs multi-gigabyte recordings tightly under your target GB limit in seconds (without re-encoding), organizes them into calendar-icon folders, and stays fresh with an open-source incremental updater.",
+    dl_btn: "Download SliceItSetup.exe", btn_code: "Open Source",
+    tab_sim: "Interactive Demo", tab_shot: "Live Screenshot v2.2",
+    sim_size: "SIZE", sim_dur: "DURATION", sim_parts: "PARTS", sim_queued: "Queued", sim_copied: "Copied",
+    sim_max: "Max per part", sim_date_t: "Date folders with custom icon", sim_gpu_t: "Exact split (GPU NVENC)",
+    feat_eye: "Why SliceIt", feat_title: "As fast as your drive. As clean as macOS.",
+    feat_desc: "No Electron bloat or hundreds of megabytes of RAM — native C# / WPF under 200 KB, bilingual (Russian & English), built to protect your originals.",
+    f1_t: "Lossless Stream-Copy Splitting", f1_d: "Packs each segment tightly under your target GB limit via stream copy. Splits 10 GB in seconds with 100% original quality.",
+    f2_t: "Calendar Date Folders", f2_d: "Automatically organizes videos by recording date and renders custom seasonal calendar folder icons (EN & RU) in Windows Explorer.",
+    f3_t: "4-Thread Scan & GPU NVENC", f3_d: "Parallel <code>ffprobe</code> analyzes up to 50 files in a flash, while GPU mode supports hardware decoding and 10-bit inputs.",
+    f4_t: "Originals Never Touched", f4_d: "Source files are strictly read-only. SliceIt checks free disk space before starting and cleanly removes only incomplete parts on cancel.",
+    f5_t: "Russian + English Everywhere", f5_d: "Pick your language on Step 1 of the installer or flip RU | EN anytime in the SliceIt title bar with zero restart.",
+    f6_t: "Open-Source Smart Updater", f6_d: "Verifies SHA-256 of existing files, downloads only what changed, and strictly protects all personal videos, photos, and docs.",
+    upd_eye: "Open-Source Installer & Updater", upd_title: "Checks files first. Downloads deltas. Protects your media.",
+    upd_desc: "On every update, <code>SliceItSetup.exe</code> audits your install folder, verifies SHA-256 hashes, and classifies extra files using strict safety rules:",
+    upd_b1: "If an installed file already matches the latest SHA-256, downloading is skipped completely.",
+    upd_t2: "PROTECT", upd_b2: "Any videos (MP4, MKV, MOV…), photos (JPG, PNG, RAW…), audio, documents, and subfolders are <strong>never deleted</strong>.",
+    upd_t3: "CLEANUP", upd_b3: "Removes only verified obsolete artifacts from previous SliceIt versions (<code>.pdb</code>, <code>SliceIt_old.exe</code>, temp files).",
+    upd_replay: "↻ Replay Folder Audit Demo",
+    scan_head: "Install Folder Audit", scan_safe: "SHA-256 · Protected", scan_check: "Verifying SHA-256…", scan_done: "Done · Media protected ✓",
+    sc_1: "Updated (SHA-256 ✓)", sc_2: "Video · protected", sc_3: "Photo · protected", sc_4: "Folder · untouched", sc_5: "Old app file · removed", sc_6: "Temp file · removed",
+    vlog_eye: "Update Devlog", vlog_title: "Release History & Engineering Log",
+    vlog_desc: "Every update is published openly with detailed highlights, bug fixes, and verified SHA-256 checksums.",
+    flt_all: "All Releases", flt_design: "Design", flt_perf: "Performance", flt_fix: "Bug Fixes",
+    tag_new: "New", tag_perf: "Speed", tag_fix: "Fixed",
+    os_title: "100% Open-Source App & Installer",
+    os_desc: "Compiled with the standard Windows .NET compiler — no opaque binaries. Inspect the file-safety classifier in <code>src/Installer.cs</code> or build both <code>.exe</code> files with <code>.\\build.ps1</code>.",
+    os_gh: "View on GitHub", os_rel: "All Releases",
+    foot_copy: "© 2026 SliceIt by Master202p · Open Source (MIT) · Built for fast, safe video splitting.",
+    foot_upd: "Updater", foot_vlog: "Devlog",
+    sha_copied: "SHA-256 copied to clipboard ✓",
+    unit_gb: "GB", unit_kb: "KB", release_lbl: "Release", meta_sub: "Smart Installer (RU / EN)"
+  }
+};
+
+const FALLBACK_MANIFEST = { version: "2.2.0", released: "2026-12-26", installerSize: 340000, installerSha256: "", installerUrl: "", repoUrl: "" };
+const FALLBACK_VLOG = [];
+
+let lang = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'ru') return q;
+  try { const s = localStorage.getItem('sliceit_lang'); if (s === 'en' || s === 'ru') return s; } catch {}
+  return 'ru'; // Russian is primary default
+})();
+let curManifest = FALLBACK_MANIFEST;
+let allPosts = FALLBACK_VLOG;
+let curFilter = 'all';
+let curPresetIdx = 3, curPresetGb = 3.5;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function applyLang(newLang, save) {
+  lang = newLang === 'en' ? 'en' : 'ru';
+  document.documentElement.lang = lang;
+  if (save) { try { localStorage.setItem('sliceit_lang', lang); } catch {} }
+
+  const dict = I18N[lang];
+  document.title = dict.page_title;
+  document.getElementById('langThumb').style.transform = lang === 'en' ? 'translateX(100%)' : 'translateX(0)';
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('heroH1').innerHTML = dict.hero_h1;
+  document.getElementById('f3_d').innerHTML = dict.f3_d;
+  document.getElementById('upd_desc').innerHTML = dict.upd_desc;
+  document.getElementById('upd_b2').innerHTML = dict.upd_b2;
+  document.getElementById('upd_b3').innerHTML = dict.upd_b3;
+  document.getElementById('os_desc').innerHTML = dict.os_desc;
+  document.getElementById('scanStatus').textContent = dict.scan_safe;
+
+  // Real screenshot language switcher
+  const shot = document.getElementById('realShot');
+  shot.src = lang === 'en' ? 'assets/preview-app-en.png' : 'assets/preview-app.png';
+  shot.onerror = () => { shot.src = 'assets/preview-app.png'; };
+
+  // Segmented preset labels
+  document.querySelectorAll('.seg-btn').forEach(b => {
+    b.textContent = b.dataset.gb + ' ' + dict.unit_gb;
+  });
+  updateSimUI();
+  hydrateManifestUI();
+  renderVlog(curFilter);
+}
+
+function hydrateManifestUI() {
+  const m = curManifest;
+  const dict = I18N[lang];
+  document.getElementById('navVer').textContent = 'v' + m.version;
+  document.getElementById('heroRelease').textContent = `${dict.release_lbl} v${m.version} · Windows 10 / 11`;
+  if (m.installerSize > 0) {
+    document.getElementById('metaSize').textContent = `${Math.round(m.installerSize / 1024)} ${dict.unit_kb} · ${dict.meta_sub}`;
+  }
+  const sha = m.installerSha256 || (m.files && m.files[0] && m.files[0].sha256) || '';
+  if (sha) {
+    document.getElementById('shaShort').textContent = sha.slice(0, 14) + '…';
+    document.getElementById('shaChip').style.display = 'inline-flex';
+  }
+  const configured = m.repoUrl && !m.repoUrl.includes('YOUR_GITHUB_USERNAME');
+  if (configured) {
+    const dlUrl = m.installerUrl || (m.repoUrl + '/releases/latest');
+    const repoLink = lang === 'en' ? (m.repoUrl + '/blob/main/README.en.md') : m.repoUrl;
+    document.getElementById('btnDownload').href = dlUrl;
+    document.getElementById('navDl').href = dlUrl;
+    document.getElementById('btnRepo').href = repoLink;
+    document.getElementById('btnSource').href = repoLink;
+    document.getElementById('btnReleases').href = m.repoUrl + '/releases';
+    document.getElementById('footRepo').href = repoLink;
+    ['btnRepo','btnSource','btnReleases','footRepo'].forEach(id => document.getElementById(id).target = '_blank');
+  }
+}
+
+async function loadManifest() {
+  try {
+    const r = await fetch('manifest.json', { cache: 'no-store' });
+    if (r.ok) curManifest = await r.json();
+  } catch {}
+  hydrateManifestUI();
+}
+
+document.getElementById('shaChip').addEventListener('click', () => {
+  const sha = curManifest.installerSha256 || (curManifest.files && curManifest.files[0] && curManifest.files[0].sha256) || '';
+  if (!sha) return;
+  navigator.clipboard?.writeText(sha).then(() => showToast(I18N[lang].sha_copied)).catch(() => showToast(sha));
+});
+
+const segBtns = document.querySelectorAll('.seg-btn');
+const segThumb = document.getElementById('segThumb');
+function updateSimUI() {
+  const dict = I18N[lang];
+  segThumb.style.transform = `translateX(${curPresetIdx * 100}%)`;
+  segBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.idx) === curPresetIdx));
+  document.getElementById('simLimitText').textContent = curPresetGb + ' ' + dict.unit_gb;
+  const parts = Math.max(1, Math.ceil(10.8 / (curPresetGb * 0.97)));
+  document.getElementById('simParts').textContent = String(parts + 1);
+  document.getElementById('simSizeVal').textContent = lang === 'en' ? '11.4 GB' : '11,4 ГБ';
+  document.getElementById('simFile1').textContent = lang === 'en'
+    ? `2026-12-26 · 10.8 GB · ~${parts} parts`
+    : `2026-12-26 · 10,8 ГБ · ~${parts} ч.`;
+  document.getElementById('simFile2').textContent = lang === 'en'
+    ? '2026-12-26 · 620 MB · copy'
+    : '2026-12-26 · 620 МБ · копия';
+  const dateOn = document.getElementById('swDate').classList.contains('on');
+  document.getElementById('simDateSub').textContent = dateOn
+    ? (lang === 'en' ? 'Folder 2026-12-26 · 2026-12-26_001.mp4' : 'Папка 2026-12-26 · 2026-12-26_001.mp4')
+    : (lang === 'en' ? 'Folder gameplay_4k_hdr · gameplay_4k_hdr_001.mp4' : 'Папка gameplay_4k_hdr · gameplay_4k_hdr_001.mp4');
+}
+segBtns.forEach(b => b.addEventListener('click', () => {
+  curPresetIdx = Number(b.dataset.idx);
+  curPresetGb = Number(b.dataset.gb);
+  updateSimUI();
+}));
+document.getElementById('swDate').addEventListener('click', function() { this.classList.toggle('on'); updateSimUI(); });
+document.getElementById('swGpu').addEventListener('click', function() {
+  this.classList.toggle('on');
+  document.getElementById('simModeBadge').textContent = this.classList.contains('on') ? 'NVENC GPU' : 'Stream Copy';
+});
+
+document.querySelectorAll('.stage-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.stage-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const isShot = tab.dataset.stage === 'shot';
+    document.getElementById('simWindow').classList.toggle('hide', isShot);
+    document.getElementById('realShot').classList.toggle('show', isShot);
+  });
+});
+
+document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang, true)));
+
+function replayScan() {
+  const items = document.querySelectorAll('#scanList .scan-item');
+  const st = document.getElementById('scanStatus');
+  st.textContent = I18N[lang].scan_check;
+  items.forEach(el => el.classList.remove('active-step'));
+  items.forEach((el, i) => {
+    setTimeout(() => {
+      items.forEach(x => x.classList.remove('active-step'));
+      el.classList.add('active-step');
+      if (i === items.length - 1) {
+        setTimeout(() => { el.classList.remove('active-step'); st.textContent = I18N[lang].scan_done; }, 420);
+      }
+    }, i * 260);
+  });
+}
+document.getElementById('btnReplayScan').addEventListener('click', replayScan);
+
+function renderVlog(filter) {
+  curFilter = filter;
+  const wrap = document.getElementById('vlogList');
+  const dict = I18N[lang];
+  const tagMap = { new: [dict.tag_new, 't-new'], perf: [dict.tag_perf, 't-perf'], fix: [dict.tag_fix, 't-fix'] };
+  const list = filter === 'all' ? allPosts : allPosts.filter(p => (p.categories || []).includes(filter));
+  wrap.innerHTML = list.map(p => {
+    const title = (lang === 'en' && p.title_en) ? p.title_en : p.title;
+    const story = (lang === 'en' && p.story_en) ? p.story_en : p.story;
+    return `
+      <article class="vlog-post">
+        <div class="vlog-top"><span class="vlog-ver">v${p.version}</span><span class="vlog-date">${p.date}</span></div>
+        <h3>${title}</h3>
+        <p class="vlog-story">${story}</p>
+        <ul class="vlog-items">
+          ${(p.highlights || []).map(h => {
+            const [lbl, cls] = tagMap[h.type] || [dict.tag_new, 't-new'];
+            const txt = (lang === 'en' && h.text_en) ? h.text_en : h.text;
+            return `<li><span class="tag-mini ${cls}">${lbl}</span><span>${txt}</span></li>`;
+          }).join('')}
+        </ul>
+      </article>
+    `;
+  }).join('');
+}
+
+async function loadVlog() {
+  try {
+    const r = await fetch('changelog.json', { cache: 'no-store' });
+    if (r.ok) allPosts = await r.json();
+  } catch {}
+  renderVlog(curFilter);
+}
+
+document.querySelectorAll('.flt-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderVlog(btn.dataset.flt);
+  });
+});
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+applyLang(lang, false);
+loadManifest();
+loadVlog();
+</script>
+</body>
+</html>

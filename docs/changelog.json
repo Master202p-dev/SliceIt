@@ -1,0 +1,103 @@
+[
+  {
+    "version": "2.2.0",
+    "date": "2026-12-26",
+    "title": "Полная поддержка двух языков: Русский (основной) + English везде",
+    "title_en": "Full Bilingual Support: Russian (Primary) + English Everywhere",
+    "tag": "release",
+    "categories": ["design", "fix"],
+    "story": "Теперь SliceIt готов к международной аудитории, сохраняя русский основным языком по умолчанию. При запуске установщика SliceItSetup.exe первым экраном открывается аккуратный выбор языка в стиле Apple, выбор автоматически передаётся в приложение, а внутри SliceIt, на сайте и на GitHub добавлено мгновенное переключение RU | EN.",
+    "story_en": "SliceIt is now ready for international users while keeping Russian as the primary default language. SliceItSetup.exe now greets you with an Apple-style language picker on step 1, carries your choice directly into SliceIt, and adds an instant RU | EN switcher across the app, calendar folder icons, website, devlog, and GitHub.",
+    "highlights": [
+      {
+        "type": "new",
+        "text": "Выбор языка первым шагом в установщике SliceItSetup.exe (Русский по умолчанию / English) + переключатель RU | EN в шапке установщика",
+        "text_en": "Step-1 Apple-style language selector in SliceItSetup.exe (Russian default / English) plus top-bar RU | EN toggle"
+      },
+      {
+        "type": "new",
+        "text": "Живой переключатель RU | EN в шапке SliceIt.exe — мгновенно переводит интерфейс, модалки, проводник, статусы и тосты без перезапуска",
+        "text_en": "Live RU | EN segmented toggle in the SliceIt.exe title bar — translates the entire UI, modals, picker, statuses and toasts instantly"
+      },
+      {
+        "type": "new",
+        "text": "Иконки-календари для папок по дате поддерживают английские месяцы (JAN…DEC) при выбранном English",
+        "text_en": "Date folder calendar icons render English month headers (JAN…DEC) when English is active"
+      },
+      {
+        "type": "new",
+        "text": "Двуязычный сайт, влог обновлений (?lang=en) и документация GitHub (README.md + README.en.md, CHANGELOG.en.md)",
+        "text_en": "Bilingual website, devlog (?lang=en), and GitHub docs (README.md + README.en.md, CHANGELOG.en.md)"
+      }
+    ]
+  },
+  {
+    "version": "2.1.0",
+    "date": "2026-12-26",
+    "title": "Большой редизайн в стиле Apple, умный open-source апдейтер и −19 багов",
+    "title_en": "Major Apple-Style Redesign, Open-Source Smart Updater & 19 Bug Fixes",
+    "tag": "release",
+    "categories": ["design", "perf", "fix"],
+    "story": "Мы полностью переосмыслили SliceIt: перевели интерфейс на эстетику macOS Sequoia / iOS 18 с настоящими пружинными анимациями, вынесли кнопки управления в закреплённый стеклянный док и собрали открытый умный установщик-апдейтер. При обновлении проверяется SHA-256 каждого файла, докачивается только изменённое, старые остатки SliceIt аккуратно удаляются, а личные видео, фото и папки пользователя гарантированно защищены.",
+    "story_en": "We completely redesigned SliceIt with macOS Sequoia / iOS 18 aesthetics, real spring animations, a sticky glass bottom action dock, and an open-source smart incremental updater. Updates verify SHA-256 checksums, download only changed components, clean only verified obsolete SliceIt artifacts, and strictly protect all user videos, photos, documents and subfolders.",
+    "highlights": [
+      {
+        "type": "new",
+        "text": "macOS-«светофор» (закрыть, свернуть, поверх всех окон), анимированные iOS-тумблеры и сегментированный контрол пресетов со скользящей пилюлей",
+        "text_en": "macOS traffic lights (close, minimize, always-on-top pin), animated iOS switches, and a spring segmented preset control"
+      },
+      {
+        "type": "new",
+        "text": "Умный инкрементальный установщик (Open Source): проверка SHA-256, докачка дельт, безопасная очистка устаревших файлов SliceIt без риска для видео, фото и документов",
+        "text_en": "Open-source smart incremental installer: SHA-256 verification, delta downloads, and safe cleanup that never touches user media or documents"
+      },
+      {
+        "type": "new",
+        "text": "Встроенная проверка обновлений, кнопка «Открыть папку», удаление строк кнопкой ×, двойной клик для показа в Проводнике, горячие клавиши Ctrl+O / Ctrl+V / Ctrl+Enter",
+        "text_en": "Built-in update checker, Open Output Folder button, hover × row removal, double-click reveal in Explorer, and Ctrl+O / Ctrl+V / Ctrl+Enter shortcuts"
+      },
+      {
+        "type": "perf",
+        "text": "Параллельный анализ очереди через ffprobe в 4 потока, ускоренное копирование (SequentialScan + предвыделение места на диске) и -hwaccel auto для GPU",
+        "text_en": "4-thread parallel ffprobe queue analysis, faster copying (SequentialScan + pre-allocation), and -hwaccel auto GPU decoding"
+      },
+      {
+        "type": "fix",
+        "text": "Устранён критический баг потери готовых частей при отмене следующего видео, исправлены фризы UI при поиске ключевых кадров и падение NVENC на 10-битных видео (-pix_fmt yuv420p)",
+        "text_en": "Fixed critical cancel bug affecting completed parts, eliminated UI freezes during keyframe probing, and fixed 10-bit NVENC crashes (-pix_fmt yuv420p)"
+      }
+    ]
+  },
+  {
+    "version": "2.0.0",
+    "date": "2026-03-05",
+    "title": "Нативный C#/WPF-движок, папки-календари с иконками и проверка диска",
+    "title_en": "Native C#/WPF Engine, Calendar Date Folders & Disk Space Guard",
+    "tag": "release",
+    "categories": ["design", "perf"],
+    "story": "Первая крупная нативная версия SliceIt на C# и WPF с эффектом Acrylic/Mica. Приложение получило автоматическую сортировку по датам съёмки с генерацией уникальных сезонных иконок-календарей для папок Windows, режим точной нарезки на GPU (NVENC) и встроенный выбор папки сохранения.",
+    "story_en": "The first major native C#/WPF release of SliceIt with Acrylic/Mica glass styling, automatic date-based folder sorting with custom seasonal calendar icons in Windows Explorer, NVENC GPU mode, and a built-in custom folder picker.",
+    "highlights": [
+      {
+        "type": "new",
+        "text": "Автоматическая генерация папок по дате с кастомной иконкой-календарём (folder.ico + desktop.ini)",
+        "text_en": "Automatic date folders with custom seasonal calendar icons (folder.ico + desktop.ini)"
+      },
+      {
+        "type": "new",
+        "text": "Жадный режим упаковки частей под заданный лимит ГБ без перекодирования (-c copy)",
+        "text_en": "Greedy fill-to-limit splitting without re-encoding (-c copy)"
+      },
+      {
+        "type": "new",
+        "text": "Предварительная проверка свободного места на диске до старта нарезки",
+        "text_en": "Pre-flight free disk space check before slicing starts"
+      },
+      {
+        "type": "new",
+        "text": "Собственный установщик SliceItSetup.exe с автоопределением FFmpeg",
+        "text_en": "Custom SliceItSetup.exe installer with automatic FFmpeg detection"
+      }
+    ]
+  }
+]

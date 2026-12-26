@@ -1,0 +1,20 @@
+# Local backups & internal notes
+backup/
+scratch/
+NEON_HANDOFF.md
+*.bak
+*.tmp
+*.sliceit.part
+*.sliceit.tmp
+*.sliceit.bak
+
+# Compiled binaries live in GitHub Releases (not git history)
+SliceIt.exe
+SliceItSetup.exe
+ffmpeg.exe
+ffprobe.exe
+
+# Windows junk
+Thumbs.db
+desktop.ini
+.DS_Store
