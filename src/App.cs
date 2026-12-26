@@ -36,8 +36,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
 
 namespace SliceIt
 {
@@ -359,21 +359,25 @@ namespace SliceIt
         private static Image _logo;
         private static StackPanel _content, _emptyHint, _diskRow;
         private static Button _btnMin, _btnClose, _btnZoom, _btnLangRu, _btnLangEn, _btnClear, _btnOut, _btnOutReset, _btnGo, _btnOpenOut, _btnCancel;
-        private static Border _drop, _dropTile, _pinBadge, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _toast;
+        private static Border _drop, _dropTile, _pinBadge, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _toast;
         private static Rectangle _dropRect;
         private static TextBlock _pinText, _dropTitle, _dropSub, _lblQueue, _stSize, _lblStatSize, _stDur, _lblStatTime, _stTime, _lblStatParts, _stParts;
         private static TextBlock _lblStatOrder, _lblStatOrderVal, _lblEmpty, _lblSecSize, _lblMaxPart, _lblUnitGb, _lblPartsPerVid, _lblZeroAuto;
         private static TextBlock _lblSecSave, _lblOutFolder, _lblDateTitle, _lblDateSub, _lblGpuTitle, _lblGpuSub, _lblSecAbout, _appVer;
         private static TextBlock _lblBtnGo, _lblFooterNote, _status, _pct;
         private static TextBlock _diskIcon, _diskText, _diskModalTitle, _diskModalMsg, _diskModalHint, _appPathHint, _ffHint;
-        private static TextBlock _unModalTitle, _unModalDesc, _unTargetPath, _unChkCfgText, _toastIcon, _toastText;
+        private static TextBlock _unModalTitle, _unModalDesc, _unTargetPath, _unChkCfgText, _ffModalTitle, _ffModalDesc, _ffModalStatus, _toastIcon, _toastText;
         private static TextBox _txtMax, _txtParts, _txtOut;
-        private static Grid _chipsHost, _spinner, _diskOverlay, _unOverlay;
+        private static Grid _chipsHost, _spinner, _diskOverlay, _unOverlay, _ffOverlay;
+        private static StackPanel _ffModalProgWrap;
         private static UniformGrid _chips;
         private static CheckBox _chkDate, _chkGpu, _unChkCfg;
         private static ListBox _list;
-        private static ProgressBar _bar;
-        private static Button _diskPickBtn, _diskOkBtn, _btnUpdate, _btnUninstall, _unCancelBtn, _unConfirmBtn;
+        private static ProgressBar _bar, _ffModalBar;
+        private static Button _diskPickBtn, _diskOkBtn, _btnGetFf, _btnUpdate, _btnUninstall, _unCancelBtn, _unConfirmBtn, _ffDlBtn, _ffCancelBtn;
+        private static bool _downloadingFf;
+        private static volatile bool _cancelFfDl;
+        private static string[] _pendingAddPaths;
 
         // Picker controls
         private static Grid _pkOverlay, _pkNewRow;
@@ -522,20 +526,13 @@ namespace SliceIt
 
         static string FindTool(string name)
         {
-            string local = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, name + ".exe");
-            if (File.Exists(local)) return local;
-            string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
-            string[] dirs = pathEnv.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < dirs.Length; i++)
-            {
-                try
-                {
-                    string candidate = System.IO.Path.Combine(dirs[i].Trim().Trim('"'), name + ".exe");
-                    if (File.Exists(candidate)) return candidate;
-                }
-                catch { }
-            }
-            return null;
+            return FfmpegHelper.FindTool(name);
+        }
+
+        static void RefreshFfmpegPaths()
+        {
+            _ffmpeg = FfmpegHelper.FindTool("ffmpeg");
+            _ffprobe = FfmpegHelper.FindTool("ffprobe");
         }
 
         static T Find<T>(string name) where T : class
@@ -626,6 +623,7 @@ namespace SliceIt
             _diskOkBtn = Find<Button>("diskOkBtn");
             _appPathHint = Find<TextBlock>("appPathHint");
             _ffHint = Find<TextBlock>("ffHint");
+            _btnGetFf = Find<Button>("btnGetFf");
             _btnUpdate = Find<Button>("btnUpdate");
             _btnUninstall = Find<Button>("btnUninstall");
             _unOverlay = Find<Grid>("unOverlay");
@@ -638,6 +636,16 @@ namespace SliceIt
             _unChkCfgText = Find<TextBlock>("unChkCfgText");
             _unCancelBtn = Find<Button>("unCancelBtn");
             _unConfirmBtn = Find<Button>("unConfirmBtn");
+            _ffOverlay = Find<Grid>("ffOverlay");
+            _ffDim = Find<Border>("ffDim");
+            _ffCard = Find<Border>("ffCard");
+            _ffModalTitle = Find<TextBlock>("ffModalTitle");
+            _ffModalDesc = Find<TextBlock>("ffModalDesc");
+            _ffModalProgWrap = Find<StackPanel>("ffModalProgWrap");
+            _ffModalBar = Find<ProgressBar>("ffModalBar");
+            _ffModalStatus = Find<TextBlock>("ffModalStatus");
+            _ffDlBtn = Find<Button>("ffDlBtn");
+            _ffCancelBtn = Find<Button>("ffCancelBtn");
             _toast = Find<Border>("toast");
             _toastIcon = Find<TextBlock>("toastIcon");
             _toastText = Find<TextBlock>("toastText");
@@ -831,6 +839,14 @@ namespace SliceIt
             _diskOkBtn.Click += delegate { CloseModal(_diskOverlay, _diskCard); };
             _diskDim.MouseLeftButtonDown += delegate { CloseModal(_diskOverlay, _diskCard); };
             _diskPickBtn.Click += delegate { CloseModal(_diskOverlay, _diskCard); PickOpen(); };
+            _btnGetFf.Click += delegate { OpenFfmpegModal(null); };
+            _ffDim.MouseLeftButtonDown += delegate { if (!_downloadingFf) CloseModal(_ffOverlay, _ffCard); };
+            _ffCancelBtn.Click += delegate
+            {
+                if (_downloadingFf) { _cancelFfDl = true; _ffCancelBtn.IsEnabled = false; }
+                else { _pendingAddPaths = null; CloseModal(_ffOverlay, _ffCard); }
+            };
+            _ffDlBtn.Click += delegate { StartFfmpegDownload(); };
             _btnUpdate.Click += delegate { CheckUpdatesAsync(false); };
             _btnUninstall.Click += delegate { OnUninstallClick(); };
             _unCancelBtn.Click += delegate { CloseModal(_unOverlay, _unCard); };
@@ -1117,6 +1133,13 @@ namespace SliceIt
             _unCancelBtn.Content = Loc.T("Отмена", "Cancel");
             _unConfirmBtn.Content = Loc.T("Удалить", "Uninstall");
 
+            _btnGetFf.Content = Loc.T("Скачать FFmpeg", "Download FFmpeg");
+            _ffModalTitle.Text = Loc.T("Нужен FFmpeg для нарезки", "FFmpeg Required");
+            _ffModalDesc.Text = Loc.T("SliceIt использует бесплатный FFmpeg (ffmpeg.exe и ffprobe.exe). Нажми «Скачать», и всё установится автоматически за ~15 секунд — без прав администратора.",
+                                      "SliceIt uses free FFmpeg (ffmpeg.exe & ffprobe.exe). Click Download to install automatically in ~15 seconds — no admin rights needed.");
+            if (!_downloadingFf) _ffDlBtn.Content = Loc.T("Скачать FFmpeg", "Download FFmpeg");
+            _ffCancelBtn.Content = Loc.T("Отмена", "Cancel");
+
             // Relocalize existing queue items
             for (int i = 0; i < _items.Count; i++)
             {
@@ -1197,7 +1220,77 @@ namespace SliceIt
         {
             return _pkOverlay.Visibility == Visibility.Visible ||
                    _diskOverlay.Visibility == Visibility.Visible ||
-                   _unOverlay.Visibility == Visibility.Visible;
+                   _unOverlay.Visibility == Visibility.Visible ||
+                   _ffOverlay.Visibility == Visibility.Visible;
+        }
+
+        static void OpenFfmpegModal(string[] pendingPaths)
+        {
+            if (pendingPaths != null && pendingPaths.Length > 0) _pendingAddPaths = pendingPaths;
+            _ffModalProgWrap.Visibility = Visibility.Collapsed;
+            _ffModalBar.Value = 0;
+            _ffModalStatus.Text = "";
+            _ffDlBtn.IsEnabled = true;
+            _ffDlBtn.Content = Loc.T("Скачать FFmpeg", "Download FFmpeg");
+            _ffCancelBtn.IsEnabled = true;
+            OpenModal(_ffOverlay, _ffCard);
+        }
+
+        static void StartFfmpegDownload()
+        {
+            if (_downloadingFf) return;
+            _downloadingFf = true;
+            _cancelFfDl = false;
+            _ffDlBtn.IsEnabled = false;
+            _ffDlBtn.Content = Loc.T("Загрузка…", "Downloading…");
+            _ffModalProgWrap.Visibility = Visibility.Visible;
+            _ffModalBar.Value = 4;
+            _ffModalStatus.Text = Loc.T("Подключаюсь к серверу FFmpeg…", "Connecting to FFmpeg server…");
+
+            Task.Run(delegate
+            {
+                string destDir = FfmpegHelper.ChooseInstallBinDir();
+                string err = FfmpegHelper.DownloadAndInstall(destDir, delegate(double frac, string msg)
+                {
+                    _win.Dispatcher.BeginInvoke(new Action(delegate
+                    {
+                        _ffModalBar.Value = Math.Max(2, Math.Min(100, frac * 100.0));
+                        _ffModalStatus.Text = msg;
+                    }));
+                }, delegate { return _cancelFfDl; });
+
+                _win.Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    _downloadingFf = false;
+                    _ffCancelBtn.IsEnabled = true;
+                    if (err == "CANCEL")
+                    {
+                        _pendingAddPaths = null;
+                        CloseModal(_ffOverlay, _ffCard);
+                        ShowToast(Loc.T("Загрузка FFmpeg отменена", "FFmpeg download cancelled"), "warn");
+                        return;
+                    }
+                    if (err != null)
+                    {
+                        _ffDlBtn.IsEnabled = true;
+                        _ffDlBtn.Content = Loc.T("Повторить", "Retry");
+                        _ffModalStatus.Text = Loc.T("Ошибка: ", "Error: ") + err;
+                        ShowToast(Loc.T("Не удалось скачать FFmpeg", "Failed to download FFmpeg"), "error");
+                        return;
+                    }
+
+                    RefreshFfmpegPaths();
+                    UpdateFfmpegHint(null);
+                    ProbeNvencAsync();
+                    CloseModal(_ffOverlay, _ffCard);
+                    ShowToast(Loc.T("FFmpeg установлен и готов к работе ✓", "FFmpeg installed and ready ✓"), "ok");
+                    _status.Text = Loc.T("FFmpeg установлен — можно нарезать видео!", "FFmpeg installed — ready to slice!");
+
+                    string[] queued = _pendingAddPaths;
+                    _pendingAddPaths = null;
+                    if (queued != null && queued.Length > 0) AddFilesAsync(queued);
+                }));
+            });
         }
 
         static void AnimateDropTile(double toY, int ms)
@@ -1350,14 +1443,16 @@ namespace SliceIt
             _hasNvenc = hasNvenc;
             if (string.IsNullOrEmpty(_ffmpeg) || string.IsNullOrEmpty(_ffprobe))
             {
-                _ffHint.Text = Loc.T("FFmpeg не найден — положи ffmpeg.exe и ffprobe.exe рядом",
-                                     "FFmpeg not found — place ffmpeg.exe and ffprobe.exe next to SliceIt");
+                _ffHint.Text = Loc.T("FFmpeg не найден", "FFmpeg not found");
                 _ffHint.Foreground = BrushRed;
                 _ffHint.Opacity = 0.9;
+                if (_btnGetFf != null) _btnGetFf.Visibility = Visibility.Visible;
                 return;
             }
-            bool isLocal = _ffmpeg.StartsWith(AppDomain.CurrentDomain.BaseDirectory, StringComparison.OrdinalIgnoreCase);
-            string where = isLocal ? Loc.T("рядом", "local") : Loc.T("в PATH", "in PATH");
+            if (_btnGetFf != null) _btnGetFf.Visibility = Visibility.Collapsed;
+            bool isLocal = _ffmpeg.StartsWith(AppDomain.CurrentDomain.BaseDirectory, StringComparison.OrdinalIgnoreCase) ||
+                           _ffmpeg.StartsWith(FfmpegHelper.AppBinDir, StringComparison.OrdinalIgnoreCase);
+            string where = isLocal ? Loc.T("локально", "local") : Loc.T("в системе", "system");
             string gpuInfo = hasNvenc.HasValue
                 ? (hasNvenc.Value ? Loc.T(" · NVENC готов", " · NVENC ready") : Loc.T(" · только CPU", " · CPU only"))
                 : "";
@@ -1481,7 +1576,8 @@ namespace SliceIt
         {
             if (e.Key == Key.Escape)
             {
-                if (_unOverlay.Visibility == Visibility.Visible) { CloseModal(_unOverlay, _unCard); e.Handled = true; }
+                if (_ffOverlay.Visibility == Visibility.Visible) { if (!_downloadingFf) { _pendingAddPaths = null; CloseModal(_ffOverlay, _ffCard); } e.Handled = true; }
+                else if (_unOverlay.Visibility == Visibility.Visible) { CloseModal(_unOverlay, _unCard); e.Handled = true; }
                 else if (_diskOverlay.Visibility == Visibility.Visible) { CloseModal(_diskOverlay, _diskCard); e.Handled = true; }
                 else if (_pkOverlay.Visibility == Visibility.Visible)
                 {
@@ -2068,11 +2164,16 @@ namespace SliceIt
         static void AddFilesAsync(string[] paths)
         {
             if (_running || _adding) return;
-            if (string.IsNullOrEmpty(_ffprobe))
+            if (string.IsNullOrEmpty(_ffprobe) || string.IsNullOrEmpty(_ffmpeg))
             {
-                _status.Text = Loc.T("ffprobe не найден — положи ffmpeg.exe и ffprobe.exe рядом с SliceIt.exe",
-                                     "ffprobe not found — place ffmpeg.exe and ffprobe.exe next to SliceIt.exe");
-                ShowToast(Loc.T("ffprobe не найден", "ffprobe not found"), "error");
+                RefreshFfmpegPaths();
+                UpdateFfmpegHint(_hasNvenc);
+            }
+            if (string.IsNullOrEmpty(_ffprobe) || string.IsNullOrEmpty(_ffmpeg))
+            {
+                _status.Text = Loc.T("Нужен FFmpeg — нажми «Скачать FFmpeg» в открывшемся окне",
+                                     "FFmpeg required — click Download FFmpeg in the dialog");
+                OpenFfmpegModal(paths);
                 return;
             }
 
@@ -2336,11 +2437,14 @@ namespace SliceIt
         // ---------- Processing Pipeline ----------
         static void BtnGoClick(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrEmpty(_ffmpeg))
+            if (string.IsNullOrEmpty(_ffmpeg) || string.IsNullOrEmpty(_ffprobe))
             {
-                _status.Text = Loc.T("ffmpeg не найден — положи ffmpeg.exe рядом с SliceIt.exe",
-                                     "ffmpeg not found — place ffmpeg.exe next to SliceIt.exe");
-                ShowToast(Loc.T("ffmpeg не найден", "ffmpeg not found"), "error");
+                RefreshFfmpegPaths();
+                UpdateFfmpegHint(_hasNvenc);
+            }
+            if (string.IsNullOrEmpty(_ffmpeg) || string.IsNullOrEmpty(_ffprobe))
+            {
+                OpenFfmpegModal(null);
                 return;
             }
             long? lim = GetLimitBytes();

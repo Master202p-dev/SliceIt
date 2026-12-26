@@ -30,8 +30,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt Setup")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
 
 namespace SliceItSetup
 {
@@ -638,7 +638,6 @@ namespace SliceItSetup
         private static string _installDir;
         private static bool _hasLocalFfmpeg;
         private static bool _hasSystemFfmpeg;
-        private static bool _hasWinget;
         private static AppManifest _manifest;
         private static bool _manifestOnline;
         private static ScanReport _lastScan;
@@ -939,16 +938,8 @@ namespace SliceItSetup
             {
                 _ffFoundRow.Visibility = Visibility.Collapsed;
                 _chkInstallFf.Visibility = Visibility.Visible;
-                if (!_hasWinget)
-                {
-                    _chkInstallFf.IsChecked = false;
-                    _chkInstallFf.IsEnabled = false;
-                    _ffMissSub.Text = Loc.T("winget не найден — позже положи ffmpeg.exe в папку с SliceIt", "winget not found — place ffmpeg.exe next to SliceIt later");
-                }
-                else
-                {
-                    _ffMissSub.Text = Loc.T("Нужен для нарезки видео (скачается через winget)", "Required for video splitting (installed via winget)");
-                }
+                _chkInstallFf.IsEnabled = true;
+                _ffMissSub.Text = Loc.T("Скачается напрямую (~114 МБ) прямо в папку SliceIt — winget не нужен", "Direct download (~114 MB) straight into SliceIt folder — no winget needed");
             }
         }
 
@@ -998,8 +989,8 @@ namespace SliceItSetup
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             _hasLocalFfmpeg = File.Exists(System.IO.Path.Combine(baseDir, "ffmpeg.exe")) &&
                               File.Exists(System.IO.Path.Combine(baseDir, "ffprobe.exe"));
-            _hasSystemFfmpeg = ExistsInPath("ffmpeg.exe") && ExistsInPath("ffprobe.exe");
-            _hasWinget = ExistsInPath("winget.exe");
+            _hasSystemFfmpeg = !string.IsNullOrEmpty(FfmpegHelper.FindTool("ffmpeg")) &&
+                               !string.IsNullOrEmpty(FfmpegHelper.FindTool("ffprobe"));
             UpdateFfmpegLabels();
 
             // If triggered from inside SliceIt via "--update", go straight to Step 1 (Setup/Update) using saved language;
@@ -1255,7 +1246,7 @@ namespace SliceItSetup
             _btnAction.IsEnabled = false;
             _btnClose.IsEnabled = false;
 
-            bool wantWingetFf = (_chkInstallFf.Visibility == Visibility.Visible && _chkInstallFf.IsChecked == true && _hasWinget);
+            bool wantDownloadFf = (_chkInstallFf.Visibility == Visibility.Visible && _chkInstallFf.IsChecked == true);
             string setupExe = Assembly.GetExecutingAssembly().Location;
             string srcBase = AppDomain.CurrentDomain.BaseDirectory;
             AppManifest mf = _manifest;
@@ -1338,11 +1329,22 @@ namespace SliceItSetup
                         CopyIfNeeded(System.IO.Path.Combine(srcBase, "ffmpeg.exe"), System.IO.Path.Combine(dir, "ffmpeg.exe"), "ffmpeg.exe");
                         CopyIfNeeded(System.IO.Path.Combine(srcBase, "ffprobe.exe"), System.IO.Path.Combine(dir, "ffprobe.exe"), "ffprobe.exe");
                     }
-                    else if (wantWingetFf)
+                    else if (wantDownloadFf)
                     {
-                        SetProgress(70, Loc.T("Устанавливаю FFmpeg через winget…", "Installing FFmpeg via winget…"));
-                        AppendLog(Loc.T("Установка FFmpeg через winget…", "Installing FFmpeg via winget…"));
-                        RunWingetFfmpeg();
+                        SetProgress(66, Loc.T("Скачиваю FFmpeg напрямую…", "Downloading FFmpeg directly…"));
+                        AppendLog(Loc.T("Загрузка FFmpeg (ffmpeg.exe + ffprobe.exe) в папку установки…", "Downloading FFmpeg (ffmpeg.exe + ffprobe.exe) into install folder…"));
+                        string ffErr = FfmpegHelper.DownloadAndInstall(dir, delegate(double frac, string msg)
+                        {
+                            SetProgress(66.0 + frac * 14.0, msg);
+                        }, null);
+                        if (ffErr != null)
+                        {
+                            AppendLog(Loc.T("Предупреждение FFmpeg: ", "FFmpeg warning: ") + ffErr + Loc.T(" (можно докачать позже внутри SliceIt)", " (can retry inside SliceIt)"));
+                        }
+                        else
+                        {
+                            AppendLog(Loc.T("ffmpeg.exe и ffprobe.exe установлены ✓", "ffmpeg.exe & ffprobe.exe installed ✓"));
+                        }
                     }
 
                     SetProgress(80, Loc.T("Сохраняю выбранный язык…", "Saving language preference…"));

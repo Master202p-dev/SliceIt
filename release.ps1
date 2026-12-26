@@ -186,21 +186,28 @@ $relExists = Test-GhOk @('release', 'view', $tag, '-R', $repoFull)
 
 $notesFile = [System.IO.Path]::GetTempFileName()
 try {
+    $mfObj = Get-Content (Join-Path $root 'docs\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $ruBullets = if ($mfObj.notes)    { ($mfObj.notes    | ForEach-Object { "- $_" }) -join "`n" } else { "" }
+    $enBullets = if ($mfObj.notes_en) { ($mfObj.notes_en | ForEach-Object { "- $_" }) -join "`n" } else { "" }
     $notes = @"
 ## SliceIt $tag (Русский / English)
 
 ### Русский
+$ruBullets
+
 - **Сайт и влог обновлений:** $siteUrl
-- **Умный open-source установщик / апдейтер:** ``SliceItSetup.exe`` — выбор языка на первом шаге (RU / EN), проверка SHA-256, докачка только изменённых файлов, 100% защита личных видео, фото, документов и папок, удаление только устаревших файлов SliceIt.
-- **Портативный файл:** ``SliceIt.exe`` (мгновенное переключение `RU | EN` в шапке окна).
+- **Умный open-source установщик / апдейтер:** ``SliceItSetup.exe`` — выбор языка на первом шаге (RU / EN), проверка SHA-256, докачка только изменённых файлов, автозагрузка FFmpeg, 100% защита личных видео, фото, документов и папок.
+- **Портативный файл:** ``SliceIt.exe`` (мгновенное переключение `RU | EN` в шапке окна + автозагрузка FFmpeg в 1 клик).
 - **История изменений:** [CHANGELOG.md](https://github.com/$repoFull/blob/main/CHANGELOG.md)
 
 ---
 
 ### English
+$enBullets
+
 - **Website & Devlog:** ${siteUrl}?lang=en
-- **Smart open-source installer & updater:** ``SliceItSetup.exe`` — Step-1 language selector (Russian / English), SHA-256 verification, delta updates, guaranteed protection of personal videos, photos, documents & subfolders, cleans only verified obsolete SliceIt artifacts.
-- **Portable binary:** ``SliceIt.exe`` (instant `RU | EN` toggle in the title bar).
+- **Smart open-source installer & updater:** ``SliceItSetup.exe`` — Step-1 language selector (Russian / English), SHA-256 verification, delta updates, built-in direct FFmpeg download, guaranteed protection of personal videos, photos, documents & subfolders.
+- **Portable binary:** ``SliceIt.exe`` (instant `RU | EN` toggle in the title bar + built-in 1-click FFmpeg download).
 - **Changelog:** [CHANGELOG.en.md](https://github.com/$repoFull/blob/main/CHANGELOG.en.md)
 "@
     [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))

@@ -5,6 +5,12 @@
 All notable changes to **SliceIt** and the open-source **SliceItSetup** updater.
 Interactive Devlog with filters: https://Master202p-dev.github.io/SliceIt/?lang=en#vlog
 
+## [2.2.1] — 2026-12-26
+### Fixed & Improved
+- **Fixed `"ffprobe not found"` / `"ffmpeg not found"`** error after installation or when launching portable `SliceIt.exe`.
+- **Deep FFmpeg auto-discovery (`src/FfmpegHelper.cs`):** checks app folder, `%APPDATA%\SliceIt\bin`, fresh Windows Registry `PATH` (`HKCU` / `HKLM`, fixing stale inherited `PATH` after setup), `WinGet Links` / `WinGet Packages`, `Scoop`, `Chocolatey`, and common install locations.
+- **Built-in 1-click direct FFmpeg downloader (zero `winget` dependency):** both `SliceItSetup.exe` and `SliceIt.exe` can download the official static FFmpeg archive over HTTPS (with GitHub mirror fallback), extract only `ffmpeg.exe` + `ffprobe.exe` with live progress, and immediately continue your queue (no admin rights needed inside `SliceIt.exe`).
+
 ## [2.2.0] — 2026-12-26
 ### New
 - Full bilingual support: **Russian (primary default)** + **English** across the entire ecosystem.

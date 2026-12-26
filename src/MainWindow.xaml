@@ -582,9 +582,12 @@
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-              <TextBlock x:Name="appVer" Text="SliceIt 2.2" FontSize="14" FontWeight="SemiBold"/>
+              <TextBlock x:Name="appVer" Text="SliceIt 2.2.1" FontSize="14" FontWeight="SemiBold"/>
               <TextBlock x:Name="appPathHint" FontSize="11" Opacity="0.45" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-              <TextBlock x:Name="ffHint" FontSize="11" Opacity="0.45" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
+                <TextBlock x:Name="ffHint" FontSize="11" Opacity="0.45" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <Button x:Name="btnGetFf" Style="{StaticResource TextBtn}" Content="Скачать FFmpeg" FontSize="11" Margin="6,0,0,0" Visibility="Collapsed"/>
+              </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
               <Button x:Name="btnUpdate" Cursor="Hand" Height="34" Padding="12,0" Margin="0,0,8,0" FocusVisualStyle="{x:Null}" ToolTip="Проверить обновления SliceIt">
@@ -813,6 +816,32 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Button x:Name="unCancelBtn" Grid.Column="0" Style="{StaticResource Glass}" Content="Отмена" Height="42" FontSize="13.5"/>
             <Button x:Name="unConfirmBtn" Grid.Column="2" Style="{StaticResource Danger}" Content="Удалить" Height="42" FontSize="13.5"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <!-- ============ FFmpeg auto-installer modal ============ -->
+    <Grid x:Name="ffOverlay" Grid.RowSpan="3" Visibility="Collapsed" Opacity="0">
+      <Border x:Name="ffDim" Background="#B0000000"/>
+      <Border x:Name="ffCard" Width="440" VerticalAlignment="Center" CornerRadius="20" BorderBrush="#33FFFFFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FA262E48" Offset="0"/><GradientStop Color="#FA1B1E2B" Offset="0.6"/><GradientStop Color="#FA2B1F3F" Offset="1"/></LinearGradientBrush></Border.Background>
+        <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+        <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.6" Color="Black"/></Border.Effect>
+        <StackPanel Margin="24,24,24,22">
+          <Border Width="52" Height="52" CornerRadius="15" HorizontalAlignment="Center">
+            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5AC8FA" Offset="0"/><GradientStop Color="#FF0A84FF" Offset="0.55"/><GradientStop Color="#FFBF5AF2" Offset="1"/></LinearGradientBrush></Border.Background>
+            <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="ffModalTitle" Text="Нужен FFmpeg для нарезки" FontSize="18.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,6"/>
+          <TextBlock x:Name="ffModalDesc" Text="SliceIt использует бесплатный FFmpeg (ffmpeg.exe и ffprobe.exe). Нажми «Скачать», и всё установится автоматически за ~15 секунд — без прав администратора." FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" TextAlignment="Center" LineHeight="19"/>
+          <StackPanel x:Name="ffModalProgWrap" Margin="0,14,0,0" Visibility="Collapsed">
+            <ProgressBar x:Name="ffModalBar" Minimum="0" Maximum="100" Value="0"/>
+            <TextBlock x:Name="ffModalStatus" FontSize="11.5" Opacity="0.75" HorizontalAlignment="Center" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <Grid Margin="0,18,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="116"/></Grid.ColumnDefinitions>
+            <Button x:Name="ffDlBtn" Grid.Column="0" Style="{StaticResource Primary}" Content="Скачать FFmpeg" Height="42" FontSize="13.5"/>
+            <Button x:Name="ffCancelBtn" Grid.Column="2" Style="{StaticResource Glass}" Content="Отмена" Height="42" FontSize="13.5"/>
           </Grid>
         </StackPanel>
       </Border>

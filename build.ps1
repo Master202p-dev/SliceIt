@@ -29,6 +29,8 @@ $refs = @(
     "/r:$wpf\PresentationFramework.dll",
     "/r:$wpf\WindowsBase.dll",
     "/r:$fw\System.Xaml.dll",
+    "/r:$fw\System.IO.Compression.dll",
+    "/r:$fw\System.IO.Compression.FileSystem.dll",
     "/r:System.dll", "/r:System.Core.dll", "/r:System.Drawing.dll", "/r:System.Web.Extensions.dll"
 )
 
@@ -42,7 +44,7 @@ $appExe = Join-Path $OutDir 'SliceIt.exe'
 Invoke-Csc (@('/target:winexe', "/out:$appExe", "/win32icon:$root\build\icon.ico",
     "/resource:$root\src\MainWindow.xaml,MainWindow.xaml",
     "/resource:$root\build\icon.ico,icon.ico") + $refs +
-    @("$root\src\App.cs", "$root\src\DateIcon.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs")) 'SliceIt.exe'
+    @("$root\src\App.cs", "$root\src\DateIcon.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs", "$root\src\FfmpegHelper.cs")) 'SliceIt.exe'
 
 $appHash = (Get-FileHash $appExe -Algorithm SHA256).Hash.ToLowerInvariant()
 $appSize = (Get-Item $appExe).Length
@@ -59,14 +61,14 @@ $manifestObj = [ordered]@{
     installerSize   = 0
     installerSha256 = ''
     notes           = @(
-        'Полная поддержка двух языков: Русский (основной) + English в установщике, приложении, иконках папок и на сайте',
-        'Экран выбора языка первым шагом в установщике SliceItSetup.exe с автоматической передачей в приложение',
-        'Мгновенный переключатель RU | EN в шапке окна SliceIt без перезапуска'
+        'Исправлена ошибка «ffprobe не найден» / «ffmpeg не найден» после установки или при портативном запуске',
+        'Глубокий автопоиск FFmpeg: папка приложения, %APPDATA%\SliceIt\bin, актуальный PATH из реестра, WinGet, Scoop и Chocolatey',
+        'Встроенная прямая загрузка FFmpeg (ffmpeg.exe + ffprobe.exe) в 1 клик в установщике и внутри SliceIt — без winget и без прав администратора'
     )
     notes_en        = @(
-        'Full bilingual support: Russian (primary) + English across installer, app, calendar folder icons, and website',
-        'Step-1 language picker in SliceItSetup.exe automatically carried over to SliceIt',
-        'Instant RU | EN language switcher in the SliceIt title bar with zero restart'
+        'Fixed "ffprobe not found" / "ffmpeg not found" error after installation or portable runs',
+        'Deep FFmpeg discovery across app folder, %APPDATA%\SliceIt\bin, fresh Windows Registry PATH, WinGet, Scoop & Chocolatey',
+        'Built-in 1-click direct FFmpeg downloader (ffmpeg.exe + ffprobe.exe) in both SliceItSetup and SliceIt — no winget or admin rights required'
     )
     files           = @(
         [ordered]@{
@@ -99,7 +101,7 @@ if (-not $SkipSetup) {
         "/resource:$root\src\Installer.xaml,Installer.xaml",
         "/resource:$root\build\icon.ico,icon.ico",
         "/resource:$root\build\setup.ico,setup.ico") + $refs +
-        @("$root\src\Installer.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs")) 'SliceItSetup.exe'
+        @("$root\src\Installer.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs", "$root\src\FfmpegHelper.cs")) 'SliceItSetup.exe'
 
     # Update manifest.json on disk with installer size & SHA-256 for website display
     $manifestObj.installerSize   = (Get-Item $setupExe).Length

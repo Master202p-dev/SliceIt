@@ -39,6 +39,8 @@ auto-cut-video/ (репозиторий: SliceIt)
 │   ├── Installer.cs          # Умный установщик/апдейтер с открытым исходным кодом (SHA-256 + безопасная очистка)
 │   ├── Installer.xaml        # Apple-интерфейс установщика с отчётом проверки файлов
 │   ├── UpdateConfig.cs       # Общая конфигурация URL манифеста/репозитория (одно место для правки OWNER/REPO)
+│   ├── Lang.cs               # Модуль локализации RU (основной) + EN
+│   ├── FfmpegHelper.cs       # Глубокий поиск FFmpeg (реестр PATH, WinGet, AppData) + прямой HTTPS-загрузчик без winget
 │   └── setup.manifest        # Манифест UAC
 ├── build/
 │   ├── icon.ico              # Иконка приложения
@@ -127,7 +129,15 @@ auto-cut-video/ (репозиторий: SliceIt)
 
 ---
 
-## 6. Чек-лист текущего релиза v2.2.0 (RU основной + EN везде)
+## 6. Чек-лист текущего релиза v2.2.1 (Фикс «ffprobe не найден» + встроенный загрузчик FFmpeg)
+
+- [x] `src/FfmpegHelper.cs` — глубокий автопоиск `ffmpeg.exe`/`ffprobe.exe` (папка приложения, `%APPDATA%\SliceIt\bin`, свежий реестр PATH HKCU/HKLM, WinGet Links/Packages, Scoop, Chocolatey) + встроенный HTTPS-загрузчик архива FFmpeg (gyan.dev + зеркало BtbN GitHub) с распаковкой только `ffmpeg.exe` и `ffprobe.exe` без `winget`
+- [x] `src/Installer.cs` + `src/Installer.xaml` — замена хрупкого `winget` на прямую загрузку FFmpeg с живым прогрессом и глубоким автопоиском
+- [x] `src/App.cs` + `src/MainWindow.xaml` — Apple-модалка автозагрузки FFmpeg в 1 клик прямо в приложении (без UAC/админа) с автоматическим продолжением добавления перетащенных видео + кнопка «Скачать FFmpeg» в «О приложении»
+- [x] Обновить `build.ps1`, `src/UpdateConfig.cs`, `src/setup.manifest`, `docs/changelog.json`, `docs/index.html`, `CHANGELOG.md`, `CHANGELOG.en.md` до `v2.2.1`
+- [ ] Сборка, `test-updater.ps1`, проверка XAML/JS/FfmpegHelper и запуск `SliceIt.exe`, публикация `v2.2.1` и живая проверка
+
+### Предыдущий релиз v2.2.0 (выполнен ✅)
 
 - [x] `src/Lang.cs` — общий модуль локализации `Loc.T(ru, en)` + сохранение выбранного языка в `%APPDATA%\SliceIt\settings.json`
 - [x] `src/DateIcon.cs` — поддержка английских месяцев (`JAN..DEC`) и кэш по языку
@@ -155,11 +165,14 @@ auto-cut-video/ (репозиторий: SliceIt)
 - **Сайт и влог обновлений (GitHub Pages):** https://Master202p-dev.github.io/SliceIt/
 - **Онлайн-манифест автообновлений:** https://Master202p-dev.github.io/SliceIt/manifest.json
 - **Открытый репозиторий:** https://github.com/Master202p-dev/SliceIt
-- **Релиз v2.1.0 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.1.0
+- **Релиз v2.2.1 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.1
 
 ---
 
 ## 7. Журнал работы (последнее сверху)
+- **2026-12-26 (старт хотфикса v2.2.1)**: Пользователь сообщил об ошибке `ffprobe не найден` у друга при перетаскивании видео. Причина: хрупкая установка FFmpeg через `winget` в установщике и устаревший унаследованный `PATH` / отсутствие FFmpeg при портативном запуске. Реализован `src/FfmpegHelper.cs` с глубоким поиском и прямым HTTPS-загрузчиком FFmpeg без `winget` в обоих бинарниках (`SliceIt.exe` и `SliceItSetup.exe`). Переходим к сборке и тестированию.
+- **2026-12-26 (архив всех версий на сайте и GitHub Releases ✅)**: Опубликованы архивные релизы `v2.0.0` (с оригинальными чистыми бинарниками) и `v2.1.0` на GitHub Releases (`v2.2.0` остаётся `Latest`). На сайте (`7d38c9d7`) добавлены счётчик версий, быстрые кнопки перехода (`v2.2.0`, `v2.1.0`, `v2.0.0`) и прямые кнопки скачивания/релиза в каждой карточке влога. Проверено вживую (`HTTP 200`).
+- **2026-12-26 (миграция на `Master202p` / `Master202p-dev` ✅)**: Полностью вычищены все упоминания старого ника и личной почты. Ветка `main` пересоздана одним чистым корневым коммитом `a87a0e95` (`Master202p <366976373+Master202p-dev@users.noreply.github.com>`), удалены старые теги/релизы, пересобраны `SliceIt.exe` и `SliceItSetup.exe` (Publisher/Copyright: `Master202p`), перевыпущен релиз `v2.2.0` и обновлён сайт `https://master202p-dev.github.io/SliceIt/`. Аудит утечек: `0`, живой тест CDN + SHA-256 пройден.
 - **2026-12-26 (ОПУБЛИКОВАНО v2.2.0 ✅)**: Полная двуязычная поддержка **RU (основной) + EN** опубликована (коммит `ed8bf51c`, 26 файлов, GitHub Release `v2.2.0`). Живой `manifest.json` обновился до `2.2.0`, `SmartUpdater` проверен вживую против CDN GitHub Releases (`SHA-256: 8f31c956d0af...`, `True`), `README.en.md` и сайт `?lang=en` отдают `HTTP 200`.
 - **2026-12-26 (старт релиза v2.2.0)**: Прочитана `RELEASE_MANUAL.md`. Начинаю полную двуязычную локализацию (русский — основной по умолчанию + английский) во всех компонентах: выбор языка на первом шаге установщика, живой переключатель RU/EN в приложении, на сайте/влоге и в репозитории GitHub.
 - **2026-12-26 (ОПУБЛИКОВАНО v2.1.0 ✅)**: Создан публичный репозиторий `Master202p-dev/SliceIt` (коммит `c0ba9050`, 22 файла), включён GitHub Pages (`main /docs`), опубликован GitHub Release `v2.1.0` (`SliceItSetup.exe`, `SliceIt.exe`, `manifest.json`). Проверено вживую: сайт отвечает HTTP 200 (`https://Master202p-dev.github.io/SliceIt/`), `SmartUpdater` успешно скачал живой `manifest.json` и `SliceIt.exe` с CDN GitHub Releases и подтвердил SHA-256 (`4ea461d36061...`). Для всех следующих обновлений достаточно выполнить чек-лист из раздела 5 и запустить `.\release.ps1`.

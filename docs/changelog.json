@@ -1,8 +1,43 @@
 [
   {
-    "version": "2.2.0",
+    "version": "2.2.1",
     "date": "2026-12-26",
     "latest": true,
+    "title": "Фикс ошибки «ffprobe не найден»: глубокий поиск и автоскачивание FFmpeg в 1 клик",
+    "title_en": "Fix 'ffprobe not found': Deep Discovery & Built-in 1-Click FFmpeg Downloader",
+    "tag": "release",
+    "categories": ["fix", "design"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.1",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe",
+    "story": "У некоторых пользователей после установки или при запуске портативного SliceIt.exe возникала ошибка «ffprobe не найден» — из-за устаревшей переменной PATH после winget или отсутствия FFmpeg в системе. В v2.2.1 мы полностью избавились от зависимости от winget: теперь SliceIt и установщик ищут FFmpeg глубоко по системе (включая актуальный PATH из реестра, WinGet Links/Packages, Scoop и AppData), а если его нет — предлагают скачать официальную сборку ffmpeg.exe + ffprobe.exe напрямую по HTTPS в один клик с прогресс-баром и без прав администратора.",
+    "story_en": "Some users encountered 'ffprobe not found' after installation or on portable SliceIt.exe runs due to stale inherited PATH variables after winget or missing FFmpeg. v2.2.1 removes the fragile winget dependency completely: both SliceIt and SliceItSetup now perform deep FFmpeg discovery (including fresh Windows Registry PATH, WinGet Links/Packages, Scoop, Chocolatey, and AppData), and offer a built-in 1-click HTTPS downloader for ffmpeg.exe + ffprobe.exe with live progress — no winget and no admin rights required.",
+    "highlights": [
+      {
+        "type": "fix",
+        "text": "Исправлена ошибка «ffprobe не найден» / «ffmpeg не найден» сразу после установки и при портативном запуске SliceIt.exe",
+        "text_en": "Fixed 'ffprobe not found' / 'ffmpeg not found' right after setup and on portable SliceIt.exe launches"
+      },
+      {
+        "type": "new",
+        "text": "Встроенное окно автозагрузки FFmpeg прямо внутри SliceIt: при перетаскивании видео без FFmpeg открывается Apple-модалка с кнопкой «Скачать FFmpeg» и автоматическим продолжением очереди",
+        "text_en": "Built-in Apple glass FFmpeg installer modal inside SliceIt: dropping videos without FFmpeg offers a 1-click download and automatically resumes adding your videos"
+      },
+      {
+        "type": "new",
+        "text": "Установщик SliceItSetup.exe скачивает официальный архив FFmpeg напрямую по HTTPS (с резервным зеркалом GitHub) и извлекает только ffmpeg.exe + ffprobe.exe — winget больше не нужен",
+        "text_en": "SliceItSetup.exe downloads official static FFmpeg over HTTPS (with GitHub mirror fallback) and extracts only ffmpeg.exe + ffprobe.exe — zero winget dependency"
+      },
+      {
+        "type": "fix",
+        "text": "Глубокий автопоиск FFmpeg в папке SliceIt, %APPDATA%\\SliceIt\\bin, свежем реестре PATH (HKCU/HKLM), WinGet Links/Packages, Scoop и Chocolatey",
+        "text_en": "Deep auto-detection across SliceIt folder, %APPDATA%\\SliceIt\\bin, fresh Registry PATH (HKCU/HKLM), WinGet Links/Packages, Scoop, and Chocolatey"
+      }
+    ]
+  },
+  {
+    "version": "2.2.0",
+    "date": "2026-12-26",
+    "latest": false,
     "title": "Полная поддержка двух языков: Русский (основной) + English везде",
     "title_en": "Full Bilingual Support: Russian (Primary) + English Everywhere",
     "tag": "release",

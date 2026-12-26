@@ -529,7 +529,7 @@ code {
   <section id="vlog">
     <div class="reveal">
       <div class="sec-eyebrow" data-i18n="vlog_eye">Влог обновлений</div>
-      <h2 class="sec-title" id="vlogHeading"><span data-i18n="vlog_title">История релизов и разработки</span> <span class="brand-ver" id="vlogCount" style="vertical-align:middle;margin-left:8px;">3 версии</span></h2>
+      <h2 class="sec-title" id="vlogHeading"><span data-i18n="vlog_title">История релизов и разработки</span> <span class="brand-ver" id="vlogCount" style="vertical-align:middle;margin-left:8px;">4 версии</span></h2>
       <p class="sec-desc" data-i18n="vlog_desc">Каждое обновление публикуется открыто — с подробным разбором улучшений, исправленных багов и проверенными хешами.</p>
     </div>
     <div class="ver-jump reveal" id="verJump"></div>
@@ -654,9 +654,18 @@ const I18N = {
   }
 };
 
-const FALLBACK_MANIFEST = { version: "2.2.0", released: "2026-12-26", installerSize: 340000, installerSha256: "", installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe", repoUrl: "https://github.com/Master202p-dev/SliceIt" };
+const FALLBACK_MANIFEST = { version: "2.2.1", released: "2026-12-26", installerSize: 350000, installerSha256: "", installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe", repoUrl: "https://github.com/Master202p-dev/SliceIt" };
 const FALLBACK_VLOG = [
-  { version: "2.2.0", date: "2026-12-26", latest: true, categories: ["design","fix"],
+  { version: "2.2.1", date: "2026-12-26", latest: true, categories: ["fix","design"],
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.1",
+    downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe",
+    title: "Фикс ошибки «ffprobe не найден»: глубокий поиск и автоскачивание FFmpeg в 1 клик",
+    title_en: "Fix 'ffprobe not found': Deep Discovery & Built-in 1-Click FFmpeg Downloader",
+    story: "Глубокий поиск FFmpeg (включая свежий PATH из реестра, WinGet и AppData) и встроенное прямое скачивание ffmpeg.exe + ffprobe.exe в 1 клик без winget.",
+    story_en: "Deep FFmpeg discovery (fresh Registry PATH, WinGet, AppData) and built-in 1-click direct HTTPS FFmpeg downloader without winget.",
+    highlights: [{ type: "fix", text: "Устранена ошибка «ffprobe не найден» и добавлена автозагрузка FFmpeg в 1 клик прямо в SliceIt и установщике", text_en: "Fixed 'ffprobe not found' and added 1-click direct FFmpeg download inside SliceIt and installer" }]
+  },
+  { version: "2.2.0", date: "2026-12-26", latest: false, categories: ["design","fix"],
     releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.0",
     downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe",
     title: "Полная поддержка двух языков: Русский (основной) + English везде",
@@ -768,7 +777,7 @@ function hydrateManifestUI() {
 
 async function loadManifest() {
   try {
-    const r = await fetch('manifest.json?v=2.2.0', { cache: 'no-store' });
+    const r = await fetch('manifest.json?v=2.2.1', { cache: 'no-store' });
     if (r.ok) curManifest = await r.json();
   } catch {}
   hydrateManifestUI();
@@ -891,7 +900,7 @@ function renderVlog(filter) {
 
 async function loadVlog() {
   try {
-    const r = await fetch('changelog.json?v=2.2.0', { cache: 'no-store' });
+    const r = await fetch('changelog.json?v=2.2.1', { cache: 'no-store' });
     if (r.ok) allPosts = await r.json();
   } catch {}
   renderVlog(curFilter);

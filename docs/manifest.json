@@ -1,28 +1,28 @@
 {
     "app":  "SliceIt",
-    "version":  "2.2.0",
+    "version":  "2.2.1",
     "released":  "2026-12-26",
     "siteUrl":  "https://Master202p-dev.github.io/SliceIt/",
     "repoUrl":  "https://github.com/Master202p-dev/SliceIt",
-    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe",
-    "installerSize":  370176,
-    "installerSha256":  "8ea232b78af97f61003b1b3c20ac2dca2f952f2d7db7242f6f786e691f73338e",
+    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe",
+    "installerSize":  389120,
+    "installerSha256":  "997fd719b37a3281d8dfa0ac825971728a2f9228105c6ae1806af43a32b5d801",
     "notes":  [
-                  "Полная поддержка двух языков: Русский (основной) + English в установщике, приложении, иконках папок и на сайте",
-                  "Экран выбора языка первым шагом в установщике SliceItSetup.exe с автоматической передачей в приложение",
-                  "Мгновенный переключатель RU | EN в шапке окна SliceIt без перезапуска"
+                  "Исправлена ошибка «ffprobe не найден» / «ffmpeg не найден» после установки или при портативном запуске",
+                  "Глубокий автопоиск FFmpeg: папка приложения, %APPDATA%\\SliceIt\\bin, актуальный PATH из реестра, WinGet, Scoop и Chocolatey",
+                  "Встроенная прямая загрузка FFmpeg (ffmpeg.exe + ffprobe.exe) в 1 клик в установщике и внутри SliceIt — без winget и без прав администратора"
               ],
     "notes_en":  [
-                     "Full bilingual support: Russian (primary) + English across installer, app, calendar folder icons, and website",
-                     "Step-1 language picker in SliceItSetup.exe automatically carried over to SliceIt",
-                     "Instant RU | EN language switcher in the SliceIt title bar with zero restart"
+                     "Fixed \"ffprobe not found\" / \"ffmpeg not found\" error after installation or portable runs",
+                     "Deep FFmpeg discovery across app folder, %APPDATA%\\SliceIt\\bin, fresh Windows Registry PATH, WinGet, Scoop \u0026 Chocolatey",
+                     "Built-in 1-click direct FFmpeg downloader (ffmpeg.exe + ffprobe.exe) in both SliceItSetup and SliceIt — no winget or admin rights required"
                  ],
     "files":  [
                   {
                       "name":  "SliceIt.exe",
-                      "sha256":  "18da335a38d541c35cad12429ec36e766b6befe009b80c751a264c8a3d8c49aa",
-                      "size":  200704,
-                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceIt.exe",
+                      "sha256":  "e462a24c31ff1c95ad37fb27873ac4ccc58d3888d97dc9b7d69adaade2a87c02",
+                      "size":  213504,
+                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceIt.exe",
                       "required":  true
                   }
               ],
