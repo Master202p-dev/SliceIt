@@ -2,10 +2,13 @@
   {
     "version": "2.2.0",
     "date": "2026-12-26",
+    "latest": true,
     "title": "Полная поддержка двух языков: Русский (основной) + English везде",
     "title_en": "Full Bilingual Support: Russian (Primary) + English Everywhere",
     "tag": "release",
     "categories": ["design", "fix"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.0",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe",
     "story": "Теперь SliceIt готов к международной аудитории, сохраняя русский основным языком по умолчанию. При запуске установщика SliceItSetup.exe первым экраном открывается аккуратный выбор языка в стиле Apple, выбор автоматически передаётся в приложение, а внутри SliceIt, на сайте и на GitHub добавлено мгновенное переключение RU | EN.",
     "story_en": "SliceIt is now ready for international users while keeping Russian as the primary default language. SliceItSetup.exe now greets you with an Apple-style language picker on step 1, carries your choice directly into SliceIt, and adds an instant RU | EN switcher across the app, calendar folder icons, website, devlog, and GitHub.",
     "highlights": [
@@ -34,10 +37,13 @@
   {
     "version": "2.1.0",
     "date": "2026-12-26",
+    "latest": false,
     "title": "Большой редизайн в стиле Apple, умный open-source апдейтер и −19 багов",
     "title_en": "Major Apple-Style Redesign, Open-Source Smart Updater & 19 Bug Fixes",
     "tag": "release",
     "categories": ["design", "perf", "fix"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.1.0",
+    "downloadUrl": "",
     "story": "Мы полностью переосмыслили SliceIt: перевели интерфейс на эстетику macOS Sequoia / iOS 18 с настоящими пружинными анимациями, вынесли кнопки управления в закреплённый стеклянный док и собрали открытый умный установщик-апдейтер. При обновлении проверяется SHA-256 каждого файла, докачивается только изменённое, старые остатки SliceIt аккуратно удаляются, а личные видео, фото и папки пользователя гарантированно защищены.",
     "story_en": "We completely redesigned SliceIt with macOS Sequoia / iOS 18 aesthetics, real spring animations, a sticky glass bottom action dock, and an open-source smart incremental updater. Updates verify SHA-256 checksums, download only changed components, clean only verified obsolete SliceIt artifacts, and strictly protect all user videos, photos, documents and subfolders.",
     "highlights": [
@@ -71,10 +77,13 @@
   {
     "version": "2.0.0",
     "date": "2026-03-05",
+    "latest": false,
     "title": "Нативный C#/WPF-движок, папки-календари с иконками и проверка диска",
     "title_en": "Native C#/WPF Engine, Calendar Date Folders & Disk Space Guard",
     "tag": "release",
     "categories": ["design", "perf"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.0.0",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.0.0/SliceItSetup.exe",
     "story": "Первая крупная нативная версия SliceIt на C# и WPF с эффектом Acrylic/Mica. Приложение получило автоматическую сортировку по датам съёмки с генерацией уникальных сезонных иконок-календарей для папок Windows, режим точной нарезки на GPU (NVENC) и встроенный выбор папки сохранения.",
     "story_en": "The first major native C#/WPF release of SliceIt with Acrylic/Mica glass styling, automatic date-based folder sorting with custom seasonal calendar icons in Windows Explorer, NVENC GPU mode, and a built-in custom folder picker.",
     "highlights": [

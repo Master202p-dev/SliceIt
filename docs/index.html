@@ -261,6 +261,25 @@ section { padding: 64px 0; }
 .vlog-post { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px 28px; backdrop-filter: blur(18px); transition: border-color 0.25s; }
 .vlog-post:hover { border-color: var(--border-bright); }
 .vlog-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.vlog-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vlog-link {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+  padding: 5px 12px; border-radius: 99px; text-decoration: none;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e8eefc;
+  transition: background .2s, border-color .2s, transform .25s var(--spring);
+}
+.vlog-link:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.28); transform: translateY(-1px); color: #fff; }
+.vlog-link.dl { background: rgba(10,132,255,0.22); border-color: rgba(10,132,255,0.45); color: #82C4FF; }
+.vlog-link.dl:hover { background: rgba(10,132,255,0.38); color: #fff; }
+.ver-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ver-pill {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+  padding: 5px 12px; border-radius: 10px; text-decoration: none;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: var(--muted);
+  transition: all .2s;
+}
+.ver-pill:hover { color: #fff; border-color: rgba(90,200,250,0.45); background: rgba(10,132,255,0.16); }
+.ver-pill .vdot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 .vlog-ver { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; background: linear-gradient(135deg, rgba(10,132,255,0.32), rgba(191,90,242,0.3)); border: 1px solid rgba(90,200,250,0.35); color: #fff; }
 .vlog-date { font-size: 12.5px; color: var(--dim); font-weight: 500; }
 .vlog-post h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
@@ -510,9 +529,10 @@ code {
   <section id="vlog">
     <div class="reveal">
       <div class="sec-eyebrow" data-i18n="vlog_eye">Влог обновлений</div>
-      <h2 class="sec-title" data-i18n="vlog_title">История релизов и разработки</h2>
+      <h2 class="sec-title" id="vlogHeading"><span data-i18n="vlog_title">История релизов и разработки</span> <span class="brand-ver" id="vlogCount" style="vertical-align:middle;margin-left:8px;">3 версии</span></h2>
       <p class="sec-desc" data-i18n="vlog_desc">Каждое обновление публикуется открыто — с подробным разбором улучшений, исправленных багов и проверенными хешами.</p>
     </div>
+    <div class="ver-jump reveal" id="verJump"></div>
     <div class="vlog-filters reveal">
       <button class="flt-btn active" data-flt="all" data-i18n="flt_all">Все выпуски</button>
       <button class="flt-btn" data-flt="design" data-i18n="flt_design">Дизайн</button>
@@ -591,7 +611,8 @@ const I18N = {
     foot_copy: "© 2026 SliceIt by Master202p · Open Source (MIT) · Сделано для быстрой и бережной работы с видео.",
     foot_upd: "Апдейтер", foot_vlog: "Влог",
     sha_copied: "SHA-256 скопирован в буфер ✓",
-    unit_gb: "ГБ", unit_kb: "КБ", release_lbl: "Релиз", meta_sub: "Умный установщик (RU / EN)"
+    unit_gb: "ГБ", unit_kb: "КБ", release_lbl: "Релиз", meta_sub: "Умный установщик (RU / EN)",
+    latest_badge: "Актуальная", dl_ver: "Скачать", gh_rel: "Релиз на GitHub ↗", ver_cnt: "версии"
   },
   en: {
     page_title: "SliceIt — Apple-Style Lossless Video Splitter",
@@ -628,12 +649,40 @@ const I18N = {
     foot_copy: "© 2026 SliceIt by Master202p · Open Source (MIT) · Built for fast, safe video splitting.",
     foot_upd: "Updater", foot_vlog: "Devlog",
     sha_copied: "SHA-256 copied to clipboard ✓",
-    unit_gb: "GB", unit_kb: "KB", release_lbl: "Release", meta_sub: "Smart Installer (RU / EN)"
+    unit_gb: "GB", unit_kb: "KB", release_lbl: "Release", meta_sub: "Smart Installer (RU / EN)",
+    latest_badge: "Latest", dl_ver: "Download", gh_rel: "GitHub Release ↗", ver_cnt: "releases"
   }
 };
 
-const FALLBACK_MANIFEST = { version: "2.2.0", released: "2026-12-26", installerSize: 340000, installerSha256: "", installerUrl: "", repoUrl: "" };
-const FALLBACK_VLOG = [];
+const FALLBACK_MANIFEST = { version: "2.2.0", released: "2026-12-26", installerSize: 340000, installerSha256: "", installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe", repoUrl: "https://github.com/Master202p-dev/SliceIt" };
+const FALLBACK_VLOG = [
+  { version: "2.2.0", date: "2026-12-26", latest: true, categories: ["design","fix"],
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.0",
+    downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe",
+    title: "Полная поддержка двух языков: Русский (основной) + English везде",
+    title_en: "Full Bilingual Support: Russian (Primary) + English Everywhere",
+    story: "Выбор языка первым шагом в установщике SliceItSetup.exe, живой переключатель RU | EN в приложении, иконках папок, на сайте и на GitHub.",
+    story_en: "Step-1 language picker in SliceItSetup.exe, live RU | EN switcher in SliceIt, calendar icons, website and GitHub.",
+    highlights: [{ type: "new", text: "Экран выбора языка в установщике и переключатель RU | EN в шапке приложения", text_en: "Step-1 language picker in installer and live RU | EN toggle in app title bar" }]
+  },
+  { version: "2.1.0", date: "2026-12-26", latest: false, categories: ["design","perf","fix"],
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.1.0", downloadUrl: "",
+    title: "Большой редизайн в стиле Apple, умный open-source апдейтер и −19 багов",
+    title_en: "Major Apple-Style Redesign, Open-Source Smart Updater & 19 Bug Fixes",
+    story: "Дизайн macOS Sequoia / iOS 18 с пружинными анимациями, открытый инкрементальный апдейтер с защитой видео/фото и 4-поточный анализ.",
+    story_en: "macOS Sequoia / iOS 18 redesign with spring animations, open-source smart updater protecting media, and 4-thread scanning.",
+    highlights: [{ type: "new", text: "Светофор macOS, iOS-тумблеры, SHA-256 апдейтер и 19 исправлений", text_en: "macOS traffic lights, iOS switches, SHA-256 updater and 19 bug fixes" }]
+  },
+  { version: "2.0.0", date: "2026-03-05", latest: false, categories: ["design","perf"],
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.0.0",
+    downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.0.0/SliceItSetup.exe",
+    title: "Нативный C#/WPF-движок, папки-календари с иконками и проверка диска",
+    title_en: "Native C#/WPF Engine, Calendar Date Folders & Disk Space Guard",
+    story: "Первая нативная версия на C#/WPF с папками-календарями, stream copy под лимит ГБ и проверкой свободного места.",
+    story_en: "First native C#/WPF release with calendar folder icons, lossless stream copy to GB limit and free disk checks.",
+    highlights: [{ type: "new", text: "Папки по датам с иконками-календарями, GPU NVENC и установщик", text_en: "Date folders with calendar icons, GPU NVENC and installer" }]
+  }
+];
 
 let lang = (() => {
   const q = new URLSearchParams(location.search).get('lang');
@@ -719,7 +768,7 @@ function hydrateManifestUI() {
 
 async function loadManifest() {
   try {
-    const r = await fetch('manifest.json', { cache: 'no-store' });
+    const r = await fetch('manifest.json?v=2.2.0', { cache: 'no-store' });
     if (r.ok) curManifest = await r.json();
   } catch {}
   hydrateManifestUI();
@@ -795,15 +844,37 @@ document.getElementById('btnReplayScan').addEventListener('click', replayScan);
 function renderVlog(filter) {
   curFilter = filter;
   const wrap = document.getElementById('vlogList');
+  const jump = document.getElementById('verJump');
   const dict = I18N[lang];
+  document.getElementById('vlogCount').textContent = `${allPosts.length} ${dict.ver_cnt}`;
+  jump.innerHTML = allPosts.map(p => `
+    <a class="ver-pill" href="#ver-${p.version}">
+      ${p.latest ? '<span class="vdot"></span>' : ''}v${p.version} · ${p.date}
+    </a>
+  `).join('');
+
   const tagMap = { new: [dict.tag_new, 't-new'], perf: [dict.tag_perf, 't-perf'], fix: [dict.tag_fix, 't-fix'] };
   const list = filter === 'all' ? allPosts : allPosts.filter(p => (p.categories || []).includes(filter));
   wrap.innerHTML = list.map(p => {
     const title = (lang === 'en' && p.title_en) ? p.title_en : p.title;
     const story = (lang === 'en' && p.story_en) ? p.story_en : p.story;
+    const dlBtn = p.downloadUrl
+      ? `<a class="vlog-link dl" href="${p.downloadUrl}" target="_blank">↓ ${dict.dl_ver} v${p.version}</a>`
+      : '';
+    const relBtn = p.releaseUrl
+      ? `<a class="vlog-link" href="${p.releaseUrl}" target="_blank">${dict.gh_rel}</a>`
+      : '';
+    const latestPill = p.latest
+      ? `<span class="badge b-green">${dict.latest_badge}</span>`
+      : '';
     return `
-      <article class="vlog-post">
-        <div class="vlog-top"><span class="vlog-ver">v${p.version}</span><span class="vlog-date">${p.date}</span></div>
+      <article class="vlog-post" id="ver-${p.version}">
+        <div class="vlog-top">
+          <span class="vlog-ver">v${p.version}</span>
+          ${latestPill}
+          <span class="vlog-date">${p.date}</span>
+          <div class="vlog-actions">${dlBtn}${relBtn}</div>
+        </div>
         <h3>${title}</h3>
         <p class="vlog-story">${story}</p>
         <ul class="vlog-items">
@@ -820,7 +891,7 @@ function renderVlog(filter) {
 
 async function loadVlog() {
   try {
-    const r = await fetch('changelog.json', { cache: 'no-store' });
+    const r = await fetch('changelog.json?v=2.2.0', { cache: 'no-store' });
     if (r.ok) allPosts = await r.json();
   } catch {}
   renderVlog(curFilter);
