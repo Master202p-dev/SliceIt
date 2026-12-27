@@ -61,14 +61,14 @@ $manifestObj = [ordered]@{
     installerSize   = 0
     installerSha256 = ''
     notes           = @(
-        'Исправлена ошибка «ffprobe не найден» / «ffmpeg не найден» после установки или при портативном запуске',
-        'Глубокий автопоиск FFmpeg: папка приложения, %APPDATA%\SliceIt\bin, актуальный PATH из реестра, WinGet, Scoop и Chocolatey',
-        'Встроенная прямая загрузка FFmpeg (ffmpeg.exe + ffprobe.exe) в 1 клик в установщике и внутри SliceIt — без winget и без прав администратора'
+        'Полировка macOS-анимаций: пружинная пилюля RU | EN, направленные слайды мастера, тряска при ошибке ввода, уважение «Уменьшить движение» Windows',
+        'Исправлен контраст WCAG AA (кнопки и подписи), добавлены Specular Rim, концентрические скругления, табличные цифры и GPU-скроллбар без пересчёта Width',
+        'Исправлены баги: атомарное копирование без гонки при отмене, мгновенный обрыв загрузки FFmpeg при закрытии окна, точечная вставка новых видео без мигания очереди и защита от гонки модалок/тостов'
     )
     notes_en        = @(
-        'Fixed "ffprobe not found" / "ffmpeg not found" error after installation or portable runs',
-        'Deep FFmpeg discovery across app folder, %APPDATA%\SliceIt\bin, fresh Windows Registry PATH, WinGet, Scoop & Chocolatey',
-        'Built-in 1-click direct FFmpeg downloader (ffmpeg.exe + ffprobe.exe) in both SliceItSetup and SliceIt — no winget or admin rights required'
+        'macOS motion polish: spring-sliding RU | EN pill, directional wizard transitions, input shake on invalid values, and Windows Reduced Motion support',
+        'WCAG AA contrast upgrade across buttons and labels, Specular Rim glass borders, concentric corner radii, tabular numerals, and GPU-only scrollbar animation',
+        'Bug fixes: atomic single-file copy (zero cancel/restart race), instant FFmpeg download abort on close, sorted queue insertion without re-flashing rows, and modal/toast rapid reopen race fix'
     )
     files           = @(
         [ordered]@{

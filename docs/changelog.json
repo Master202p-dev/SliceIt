@@ -1,8 +1,43 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-27",
+    "latest": true,
+    "title": "Полировка macOS-анимаций, контраст WCAG AA, геометрия Apple и −9 багов",
+    "title_en": "macOS Motion Polish, WCAG AA Contrast, Apple Geometry & 9 Bug Fixes",
+    "tag": "release",
+    "categories": ["design", "perf", "fix"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.3.0",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.3.0/SliceItSetup.exe",
+    "story": "Провели глубокий инженерный и визуальный аудит всего приложения, установщика и сайта по стандарту macOS Sequoia / iOS 18. Починили 9 тонких багов (гонки при быстрой отмене копирования, закрытие окна во время загрузки FFmpeg, перерисовку всей очереди при добавлении нового файла, гонки быстрого повторного открытия модалок/тостов), подняли контрастность до WCAG AA и довели физику анимаций до совершенства.",
+    "story_en": "Completed a deep engineering and visual audit across SliceIt, SliceItSetup, and the website following macOS Sequoia / iOS 18 guidelines. Fixed 9 subtle bugs (cancel/restart copy race, window close during FFmpeg download, full-queue re-flash on new drops, rapid modal/toast reopen races), upgraded color contrast to WCAG AA, and refined every animation curve and glass detail.",
+    "highlights": [
+      {
+        "type": "new",
+        "text": "Пружинная скользящая пилюля RU | EN в шапке приложения и установщика, направленные горизонтальные переходы шагов мастера, тряска при ошибке ввода и поддержка системного режима «Уменьшить движение» Windows",
+        "text_en": "Spring-sliding RU | EN pill in app & installer title bars, directional wizard step transitions, macOS error shake on invalid inputs, and Windows Reduced Motion support"
+      },
+      {
+        "type": "new",
+        "text": "Геометрия и цвета Apple: верхний блик стекла (Specular Rim), концентрические скругления, табличные цифры (tabular-nums — проценты и таймеры не дёргаются), контраст WCAG AA (≥ 4.5:1) на кнопках и подписях",
+        "text_en": "Apple geometry & color polish: Specular Rim glass borders, concentric corner radii, tabular numerals (no jittering timers/percentages), and WCAG AA contrast (≥ 4.5:1) across buttons and captions"
+      },
+      {
+        "type": "perf",
+        "text": "Скроллбар переведён с анимации Width на GPU ScaleX (ноль пересчётов раскладки), на сайте добавлены prefers-reduced-motion, пауза фоновых орбов при скрытой вкладке и плавный 3D-наклон окна",
+        "text_en": "Scrollbar thumb switched from layout Width animation to GPU ScaleX, plus prefers-reduced-motion, hidden-tab orb pause, and smooth 3D window tilt on the website"
+      },
+      {
+        "type": "fix",
+        "text": "Атомарное копирование через .sliceit.part (исключена гонка отмены и повторного запуска), мгновенный обрыв HTTP-загрузки FFmpeg при закрытии окна, точечная вставка новых видео без сброса выделения и мигания очереди, фикс гонки быстрого повторного открытия модалок/тостов",
+        "text_en": "Atomic single-file copy via .sliceit.part (zero cancel/restart race), instant FFmpeg HTTP abort on window close, sorted queue insertion without re-flashing rows or losing selection, and rapid modal/toast reopen race fix"
+      }
+    ]
+  },
+  {
     "version": "2.2.1",
     "date": "2026-12-26",
-    "latest": true,
+    "latest": false,
     "title": "Фикс ошибки «ffprobe не найден»: глубокий поиск и автоскачивание FFmpeg в 1 клик",
     "title_en": "Fix 'ffprobe not found': Deep Discovery & Built-in 1-Click FFmpeg Downloader",
     "tag": "release",

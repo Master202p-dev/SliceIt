@@ -191,16 +191,28 @@ namespace SliceIt
 
             if (size == 256) return hi;
 
-            Bitmap scaled = new Bitmap(size, size, PixelFormat.Format32bppArgb);
-            using (Graphics gs = Graphics.FromImage(scaled))
+            Bitmap scaled = null;
+            try
             {
-                gs.SmoothingMode = SmoothingMode.AntiAlias;
-                gs.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                gs.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                gs.DrawImage(hi, 0, 0, size, size);
+                scaled = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+                using (Graphics gs = Graphics.FromImage(scaled))
+                {
+                    gs.SmoothingMode = SmoothingMode.AntiAlias;
+                    gs.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    gs.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    gs.DrawImage(hi, 0, 0, size, size);
+                }
+                return scaled;
             }
-            hi.Dispose();
-            return scaled;
+            catch
+            {
+                if (scaled != null) scaled.Dispose();
+                throw;
+            }
+            finally
+            {
+                hi.Dispose();
+            }
         }
 
         private static byte[] BuildIcoBytes(DateTime date, bool english)

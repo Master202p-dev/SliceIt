@@ -1,28 +1,28 @@
 {
     "app":  "SliceIt",
-    "version":  "2.2.1",
-    "released":  "2026-12-26",
+    "version":  "2.3.0",
+    "released":  "2026-12-27",
     "siteUrl":  "https://Master202p-dev.github.io/SliceIt/",
     "repoUrl":  "https://github.com/Master202p-dev/SliceIt",
-    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe",
-    "installerSize":  389120,
-    "installerSha256":  "997fd719b37a3281d8dfa0ac825971728a2f9228105c6ae1806af43a32b5d801",
+    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.3.0/SliceItSetup.exe",
+    "installerSize":  398848,
+    "installerSha256":  "5c6cec0b00b981a618bb33340ca32fb4ed0fffec87da4d3ee7ebfdd357995956",
     "notes":  [
-                  "Исправлена ошибка «ffprobe не найден» / «ffmpeg не найден» после установки или при портативном запуске",
-                  "Глубокий автопоиск FFmpeg: папка приложения, %APPDATA%\\SliceIt\\bin, актуальный PATH из реестра, WinGet, Scoop и Chocolatey",
-                  "Встроенная прямая загрузка FFmpeg (ffmpeg.exe + ffprobe.exe) в 1 клик в установщике и внутри SliceIt — без winget и без прав администратора"
+                  "Полировка macOS-анимаций: пружинная пилюля RU | EN, направленные слайды мастера, тряска при ошибке ввода, уважение «Уменьшить движение» Windows",
+                  "Исправлен контраст WCAG AA (кнопки и подписи), добавлены Specular Rim, концентрические скругления, табличные цифры и GPU-скроллбар без пересчёта Width",
+                  "Исправлены баги: атомарное копирование без гонки при отмене, мгновенный обрыв загрузки FFmpeg при закрытии окна, точечная вставка новых видео без мигания очереди и защита от гонки модалок/тостов"
               ],
     "notes_en":  [
-                     "Fixed \"ffprobe not found\" / \"ffmpeg not found\" error after installation or portable runs",
-                     "Deep FFmpeg discovery across app folder, %APPDATA%\\SliceIt\\bin, fresh Windows Registry PATH, WinGet, Scoop \u0026 Chocolatey",
-                     "Built-in 1-click direct FFmpeg downloader (ffmpeg.exe + ffprobe.exe) in both SliceItSetup and SliceIt — no winget or admin rights required"
+                     "macOS motion polish: spring-sliding RU | EN pill, directional wizard transitions, input shake on invalid values, and Windows Reduced Motion support",
+                     "WCAG AA contrast upgrade across buttons and labels, Specular Rim glass borders, concentric corner radii, tabular numerals, and GPU-only scrollbar animation",
+                     "Bug fixes: atomic single-file copy (zero cancel/restart race), instant FFmpeg download abort on close, sorted queue insertion without re-flashing rows, and modal/toast rapid reopen race fix"
                  ],
     "files":  [
                   {
                       "name":  "SliceIt.exe",
-                      "sha256":  "e462a24c31ff1c95ad37fb27873ac4ccc58d3888d97dc9b7d69adaade2a87c02",
-                      "size":  213504,
-                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceIt.exe",
+                      "sha256":  "909c2e21388469c394513c57b07f167bb16111bf6621b438a0bd8013ace56c5b",
+                      "size":  219648,
+                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.3.0/SliceIt.exe",
                       "required":  true
                   }
               ],

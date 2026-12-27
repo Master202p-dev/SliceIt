@@ -30,8 +30,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt Setup")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.2.1.0")]
-[assembly: AssemblyFileVersion("2.2.1.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
 
 namespace SliceItSetup
 {
@@ -620,7 +620,7 @@ namespace SliceItSetup
         private static TextBlock _progTitle, _progSub, _progStatus, _progPct, _progLog;
         private static TextBlock _doneTitle, _donePath, _doneSummary, _lblDesktopTitle, _lblDesktopSub, _lblLaunchTitle, _lblLaunchSub;
         private static TextBlock _unTitle, _unMsg, _unPath, _chkEnIcon;
-        private static Border _chkRuBadge, _chkEnBadge;
+        private static Border _chkRuBadge, _chkEnBadge, _langTopPill;
         private static ScrollViewer _logScroll;
         private static CheckBox _chkInstallFf, _chkDesktop, _chkLaunch;
         private static ProgressBar _progBar;
@@ -643,6 +643,27 @@ namespace SliceItSetup
         private static ScanReport _lastScan;
 
         private static SolidColorBrush Freeze(SolidColorBrush b) { b.Freeze(); return b; }
+
+        static int Dur(int ms)
+        {
+            try { return SystemParameters.ClientAreaAnimation ? ms : 1; }
+            catch { return ms; }
+        }
+
+        static void ShakeElement(FrameworkElement el)
+        {
+            if (el == null) return;
+            TranslateTransform tt = el.RenderTransform as TranslateTransform;
+            if (tt == null) { tt = new TranslateTransform(); el.RenderTransform = tt; }
+            DoubleAnimationUsingKeyFrames kf = new DoubleAnimationUsingKeyFrames();
+            kf.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(320)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(-6, KeyTime.FromPercent(0.18)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(6, KeyTime.FromPercent(0.38)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(-4, KeyTime.FromPercent(0.60)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(3, KeyTime.FromPercent(0.80)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1.00)));
+            tt.BeginAnimation(TranslateTransform.XProperty, kf);
+        }
 
         [STAThread]
         static void Main(string[] args)
@@ -699,18 +720,6 @@ namespace SliceItSetup
             }
         }
 
-        static bool ExistsInPath(string exeName)
-        {
-            string env = Environment.GetEnvironmentVariable("PATH") ?? "";
-            string[] dirs = env.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < dirs.Length; i++)
-            {
-                try { if (File.Exists(System.IO.Path.Combine(dirs[i].Trim().Trim('"'), exeName))) return true; }
-                catch { }
-            }
-            return false;
-        }
-
         static void BuildUI()
         {
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Installer.xaml"))
@@ -726,6 +735,7 @@ namespace SliceItSetup
             _progLogo = Find<Image>("progLogo");
             _btnMin = Find<Button>("btnMin");
             _btnClose = Find<Button>("btnClose");
+            _langTopPill = Find<Border>("langTopPill");
             _btnTopRu = Find<Button>("btnTopRu");
             _btnTopEn = Find<Button>("btnTopEn");
             _pageLang = Find<StackPanel>("pageLang");
@@ -831,12 +841,14 @@ namespace SliceItSetup
             if (_uninstallMode) SetupUninstallView();
             else SetupInstallView();
 
-            ApplyLanguage();
+            ApplyLanguage(false);
 
             _win.Opacity = 0;
             _win.Loaded += delegate
             {
-                DoubleAnimation a = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(220)));
+                DoubleAnimation a = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(Dur(220))));
+                CubicEase ce = new CubicEase(); ce.EasingMode = EasingMode.EaseOut;
+                a.EasingFunction = ce;
                 _win.BeginAnimation(UIElement.OpacityProperty, a);
                 if (!_uninstallMode) FetchOnlineManifestAsync();
             };
@@ -844,19 +856,39 @@ namespace SliceItSetup
 
         static void SetLanguage(string lang)
         {
+            if (string.Equals(Loc.Code, lang, StringComparison.OrdinalIgnoreCase)) return;
             Loc.Code = lang;
-            ApplyLanguage();
+            ApplyLanguage(true);
         }
 
-        static void ApplyLanguage()
+        static void ApplyLanguage(bool animate)
         {
             bool en = Loc.IsEn;
 
-            // Top mini RU/EN toggle
-            _btnTopRu.Background = en ? Brushes.Transparent : SegActiveBg;
+            // Top mini RU/EN spring-sliding toggle
+            _btnTopRu.Background = Brushes.Transparent;
             _btnTopRu.Foreground = en ? SegIdleFg : Brushes.White;
-            _btnTopEn.Background = en ? SegActiveBg : Brushes.Transparent;
+            _btnTopEn.Background = Brushes.Transparent;
             _btnTopEn.Foreground = en ? Brushes.White : SegIdleFg;
+            if (_langTopPill != null)
+            {
+                TranslateTransform ltt = (TranslateTransform)_langTopPill.RenderTransform;
+                double targetX = en ? 32.0 : 0.0;
+                if (animate)
+                {
+                    BackEase sp = new BackEase(); sp.EasingMode = EasingMode.EaseOut; sp.Amplitude = 0.35;
+                    DoubleAnimation da = new DoubleAnimation();
+                    da.To = targetX;
+                    da.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(320)));
+                    da.EasingFunction = sp;
+                    ltt.BeginAnimation(TranslateTransform.XProperty, da);
+                }
+                else
+                {
+                    ltt.BeginAnimation(TranslateTransform.XProperty, null);
+                    ltt.X = targetX;
+                }
+            }
 
             // Step 0 language cards
             _btnLangRu.Background = en ? CardIdleBg : CardSelBg;
@@ -1038,7 +1070,7 @@ namespace SliceItSetup
                 if (_step == 1 && !_installing)
                 {
                     _step = 0;
-                    SwitchPage(_pageSetup, _pageLang);
+                    SwitchPage(_pageSetup, _pageLang, -1);
                     _dot0.Fill = DotActive;
                     _dot1.Fill = DotIdle;
                     _btnBack.Visibility = Visibility.Collapsed;
@@ -1052,7 +1084,7 @@ namespace SliceItSetup
                 if (_step == 0)
                 {
                     _step = 1;
-                    SwitchPage(_pageLang, _pageSetup);
+                    SwitchPage(_pageLang, _pageSetup, 1);
                     _dot0.Fill = DotDone;
                     _dot1.Fill = DotActive;
                     _btnBack.Visibility = Visibility.Visible;
@@ -1182,22 +1214,28 @@ namespace SliceItSetup
             }
         }
 
-        static void SwitchPage(StackPanel hide, StackPanel show)
+        static void SwitchPage(StackPanel hide, StackPanel show, int dir)
         {
+            hide.BeginAnimation(UIElement.OpacityProperty, null);
             hide.Visibility = Visibility.Collapsed;
+            show.BeginAnimation(UIElement.OpacityProperty, null);
             show.Opacity = 0;
             show.Visibility = Visibility.Visible;
             CubicEase ease = new CubicEase();
             ease.EasingMode = EasingMode.EaseOut;
-            DoubleAnimation fa = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(240)));
+            DoubleAnimation fa = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(Dur(240))));
             fa.EasingFunction = ease;
             show.BeginAnimation(UIElement.OpacityProperty, fa);
             TranslateTransform tt = show.RenderTransform as TranslateTransform;
             if (tt != null)
             {
-                DoubleAnimation sa = new DoubleAnimation(14, 0, new Duration(TimeSpan.FromMilliseconds(300)));
+                tt.BeginAnimation(TranslateTransform.XProperty, null);
+                tt.BeginAnimation(TranslateTransform.YProperty, null);
+                tt.Y = 0;
+                double fromX = dir < 0 ? -24.0 : 24.0;
+                DoubleAnimation sa = new DoubleAnimation(fromX, 0, new Duration(TimeSpan.FromMilliseconds(Dur(320))));
                 sa.EasingFunction = ease;
-                tt.BeginAnimation(TranslateTransform.YProperty, sa);
+                tt.BeginAnimation(TranslateTransform.XProperty, sa);
             }
         }
 
@@ -1209,7 +1247,7 @@ namespace SliceItSetup
                 ease.EasingMode = EasingMode.EaseOut;
                 DoubleAnimation a = new DoubleAnimation();
                 a.To = val;
-                a.Duration = new Duration(TimeSpan.FromMilliseconds(200));
+                a.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(200)));
                 a.EasingFunction = ease;
                 _progBar.BeginAnimation(RangeBase.ValueProperty, a);
                 _progPct.Text = string.Format("{0:N0}%", val);
@@ -1230,15 +1268,15 @@ namespace SliceItSetup
         static void StartInstall()
         {
             string dir = (_txtDir.Text ?? "").Trim();
-            if (string.IsNullOrEmpty(dir)) { UpdateSpaceAndAudit(); return; }
+            if (string.IsNullOrEmpty(dir)) { ShakeElement(_txtDir); UpdateSpaceAndAudit(); return; }
             try { dir = System.IO.Path.GetFullPath(dir); }
-            catch { UpdateSpaceAndAudit(); return; }
+            catch { ShakeElement(_txtDir); UpdateSpaceAndAudit(); return; }
 
             _installDir = dir;
             _installing = true;
             _step = 2;
             _progLog.Text = "";
-            SwitchPage(_pageSetup, _pageProgress);
+            SwitchPage(_pageSetup, _pageProgress, 1);
             _dot1.Fill = DotDone;
             _dot2.Fill = DotActive;
             _btnBack.Visibility = Visibility.Collapsed;
@@ -1382,7 +1420,7 @@ namespace SliceItSetup
                     if (err != null)
                     {
                         _step = 1;
-                        SwitchPage(_pageProgress, _pageSetup);
+                        SwitchPage(_pageProgress, _pageSetup, -1);
                         _dot1.Fill = DotActive;
                         _dot2.Fill = DotIdle;
                         _btnBack.Visibility = Visibility.Visible;
@@ -1392,7 +1430,7 @@ namespace SliceItSetup
                         return;
                     }
                     _step = 3;
-                    SwitchPage(_pageProgress, _pageDone);
+                    SwitchPage(_pageProgress, _pageDone, 1);
                     _dot2.Fill = DotDone;
                     _dot3.Fill = DotActive;
                     _doneTitle.Text = Loc.T("SliceIt " + mf.version + " готов к работе!", "SliceIt " + mf.version + " is ready!");
@@ -1540,19 +1578,6 @@ namespace SliceItSetup
                 if (s == null) throw new InvalidOperationException(Loc.T("Встроенный ресурс не найден: ", "Embedded resource not found: ") + resName);
                 using (FileStream fs = File.Create(destPath)) { s.CopyTo(fs); }
             }
-        }
-
-        static void RunWingetFfmpeg()
-        {
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo("winget",
-                    "install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements --silent");
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                using (Process p = Process.Start(psi)) { p.WaitForExit(180000); }
-            }
-            catch { }
         }
 
         static void CreateShortcut(string lnkPath, string targetExe, string workDir, string desc)

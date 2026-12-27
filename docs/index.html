@@ -11,11 +11,14 @@
   --bg: #090c14;
   --surface: rgba(255, 255, 255, 0.065);
   --border: rgba(255, 255, 255, 0.12);
-  --border-bright: rgba(255, 255, 255, 0.22);
+  --border-top: rgba(255, 255, 255, 0.23);
+  --border-bright: rgba(255, 255, 255, 0.24);
   --text: #f5f7fc;
-  --muted: rgba(235, 240, 255, 0.62);
-  --dim: rgba(235, 240, 255, 0.4);
+  --muted: rgba(235, 240, 255, 0.66);
+  --dim: rgba(235, 240, 255, 0.54);
   --blue: #0A84FF;
+  --blue-top: #1C82F5;
+  --blue-bot: #0066D6;
   --blue-light: #5AC8FA;
   --purple: #BF5AF2;
   --green: #34C759;
@@ -24,6 +27,7 @@
   --red: #FF453A;
   --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,6 +73,7 @@ header {
 .brand-ver {
   font-size: 11px; font-weight: 600; color: #6CB6FF; background: rgba(10,132,255,0.2);
   border: 1px solid rgba(10,132,255,0.35); padding: 2px 8px; border-radius: 99px;
+  font-variant-numeric: tabular-nums;
 }
 .nav-links { display: flex; align-items: center; gap: 4px; }
 .nav-links a {
@@ -85,7 +90,7 @@ header {
 }
 .lang-thumb {
   position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
-  border-radius: 7.5px; background: linear-gradient(180deg, #3399FF, #0A78EE);
+  border-radius: 7.5px; background: linear-gradient(180deg, var(--blue-top), var(--blue-bot));
   box-shadow: 0 3px 10px rgba(10,132,255,0.45);
   transition: transform 0.34s var(--spring); pointer-events: none;
 }
@@ -104,13 +109,13 @@ header {
   user-select: none;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn:active { transform: scale(0.955); }
+.btn:active { transform: scale(0.955); transition-duration: 90ms; transition-timing-function: var(--ease); }
 .btn-primary {
-  background: linear-gradient(180deg, #3A9BFF 0%, #0A7AF0 100%);
-  color: #fff; border-color: rgba(255,255,255,0.22);
-  box-shadow: 0 10px 30px rgba(10,132,255,0.38), inset 0 1px 0 rgba(255,255,255,0.28);
+  background: linear-gradient(180deg, var(--blue-top) 0%, var(--blue-bot) 100%);
+  color: #fff; border-color: rgba(255,255,255,0.2); border-top-color: rgba(255,255,255,0.34);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28), 0 10px 28px rgba(0,102,214,0.42), inset 0 1px 0 rgba(255,255,255,0.28);
 }
-.btn-primary:hover { box-shadow: 0 14px 36px rgba(10,132,255,0.52), inset 0 1px 0 rgba(255,255,255,0.35); }
+.btn-primary:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.32), 0 14px 36px rgba(10,132,255,0.52), inset 0 1px 0 rgba(255,255,255,0.36); }
 .btn-glass { background: rgba(255,255,255,0.09); color: #fff; border-color: rgba(255,255,255,0.16); }
 .btn-glass:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.26); }
 .btn-sm { font-size: 13px; padding: 8px 14px; border-radius: 10px; }
@@ -171,11 +176,11 @@ h1 { font-size: clamp(36px, 5vw, 54px); font-weight: 800; letter-spacing: -0.035
 .mac-title img { width: 16px; height: 16px; border-radius: 4px; }
 .mac-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 
-.glass-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.11); border-radius: 15px; padding: 12px 14px; }
+.glass-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.11); border-top-color: rgba(255,255,255,0.2); border-radius: 15px; padding: 12px 14px; }
 .sim-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .sim-cap { font-size: 10px; font-weight: 600; color: var(--dim); letter-spacing: 0.04em; }
-.sim-val { font-size: 16px; font-weight: 700; margin-top: 1px; }
-.sim-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 11px; background: rgba(255,255,255,0.05); margin-top: 6px; }
+.sim-val { font-size: 16px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.sim-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: rgba(255,255,255,0.05); margin-top: 6px; }
 .sim-tile { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; background: linear-gradient(135deg, #5E5CE6, #0A84FF); font-size: 13px; }
 .sim-tile.ok { background: #30B350; }
 .sim-name { font-size: 12.5px; font-weight: 600; }
@@ -186,9 +191,9 @@ h1 { font-size: clamp(36px, 5vw, 54px); font-weight: 800; letter-spacing: -0.035
 .seg-wrap { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); background: rgba(255,255,255,0.08); border-radius: 10px; padding: 3px; }
 .seg-thumb {
   position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(20% - 1.2px);
-  border-radius: 7.5px; background: linear-gradient(180deg, #3399FF, #0A78EE);
+  border-radius: 7px; background: linear-gradient(180deg, var(--blue-top), var(--blue-bot));
   box-shadow: 0 4px 14px rgba(10,132,255,0.45);
-  transition: transform 0.38s var(--spring); pointer-events: none;
+  transition: transform 0.36s var(--spring); pointer-events: none;
 }
 .seg-btn { position: relative; z-index: 1; border: 0; background: transparent; color: rgba(255,255,255,0.72); font: inherit; font-size: 12px; font-weight: 600; padding: 6px 0; cursor: pointer; transition: color .2s; }
 .seg-btn.active { color: #fff; }
@@ -219,8 +224,9 @@ section { padding: 64px 0; }
 
 .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px;
-  backdrop-filter: blur(16px); transition: transform 0.35s var(--spring), border-color 0.25s, background 0.25s;
+  background: var(--surface); border: 1px solid var(--border); border-top-color: var(--border-top); border-radius: 20px; padding: 24px;
+  backdrop-filter: blur(16px); box-shadow: 0 2px 8px rgba(0,0,0,0.22), 0 14px 34px rgba(0,0,0,0.24);
+  transition: transform 0.35s var(--spring), border-color 0.25s, background 0.25s;
 }
 .card:hover { transform: translateY(-4px); border-color: var(--border-bright); background: rgba(255,255,255,0.09); }
 .icon-box { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; margin-bottom: 16px; }
@@ -232,7 +238,7 @@ section { padding: 64px 0; }
 .card p { font-size: 14px; color: var(--muted); }
 
 .updater-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: center; }
-.scan-panel { background: rgba(16,20,34,0.82); border: 1px solid rgba(255,255,255,0.14); border-radius: 22px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+.scan-panel { background: rgba(16,20,34,0.82); border: 1px solid rgba(255,255,255,0.14); border-top-color: var(--border-top); border-radius: 22px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.32), 0 24px 60px rgba(0,0,0,0.45); }
 .scan-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .scan-list { display: flex; flex-direction: column; gap: 8px; }
 .scan-item {
@@ -258,7 +264,17 @@ section { padding: 64px 0; }
 .flt-btn.active { background: var(--blue); border-color: rgba(255,255,255,0.25); color: #fff; box-shadow: 0 6px 20px rgba(10,132,255,0.35); }
 
 .vlog-list { display: flex; flex-direction: column; gap: 18px; }
-.vlog-post { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px 28px; backdrop-filter: blur(18px); transition: border-color 0.25s; }
+.vlog-post {
+  background: var(--surface); border: 1px solid var(--border); border-top-color: var(--border-top);
+  border-radius: 22px; padding: 26px 28px; backdrop-filter: blur(18px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2), 0 14px 36px rgba(0,0,0,0.24);
+  transition: border-color 0.25s, transform 0.3s var(--spring);
+  animation: vlogIn 280ms var(--ease) both;
+}
+@keyframes vlogIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 .vlog-post:hover { border-color: var(--border-bright); }
 .vlog-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .vlog-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -280,8 +296,8 @@ section { padding: 64px 0; }
 }
 .ver-pill:hover { color: #fff; border-color: rgba(90,200,250,0.45); background: rgba(10,132,255,0.16); }
 .ver-pill .vdot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
-.vlog-ver { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; background: linear-gradient(135deg, rgba(10,132,255,0.32), rgba(191,90,242,0.3)); border: 1px solid rgba(90,200,250,0.35); color: #fff; }
-.vlog-date { font-size: 12.5px; color: var(--dim); font-weight: 500; }
+.vlog-ver { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; background: linear-gradient(135deg, rgba(10,132,255,0.32), rgba(191,90,242,0.3)); border: 1px solid rgba(90,200,250,0.35); color: #fff; font-variant-numeric: tabular-nums; }
+.vlog-date { font-size: 12.5px; color: var(--dim); font-weight: 500; font-variant-numeric: tabular-nums; }
 .vlog-post h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
 .vlog-story { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; padding-left: 14px; border-left: 2px solid rgba(10,132,255,0.5); }
 .vlog-items { list-style: none; display: flex; flex-direction: column; gap: 9px; }
@@ -319,6 +335,11 @@ code {
   .bento { grid-template-columns: 1fr; }
   .nav-links { display: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  .orb { animation: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
 </style>
 </head>
 <body>
@@ -333,7 +354,7 @@ code {
     <a href="#" class="brand">
       <img src="assets/icon.png" alt="SliceIt">
       <span>SliceIt</span>
-      <span class="brand-ver" id="navVer">v2.2.0</span>
+      <span class="brand-ver" id="navVer">v2.3.0</span>
     </a>
     <nav class="nav-links">
       <a href="#features" data-i18n="nav_features">Возможности</a>
@@ -357,7 +378,7 @@ code {
   <section class="hero" id="download">
     <div class="reveal">
       <div class="pill-row">
-        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.2.0 · Windows 10 / 11</span></span>
+        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.3.0 · Windows 10 / 11</span></span>
         <span class="pill">RU / EN · Open Source</span>
       </div>
       <h1 id="heroH1">Нарезай большие видео.<br><span class="grad-text">Красиво и без потерь.</span></h1>
@@ -375,7 +396,7 @@ code {
         </a>
       </div>
       <div class="meta-strip">
-        <span id="metaSize">~330 КБ · Умный установщик (RU / EN)</span>
+        <span id="metaSize">~385 КБ · Умный установщик (RU / EN)</span>
         <span class="sha-chip" id="shaChip" title="Copy SHA-256">SHA-256: <span id="shaShort">…</span></span>
       </div>
     </div>
@@ -384,7 +405,7 @@ code {
     <div class="app-stage reveal">
       <div class="stage-tabs">
         <button class="stage-tab active" data-stage="sim" data-i18n="tab_sim">Интерактивное демо</button>
-        <button class="stage-tab" data-stage="shot" data-i18n="tab_shot">Живой скриншот v2.2</button>
+        <button class="stage-tab" data-stage="shot" data-i18n="tab_shot">Живой скриншот v2.3</button>
       </div>
 
       <div class="mac-window" id="simWindow">
@@ -421,7 +442,7 @@ code {
           <div class="glass-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;">
               <span data-i18n="sim_max">Максимум на часть</span>
-              <strong id="simLimitText" style="color:#6CB6FF">3.5 ГБ</strong>
+              <strong id="simLimitText" style="color:#6CB6FF;font-variant-numeric:tabular-nums">3.5 ГБ</strong>
             </div>
             <div class="seg-wrap" id="segWrap">
               <div class="seg-thumb" id="segThumb"></div>
@@ -529,7 +550,7 @@ code {
   <section id="vlog">
     <div class="reveal">
       <div class="sec-eyebrow" data-i18n="vlog_eye">Влог обновлений</div>
-      <h2 class="sec-title" id="vlogHeading"><span data-i18n="vlog_title">История релизов и разработки</span> <span class="brand-ver" id="vlogCount" style="vertical-align:middle;margin-left:8px;">4 версии</span></h2>
+      <h2 class="sec-title" id="vlogHeading"><span data-i18n="vlog_title">История релизов и разработки</span> <span class="brand-ver" id="vlogCount" style="vertical-align:middle;margin-left:8px;">5 версий</span></h2>
       <p class="sec-desc" data-i18n="vlog_desc">Каждое обновление публикуется открыто — с подробным разбором улучшений, исправленных багов и проверенными хешами.</p>
     </div>
     <div class="ver-jump reveal" id="verJump"></div>
@@ -582,7 +603,7 @@ const I18N = {
     hero_h1: 'Нарезай большие видео.<br><span class="grad-text">Красиво и без потерь.</span>',
     hero_sub: "SliceIt режет гигабайтные записи ровно под нужный лимит ГБ за секунды (без перекодирования), раскладывает их по папкам-календарям и обновляется умным инкрементальным апдейтером.",
     dl_btn: "Скачать SliceItSetup.exe", btn_code: "Открытый код",
-    tab_sim: "Интерактивное демо", tab_shot: "Живой скриншот v2.2",
+    tab_sim: "Интерактивное демо", tab_shot: "Живой скриншот v2.3",
     sim_size: "ОБЪЁМ", sim_dur: "ДЛИТЕЛЬНОСТЬ", sim_parts: "ЧАСТЕЙ", sim_queued: "В очереди", sim_copied: "Скопировано",
     sim_max: "Максимум на часть", sim_date_t: "Папки по дате с иконкой", sim_gpu_t: "Точная нарезка (GPU NVENC)",
     feat_eye: "Почему SliceIt", feat_title: "Быстрый как диск. Красивый как macOS.",
@@ -620,7 +641,7 @@ const I18N = {
     hero_h1: 'Split huge videos.<br><span class="grad-text">Fast, sleek & lossless.</span>',
     hero_sub: "SliceIt packs multi-gigabyte recordings tightly under your target GB limit in seconds (without re-encoding), organizes them into calendar-icon folders, and stays fresh with an open-source incremental updater.",
     dl_btn: "Download SliceItSetup.exe", btn_code: "Open Source",
-    tab_sim: "Interactive Demo", tab_shot: "Live Screenshot v2.2",
+    tab_sim: "Interactive Demo", tab_shot: "Live Screenshot v2.3",
     sim_size: "SIZE", sim_dur: "DURATION", sim_parts: "PARTS", sim_queued: "Queued", sim_copied: "Copied",
     sim_max: "Max per part", sim_date_t: "Date folders with custom icon", sim_gpu_t: "Exact split (GPU NVENC)",
     feat_eye: "Why SliceIt", feat_title: "As fast as your drive. As clean as macOS.",
@@ -654,9 +675,18 @@ const I18N = {
   }
 };
 
-const FALLBACK_MANIFEST = { version: "2.2.1", released: "2026-12-26", installerSize: 350000, installerSha256: "", installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe", repoUrl: "https://github.com/Master202p-dev/SliceIt" };
+const FALLBACK_MANIFEST = { version: "2.3.0", released: "2026-12-27", installerSize: 390000, installerSha256: "", installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.3.0/SliceItSetup.exe", repoUrl: "https://github.com/Master202p-dev/SliceIt" };
 const FALLBACK_VLOG = [
-  { version: "2.2.1", date: "2026-12-26", latest: true, categories: ["fix","design"],
+  { version: "2.3.0", date: "2026-12-27", latest: true, categories: ["design","perf","fix"],
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.3.0",
+    downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.3.0/SliceItSetup.exe",
+    title: "Полировка macOS-анимаций, контраст WCAG AA, геометрия Apple и −9 багов",
+    title_en: "macOS Motion Polish, WCAG AA Contrast, Apple Geometry & 9 Bug Fixes",
+    story: "Пружинная пилюля RU | EN, направленные слайды мастера, Specular Rim, табличные цифры, контраст WCAG AA и 9 исправленных багов.",
+    story_en: "Spring-sliding RU | EN pill, directional wizard transitions, Specular Rim glass, tabular numerals, WCAG AA contrast and 9 bug fixes.",
+    highlights: [{ type: "new", text: "Анимации и геометрия Apple, контраст WCAG AA, атомарное копирование и 9 исправлений", text_en: "Apple motion & geometry, WCAG AA contrast, atomic copy and 9 bug fixes" }]
+  },
+  { version: "2.2.1", date: "2026-12-26", latest: false, categories: ["fix","design"],
     releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.1",
     downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe",
     title: "Фикс ошибки «ffprobe не найден»: глубокий поиск и автоскачивание FFmpeg в 1 клик",
@@ -777,7 +807,7 @@ function hydrateManifestUI() {
 
 async function loadManifest() {
   try {
-    const r = await fetch('manifest.json?v=2.2.1', { cache: 'no-store' });
+    const r = await fetch('manifest.json?v=2.3.0', { cache: 'no-store' });
     if (r.ok) curManifest = await r.json();
   } catch {}
   hydrateManifestUI();
@@ -850,12 +880,21 @@ function replayScan() {
 }
 document.getElementById('btnReplayScan').addEventListener('click', replayScan);
 
+function ruPlural(n, f1, f2, f5) {
+  const m100 = Math.abs(n) % 100, m10 = m100 % 10;
+  if (m100 >= 11 && m100 <= 19) return f5;
+  if (m10 === 1) return f1;
+  if (m10 >= 2 && m10 <= 4) return f2;
+  return f5;
+}
+
 function renderVlog(filter) {
   curFilter = filter;
   const wrap = document.getElementById('vlogList');
   const jump = document.getElementById('verJump');
   const dict = I18N[lang];
-  document.getElementById('vlogCount').textContent = `${allPosts.length} ${dict.ver_cnt}`;
+  const cntWord = lang === 'en' ? (allPosts.length === 1 ? 'release' : dict.ver_cnt) : ruPlural(allPosts.length, 'версия', 'версии', 'версий');
+  document.getElementById('vlogCount').textContent = `${allPosts.length} ${cntWord}`;
   jump.innerHTML = allPosts.map(p => `
     <a class="ver-pill" href="#ver-${p.version}">
       ${p.latest ? '<span class="vdot"></span>' : ''}v${p.version} · ${p.date}
@@ -900,10 +939,29 @@ function renderVlog(filter) {
 
 async function loadVlog() {
   try {
-    const r = await fetch('changelog.json?v=2.2.1', { cache: 'no-store' });
+    const r = await fetch('changelog.json?v=2.3.0', { cache: 'no-store' });
     if (r.ok) allPosts = await r.json();
   } catch {}
   renderVlog(curFilter);
+}
+
+// Pause ambient background orbs when tab is hidden (saves GPU/battery)
+document.addEventListener('visibilitychange', () => {
+  const state = document.hidden ? 'paused' : 'running';
+  document.querySelectorAll('.orb').forEach(o => { o.style.animationPlayState = state; });
+});
+
+// Subtle macOS 3D perspective tilt on interactive demo window
+const simWin = document.getElementById('simWindow');
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (simWin && !reducedMotion) {
+  simWin.addEventListener('mousemove', e => {
+    const r = simWin.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    simWin.style.transform = `perspective(1000px) rotateY(${(x * 5).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
+  });
+  simWin.addEventListener('mouseleave', () => { simWin.style.transform = ''; });
 }
 
 document.querySelectorAll('.flt-btn').forEach(btn => {

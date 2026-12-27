@@ -36,8 +36,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.2.1.0")]
-[assembly: AssemblyFileVersion("2.2.1.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
 
 namespace SliceIt
 {
@@ -359,7 +359,7 @@ namespace SliceIt
         private static Image _logo;
         private static StackPanel _content, _emptyHint, _diskRow;
         private static Button _btnMin, _btnClose, _btnZoom, _btnLangRu, _btnLangEn, _btnClear, _btnOut, _btnOutReset, _btnGo, _btnOpenOut, _btnCancel;
-        private static Border _drop, _dropTile, _pinBadge, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _toast;
+        private static Border _drop, _dropTile, _pinBadge, _langPill, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _toast;
         private static Rectangle _dropRect;
         private static TextBlock _pinText, _dropTitle, _dropSub, _lblQueue, _stSize, _lblStatSize, _stDur, _lblStatTime, _stTime, _lblStatParts, _stParts;
         private static TextBlock _lblStatOrder, _lblStatOrderVal, _lblEmpty, _lblSecSize, _lblMaxPart, _lblUnitGb, _lblPartsPerVid, _lblZeroAuto;
@@ -556,6 +556,7 @@ namespace SliceIt
             _btnZoom = Find<Button>("btnZoom");
             _pinBadge = Find<Border>("pinBadge");
             _pinText = Find<TextBlock>("pinText");
+            _langPill = Find<Border>("langPill");
             _btnLangRu = Find<Button>("btnLangRu");
             _btnLangEn = Find<Button>("btnLangEn");
             _drop = Find<Border>("drop");
@@ -915,6 +916,7 @@ namespace SliceIt
             _win.Closing += delegate
             {
                 SaveSettings();
+                _cancelFfDl = true;
                 if (_running)
                 {
                     _runId++;
@@ -1036,10 +1038,22 @@ namespace SliceIt
         static void ApplyLanguage(bool notify)
         {
             bool en = Loc.IsEn;
-            _btnLangRu.Background = en ? Brushes.Transparent : SegActiveBg;
+            _btnLangRu.Background = Brushes.Transparent;
             _btnLangRu.Foreground = en ? SegIdleFg : Brushes.White;
-            _btnLangEn.Background = en ? SegActiveBg : Brushes.Transparent;
+            _btnLangEn.Background = Brushes.Transparent;
             _btnLangEn.Foreground = en ? Brushes.White : SegIdleFg;
+            if (_langPill != null)
+            {
+                TranslateTransform ltt = (TranslateTransform)_langPill.RenderTransform;
+                double targetX = en ? 32.0 : 0.0;
+                if (notify && _uiReady)
+                    ltt.BeginAnimation(TranslateTransform.XProperty, MakeSpring(null, targetX, 320, 0.35));
+                else
+                {
+                    ltt.BeginAnimation(TranslateTransform.XProperty, null);
+                    ltt.X = targetX;
+                }
+            }
 
             _btnClose.ToolTip = Loc.T("Закрыть", "Close");
             _btnMin.ToolTip = Loc.T("Свернуть", "Minimize");
@@ -1152,10 +1166,21 @@ namespace SliceIt
                         ? Loc.T("Скопировано", "Copied")
                         : Loc.T("Готово (" + it.DoneCount + ")", "Done (" + it.DoneCount + ")");
                 }
-                else if (it.Kind == "error" && (it.Status == "Ошибка" || it.Status == "Error"))
-                    it.Status = Loc.T("Ошибка", "Error");
-                else if (it.Kind == "warn" && (it.Status == "Отменено" || it.Status == "Cancelled"))
-                    it.Status = Loc.T("Отменено", "Cancelled");
+                else if (it.Kind == "error")
+                {
+                    if (it.Status == "Ошибка" || it.Status == "Error") it.Status = Loc.T("Ошибка", "Error");
+                    else if (it.Status == "Мало места" || it.Status == "Low space") it.Status = Loc.T("Мало места", "Low space");
+                }
+                else if (it.Kind == "warn")
+                {
+                    if (it.Status == "Отменено" || it.Status == "Cancelled") it.Status = Loc.T("Отменено", "Cancelled");
+                    else if (it.Status == "Остановлено" || it.Status == "Stopped") it.Status = Loc.T("Остановлено", "Stopped");
+                }
+                else if (it.Kind == "work")
+                {
+                    if (it.Status == "Копирую…" || it.Status == "Copying…") it.Status = Loc.T("Копирую…", "Copying…");
+                    else if (it.Status == "Нарезаю…" || it.Status == "Slicing…") it.Status = Loc.T("Нарезаю…", "Slicing…");
+                }
             }
             RefreshInfo();
             if (_pkOverlay.Visibility == Visibility.Visible && !string.IsNullOrEmpty(_pickCur))
@@ -1168,14 +1193,32 @@ namespace SliceIt
         }
 
         // ---------- Animations & Visual Helpers ----------
+        static int Dur(int ms)
+        {
+            try { return SystemParameters.ClientAreaAnimation ? ms : 1; }
+            catch { return ms; }
+        }
+
         static DoubleAnimation MakeEase(double? from, double to, int ms)
         {
             DoubleAnimation a = new DoubleAnimation();
             if (from.HasValue) a.From = from.Value;
             a.To = to;
-            a.Duration = new Duration(TimeSpan.FromMilliseconds(ms));
+            a.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(ms)));
             CubicEase ease = new CubicEase();
             ease.EasingMode = EasingMode.EaseOut;
+            a.EasingFunction = ease;
+            return a;
+        }
+
+        static DoubleAnimation MakeEaseIn(double? from, double to, int ms)
+        {
+            DoubleAnimation a = new DoubleAnimation();
+            if (from.HasValue) a.From = from.Value;
+            a.To = to;
+            a.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(ms)));
+            CubicEase ease = new CubicEase();
+            ease.EasingMode = EasingMode.EaseIn;
             a.EasingFunction = ease;
             return a;
         }
@@ -1185,7 +1228,7 @@ namespace SliceIt
             DoubleAnimation a = new DoubleAnimation();
             if (from.HasValue) a.From = from.Value;
             a.To = to;
-            a.Duration = new Duration(TimeSpan.FromMilliseconds(ms));
+            a.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(ms)));
             BackEase ease = new BackEase();
             ease.EasingMode = EasingMode.EaseOut;
             ease.Amplitude = amp;
@@ -1193,27 +1236,45 @@ namespace SliceIt
             return a;
         }
 
+        static void ShakeElement(FrameworkElement el)
+        {
+            if (el == null) return;
+            TranslateTransform tt = el.RenderTransform as TranslateTransform;
+            if (tt == null) { tt = new TranslateTransform(); el.RenderTransform = tt; }
+            DoubleAnimationUsingKeyFrames kf = new DoubleAnimationUsingKeyFrames();
+            kf.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(320)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(-6, KeyTime.FromPercent(0.18)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(6, KeyTime.FromPercent(0.38)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(-4, KeyTime.FromPercent(0.60)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(3, KeyTime.FromPercent(0.80)));
+            kf.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1.00)));
+            tt.BeginAnimation(TranslateTransform.XProperty, kf);
+        }
+
         static void OpenModal(Grid overlay, Border card)
         {
+            overlay.Tag = "open";
             overlay.BeginAnimation(UIElement.OpacityProperty, null);
             overlay.Visibility = Visibility.Visible;
             overlay.BeginAnimation(UIElement.OpacityProperty, MakeEase(0, 1, 180));
             ScaleTransform sc = (ScaleTransform)card.RenderTransform;
-            sc.BeginAnimation(ScaleTransform.ScaleXProperty, MakeSpring(0.91, 1, 290, 0.35));
-            sc.BeginAnimation(ScaleTransform.ScaleYProperty, MakeSpring(0.91, 1, 290, 0.35));
+            sc.BeginAnimation(ScaleTransform.ScaleXProperty, MakeSpring(0.92, 1, 290, 0.35));
+            sc.BeginAnimation(ScaleTransform.ScaleYProperty, MakeSpring(0.92, 1, 290, 0.35));
         }
 
         static void CloseModal(Grid overlay, Border card)
         {
-            DoubleAnimation a = MakeEase(null, 0, 140);
+            overlay.Tag = "closed";
+            DoubleAnimation a = MakeEaseIn(null, 0, 145);
             a.Completed += delegate
             {
-                if (overlay.Opacity <= 0.02) overlay.Visibility = Visibility.Collapsed;
+                if (string.Equals(overlay.Tag as string, "closed", StringComparison.Ordinal))
+                    overlay.Visibility = Visibility.Collapsed;
             };
             overlay.BeginAnimation(UIElement.OpacityProperty, a);
             ScaleTransform sc = (ScaleTransform)card.RenderTransform;
-            sc.BeginAnimation(ScaleTransform.ScaleXProperty, MakeEase(null, 0.95, 140));
-            sc.BeginAnimation(ScaleTransform.ScaleYProperty, MakeEase(null, 0.95, 140));
+            sc.BeginAnimation(ScaleTransform.ScaleXProperty, MakeEaseIn(null, 0.95, 145));
+            sc.BeginAnimation(ScaleTransform.ScaleYProperty, MakeEaseIn(null, 0.95, 145));
         }
 
         static bool AnyModalOpen()
@@ -1380,6 +1441,7 @@ namespace SliceIt
             else if (kind == "warn") { _toastIcon.Text = "\uE7BA"; _toastIcon.Foreground = BrushAmber; }
             else { _toastIcon.Text = "\uE946"; _toastIcon.Foreground = BrushBlue; }
 
+            _toast.Tag = "open";
             _toast.BeginAnimation(UIElement.OpacityProperty, null);
             _toast.Visibility = Visibility.Visible;
             _toast.BeginAnimation(UIElement.OpacityProperty, MakeEase(null, 1, 180));
@@ -1390,14 +1452,16 @@ namespace SliceIt
 
         static void HideToast()
         {
-            DoubleAnimation a = MakeEase(null, 0, 200);
+            _toast.Tag = "closed";
+            DoubleAnimation a = MakeEaseIn(null, 0, 190);
             a.Completed += delegate
             {
-                if (_toast.Opacity <= 0.02) _toast.Visibility = Visibility.Collapsed;
+                if (string.Equals(_toast.Tag as string, "closed", StringComparison.Ordinal))
+                    _toast.Visibility = Visibility.Collapsed;
             };
             _toast.BeginAnimation(UIElement.OpacityProperty, a);
             TranslateTransform tt = (TranslateTransform)_toast.RenderTransform;
-            tt.BeginAnimation(TranslateTransform.YProperty, MakeEase(null, -12, 200));
+            tt.BeginAnimation(TranslateTransform.YProperty, MakeEaseIn(null, -12, 190));
         }
 
         static void ApplyTopmost(bool on, bool notify)
@@ -1405,14 +1469,20 @@ namespace SliceIt
             _win.Topmost = on;
             if (on)
             {
+                _pinBadge.Tag = "open";
                 _pinBadge.BeginAnimation(UIElement.OpacityProperty, null);
                 _pinBadge.Visibility = Visibility.Visible;
                 _pinBadge.BeginAnimation(UIElement.OpacityProperty, MakeEase(0, 1, 200));
             }
             else if (_pinBadge.Visibility == Visibility.Visible)
             {
-                DoubleAnimation a = MakeEase(null, 0, 150);
-                a.Completed += delegate { if (_pinBadge.Opacity <= 0.02) _pinBadge.Visibility = Visibility.Collapsed; };
+                _pinBadge.Tag = "closed";
+                DoubleAnimation a = MakeEaseIn(null, 0, 150);
+                a.Completed += delegate
+                {
+                    if (string.Equals(_pinBadge.Tag as string, "closed", StringComparison.Ordinal))
+                        _pinBadge.Visibility = Visibility.Collapsed;
+                };
                 _pinBadge.BeginAnimation(UIElement.OpacityProperty, a);
             }
             if (notify)
@@ -1598,10 +1668,19 @@ namespace SliceIt
                     TryPasteFilesFromClipboard();
                     e.Handled = true;
                 }
-                else if (e.Key == Key.Enter && _btnGo.IsEnabled)
+                else if (e.Key == Key.Enter)
                 {
-                    BtnGoClick(_btnGo, new RoutedEventArgs());
-                    e.Handled = true;
+                    if (_btnGo.IsEnabled)
+                    {
+                        BtnGoClick(_btnGo, new RoutedEventArgs());
+                        e.Handled = true;
+                    }
+                    else if (!_running && !_adding && _items.Count > 0 && !GetLimitBytes().HasValue)
+                    {
+                        ShakeElement(_txtMax);
+                        ShowToast(Loc.T("Размер части должен быть от 0.05 до 1000 ГБ", "Part size must be between 0.05 and 1000 GB"), "warn");
+                        e.Handled = true;
+                    }
                 }
             }
         }
@@ -2254,12 +2333,23 @@ namespace SliceIt
                     {
                         if (newItems.Count > 0)
                         {
-                            List<VideoItem> merged = _items.Concat(newItems)
-                                .OrderBy(x => x.DateObj)
-                                .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
-                                .ToList();
-                            _items.Clear();
-                            for (int i = 0; i < merged.Count; i++) _items.Add(merged[i]);
+                            newItems.Sort(delegate(VideoItem a, VideoItem b)
+                            {
+                                int c = a.DateObj.CompareTo(b.DateObj);
+                                return c != 0 ? c : StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name);
+                            });
+                            for (int i = 0; i < newItems.Count; i++)
+                            {
+                                VideoItem ni = newItems[i];
+                                int pos = _items.Count;
+                                for (int j = 0; j < _items.Count; j++)
+                                {
+                                    int cmp = ni.DateObj.CompareTo(_items[j].DateObj);
+                                    if (cmp == 0) cmp = StringComparer.OrdinalIgnoreCase.Compare(ni.Name, _items[j].Name);
+                                    if (cmp < 0) { pos = j; break; }
+                                }
+                                _items.Insert(pos, ni);
+                            }
                         }
                         _adding = false;
                         _list.Tag = _running ? "busy" : "idle";
@@ -2450,6 +2540,7 @@ namespace SliceIt
             long? lim = GetLimitBytes();
             if (!lim.HasValue)
             {
+                ShakeElement(_txtMax);
                 _status.Text = Loc.T("Укажи макс. размер от 0.05 до 1000 ГБ", "Specify max part size from 0.05 to 1000 GB");
                 ShowToast(Loc.T("Размер части должен быть от 0.05 до 1000 ГБ", "Part size must be between 0.05 and 1000 GB"), "warn");
                 return;
@@ -2618,9 +2709,10 @@ namespace SliceIt
                 startNum++;
                 dst = System.IO.Path.Combine(targetDir, string.Format("{0}_{1:D3}{2}", baseName, startNum, ext));
             }
+            string partDst = dst + ".sliceit." + runId + ".part";
 
             _currentRunFiles.Clear();
-            _currentRunFiles.Add(dst);
+            _currentRunFiles.Add(partDst);
             it.Progress = 0;
             it.SetState(Loc.T("Копирую…", "Copying…"), "work", null);
             _status.Text = string.Format(Loc.T("Файл {0} из {1}: копирую {2}", "File {0} of {1}: copying {2}"), _qi + 1, _queue.Count, it.Name);
@@ -2642,7 +2734,7 @@ namespace SliceIt
                     long copied = 0;
                     DateTime lastUi = DateTime.MinValue;
                     using (FileStream fsIn = new FileStream(src, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, FileOptions.SequentialScan))
-                    using (FileStream fsOut = new FileStream(dst, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1024 * 1024))
+                    using (FileStream fsOut = new FileStream(partDst, FileMode.Create, FileAccess.Write, FileShare.None, 1024 * 1024))
                     {
                         try { if (fsIn.Length > 0) fsOut.SetLength(fsIn.Length); } catch { }
                         int read;
@@ -2685,7 +2777,16 @@ namespace SliceIt
                                 }));
                             }
                         }
-                        if (!cancelled) completed = true;
+                    }
+                    if (!cancelled && runId == _runId && !_cancelCopy)
+                    {
+                        while (File.Exists(dst))
+                        {
+                            startNum++;
+                            dst = System.IO.Path.Combine(targetDir, string.Format("{0}_{1:D3}{2}", baseName, startNum, ext));
+                        }
+                        File.Move(partDst, dst);
+                        completed = true;
                     }
                 }
                 catch (Exception ex) { err = ex.Message; }
@@ -2693,7 +2794,7 @@ namespace SliceIt
                 {
                     if (!completed)
                     {
-                        try { if (File.Exists(dst)) File.Delete(dst); } catch { }
+                        try { if (File.Exists(partDst)) File.Delete(partDst); } catch { }
                         DateIcon.DeleteEmptyMetaFolder(targetDir);
                     }
                 }
@@ -3282,6 +3383,7 @@ namespace SliceIt
             string name = (_pkNewName.Text ?? "").Trim();
             if (string.IsNullOrEmpty(name) || name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
             {
+                ShakeElement(_pkNewName);
                 _pkFree.Text = Loc.T("Недопустимое имя папки", "Invalid folder name");
                 _pkFree.Foreground = BrushRed;
                 _pkFreeIcon.Foreground = BrushRed;

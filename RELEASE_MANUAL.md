@@ -129,13 +129,21 @@ auto-cut-video/ (репозиторий: SliceIt)
 
 ---
 
-## 6. Чек-лист текущего релиза v2.2.1 (Фикс «ffprobe не найден» + встроенный загрузчик FFmpeg)
+## 6. Чек-лист текущего релиза v2.3.0 (Аудит по NEON_UI_ANIMATION_GUIDE: macOS-анимации, WCAG AA, −9 багов)
+
+- [x] `src/App.cs` + `src/MainWindow.xaml` — цветовые токены WCAG AA, Specular Rim, концентрические скругления, `tabular-nums`, GPU-скроллбар (`ScaleX`), пружинная пилюля `RU | EN`, `ShakeElement`, Reduced Motion, атомарное копирование `.sliceit.part`, точечная вставка в очередь, фикс гонки модалок/тостов и полного перевода статусов
+- [x] `src/Installer.cs` + `src/Installer.xaml` — направленные горизонтальные переходы шагов мастера (фикс WPF HoldEnd), пружинная пилюля `RU | EN`, Reduced Motion, Specular Rim, WCAG AA, очистка мёртвого кода `winget`
+- [x] `src/FfmpegHelper.cs` + `src/DateIcon.cs` — мгновенный `req.Abort()` при отмене/закрытии загрузки FFmpeg и безопасный `try/finally` для GDI-bitmap
+- [x] `docs/index.html` + `docs/changelog.json` + `CHANGELOG.md` + `CHANGELOG.en.md` + `build.ps1` — WCAG AA контраст, `prefers-reduced-motion`, пауза орбов при скрытой вкладке, Specular Rim, `tabular-nums`, 3D-наклон демо-окна, склонение «5 версий»
+- [ ] Сборка, `test-updater.ps1`, проверка XAML/JS/WCAG/живого запуска, аудит приватности, публикация `v2.3.0` и живая проверка
+
+### Предыдущий релиз v2.2.1 (выполнен ✅)
 
 - [x] `src/FfmpegHelper.cs` — глубокий автопоиск `ffmpeg.exe`/`ffprobe.exe` (папка приложения, `%APPDATA%\SliceIt\bin`, свежий реестр PATH HKCU/HKLM, WinGet Links/Packages, Scoop, Chocolatey) + встроенный HTTPS-загрузчик архива FFmpeg (gyan.dev + зеркало BtbN GitHub) с распаковкой только `ffmpeg.exe` и `ffprobe.exe` без `winget`
 - [x] `src/Installer.cs` + `src/Installer.xaml` — замена хрупкого `winget` на прямую загрузку FFmpeg с живым прогрессом и глубоким автопоиском
 - [x] `src/App.cs` + `src/MainWindow.xaml` — Apple-модалка автозагрузки FFmpeg в 1 клик прямо в приложении (без UAC/админа) с автоматическим продолжением добавления перетащенных видео + кнопка «Скачать FFmpeg» в «О приложении»
 - [x] Обновить `build.ps1`, `src/UpdateConfig.cs`, `src/setup.manifest`, `docs/changelog.json`, `docs/index.html`, `CHANGELOG.md`, `CHANGELOG.en.md` до `v2.2.1`
-- [ ] Сборка, `test-updater.ps1`, проверка XAML/JS/FfmpegHelper и запуск `SliceIt.exe`, публикация `v2.2.1` и живая проверка
+- [x] Сборка, `test-updater.ps1`, проверка XAML/JS/FfmpegHelper и запуск `SliceIt.exe`, публикация `v2.2.1` и живая проверка
 
 ### Предыдущий релиз v2.2.0 (выполнен ✅)
 
@@ -165,12 +173,13 @@ auto-cut-video/ (репозиторий: SliceIt)
 - **Сайт и влог обновлений (GitHub Pages):** https://Master202p-dev.github.io/SliceIt/
 - **Онлайн-манифест автообновлений:** https://Master202p-dev.github.io/SliceIt/manifest.json
 - **Открытый репозиторий:** https://github.com/Master202p-dev/SliceIt
-- **Релиз v2.2.1 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.1
+- **Релиз v2.3.0 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.3.0
 
 ---
 
 ## 7. Журнал работы (последнее сверху)
-- **2026-12-26 (старт хотфикса v2.2.1)**: Пользователь сообщил об ошибке `ffprobe не найден` у друга при перетаскивании видео. Причина: хрупкая установка FFmpeg через `winget` в установщике и устаревший унаследованный `PATH` / отсутствие FFmpeg при портативном запуске. Реализован `src/FfmpegHelper.cs` с глубоким поиском и прямым HTTPS-загрузчиком FFmpeg без `winget` в обоих бинарниках (`SliceIt.exe` и `SliceItSetup.exe`). Переходим к сборке и тестированию.
+- **2026-12-27 (старт релиза v2.3.0 — аудит по NEON_UI_ANIMATION_GUIDE.md)**: Проведён полный аудит кода, анимаций, геометрии и контрастности WCAG AA. Внесены все исправления в `App.cs`, `MainWindow.xaml`, `Installer.cs`, `Installer.xaml`, `FfmpegHelper.cs`, `DateIcon.cs` и `docs/index.html`. Переходим к сборке и полной проверке Extra.
+- **2026-12-26 (ОПУБЛИКОВАНО v2.2.1 ✅)**: Опубликован хотфикс ошибки `ffprobe не найден` (коммит `d923308c`, 27 файлов, GitHub Release `v2.2.1`). Добавлен `src/FfmpegHelper.cs` с глубоким автопоиском FFmpeg (папка программы, `%APPDATA%\SliceIt\bin`, свежий PATH из реестра HKCU/HKLM, WinGet Links/Packages, Scoop, Chocolatey) и встроенной прямой загрузкой `ffmpeg.exe` + `ffprobe.exe` по HTTPS без `winget` как в установщике `SliceItSetup.exe`, так и в Apple-модалке внутри `SliceIt.exe` (без прав администратора). Все тесты `test-updater.ps1` (5/5), XAML/JS, живой запуск и аудит приватности (0 утечек) пройдены.
 - **2026-12-26 (архив всех версий на сайте и GitHub Releases ✅)**: Опубликованы архивные релизы `v2.0.0` (с оригинальными чистыми бинарниками) и `v2.1.0` на GitHub Releases (`v2.2.0` остаётся `Latest`). На сайте (`7d38c9d7`) добавлены счётчик версий, быстрые кнопки перехода (`v2.2.0`, `v2.1.0`, `v2.0.0`) и прямые кнопки скачивания/релиза в каждой карточке влога. Проверено вживую (`HTTP 200`).
 - **2026-12-26 (миграция на `Master202p` / `Master202p-dev` ✅)**: Полностью вычищены все упоминания старого ника и личной почты. Ветка `main` пересоздана одним чистым корневым коммитом `a87a0e95` (`Master202p <366976373+Master202p-dev@users.noreply.github.com>`), удалены старые теги/релизы, пересобраны `SliceIt.exe` и `SliceItSetup.exe` (Publisher/Copyright: `Master202p`), перевыпущен релиз `v2.2.0` и обновлён сайт `https://master202p-dev.github.io/SliceIt/`. Аудит утечек: `0`, живой тест CDN + SHA-256 пройден.
 - **2026-12-26 (ОПУБЛИКОВАНО v2.2.0 ✅)**: Полная двуязычная поддержка **RU (основной) + EN** опубликована (коммит `ed8bf51c`, 26 файлов, GitHub Release `v2.2.0`). Живой `manifest.json` обновился до `2.2.0`, `SmartUpdater` проверен вживую против CDN GitHub Releases (`SHA-256: 8f31c956d0af...`, `True`), `README.en.md` и сайт `?lang=en` отдают `HTTP 200`.

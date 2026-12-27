@@ -10,7 +10,33 @@
   </shell:WindowChrome.WindowChrome>
   <Window.Resources>
     <CubicEase x:Key="EaseOut" EasingMode="EaseOut"/>
-    <BackEase x:Key="Spring" EasingMode="EaseOut" Amplitude="0.45"/>
+    <CubicEase x:Key="EaseIn" EasingMode="EaseIn"/>
+    <BackEase x:Key="Spring" EasingMode="EaseOut" Amplitude="0.42"/>
+
+    <!-- ============ Apple Design Tokens (WCAG AA Checked) ============ -->
+    <SolidColorBrush x:Key="GlassSurface" Color="#1CFFFFFF"/>
+    <LinearGradientBrush x:Key="GlassBorderSpecular" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#38FFFFFF" Offset="0"/>
+      <GradientStop Color="#18FFFFFF" Offset="0.35"/>
+      <GradientStop Color="#14FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ModalBorderSpecular" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#4CFFFFFF" Offset="0"/>
+      <GradientStop Color="#24FFFFFF" Offset="0.4"/>
+      <GradientStop Color="#1CFFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryGrad" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#FF1C82F5" Offset="0"/>
+      <GradientStop Color="#FF0066D6" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryBorderSpecular" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#52FFFFFF" Offset="0"/>
+      <GradientStop Color="#1EFFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DangerGrad" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#FFFF453A" Offset="0"/>
+      <GradientStop Color="#FFD93025" Offset="1"/>
+    </LinearGradientBrush>
 
     <!-- ============ Buttons ============ -->
     <Style x:Key="Glass" TargetType="Button">
@@ -44,13 +70,11 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Glass}">
-      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
-      <Setter Property="Background">
-        <Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF3A9BFF" Offset="0"/><GradientStop Color="#FF0A7AF0" Offset="1"/></LinearGradientBrush></Setter.Value>
-      </Setter>
+      <Setter Property="BorderBrush" Value="{StaticResource PrimaryBorderSpecular}"/>
+      <Setter Property="Background" Value="{StaticResource PrimaryGrad}"/>
     </Style>
     <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Glass}">
-      <Setter Property="BorderBrush" Value="#33FFFFFF"/><Setter Property="Background" Value="#FFFF453A"/>
+      <Setter Property="BorderBrush" Value="{StaticResource PrimaryBorderSpecular}"/><Setter Property="Background" Value="{StaticResource DangerGrad}"/>
     </Style>
     <Style x:Key="Chip" TargetType="Button">
       <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="12.5"/><Setter Property="FontWeight" Value="Medium"/>
@@ -158,12 +182,23 @@
     <Style x:Key="RowX" TargetType="Button">
       <Setter Property="Width" Value="22"/><Setter Property="Height" Value="22"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Grid Background="Transparent">
+        <Grid Background="Transparent" RenderTransformOrigin="0.5,0.5">
+          <Grid.RenderTransform><ScaleTransform x:Name="sc"/></Grid.RenderTransform>
           <Ellipse x:Name="bg" Fill="#26FFFFFF"/>
           <Path x:Name="x" Data="M0,0 L6,6 M6,0 L0,6" Stroke="#CCFFFFFF" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Fill" Value="#FFFF453A"/><Setter TargetName="x" Property="Stroke" Value="White"/></Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.88" Duration="0:0:0.08"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.88" Duration="0:0:0.08"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.32" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.32" EasingFunction="{StaticResource Spring}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -255,16 +290,16 @@
     </Style>
 
     <Style x:Key="Group" TargetType="Border">
-      <Setter Property="CornerRadius" Value="16"/><Setter Property="Background" Value="#1CFFFFFF"/>
-      <Setter Property="BorderBrush" Value="#21FFFFFF"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="16"/><Setter Property="Background" Value="{StaticResource GlassSurface}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderSpecular}"/><Setter Property="BorderThickness" Value="1"/>
     </Style>
-    <Style x:Key="Sep" TargetType="Rectangle"><Setter Property="Height" Value="1"/><Setter Property="Fill" Value="#17FFFFFF"/><Setter Property="Margin" Value="16,0,0,0"/></Style>
-    <Style x:Key="Cap" TargetType="TextBlock"><Setter Property="FontSize" Value="11.5"/><Setter Property="Opacity" Value="0.5"/><Setter Property="Margin" Value="18,18,0,6"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-    <Style x:Key="StatCap" TargetType="TextBlock"><Setter Property="FontSize" Value="10.5"/><Setter Property="Opacity" Value="0.45"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-    <Style x:Key="StatVal" TargetType="TextBlock"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/><Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/></Style>
+    <Style x:Key="Sep" TargetType="Rectangle"><Setter Property="Height" Value="1"/><Setter Property="Fill" Value="#18FFFFFF"/><Setter Property="Margin" Value="16,0,0,0"/></Style>
+    <Style x:Key="Cap" TargetType="TextBlock"><Setter Property="FontSize" Value="11.5"/><Setter Property="Opacity" Value="0.6"/><Setter Property="Margin" Value="18,18,0,6"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style x:Key="StatCap" TargetType="TextBlock"><Setter Property="FontSize" Value="10.5"/><Setter Property="Opacity" Value="0.58"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style x:Key="StatVal" TargetType="TextBlock"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/><Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/><Setter Property="Typography.NumeralAlignment" Value="Tabular"/></Style>
     <Style x:Key="RowTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="14.5"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
 
-    <!-- ============ Scrolling ============ -->
+    <!-- ============ Scrolling (GPU ScaleX instead of layout Width!) ============ -->
     <Style TargetType="ScrollBar">
       <Setter Property="Width" Value="12"/><Setter Property="MinWidth" Value="12"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
@@ -274,16 +309,18 @@
             <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
             <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
             <Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb">
-              <Border x:Name="pill" CornerRadius="3" Width="4" MinHeight="30" HorizontalAlignment="Center" Opacity="0.45" Background="#CCFFFFFF"/>
+              <Border x:Name="pill" CornerRadius="4" Width="8" MinHeight="30" HorizontalAlignment="Center" Opacity="0.45" Background="#CCFFFFFF" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform><ScaleTransform x:Name="psc" ScaleX="0.5"/></Border.RenderTransform>
+              </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                   <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="pill" Storyboard.TargetProperty="Width" To="8" Duration="0:0:0.18"/>
-                    <DoubleAnimation Storyboard.TargetName="pill" Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.18"/>
+                    <DoubleAnimation Storyboard.TargetName="psc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}"/>
+                    <DoubleAnimation Storyboard.TargetName="pill" Storyboard.TargetProperty="Opacity" To="0.82" Duration="0:0:0.16"/>
                   </Storyboard></BeginStoryboard></Trigger.EnterActions>
                   <Trigger.ExitActions><BeginStoryboard><Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="pill" Storyboard.TargetProperty="Width" To="4" Duration="0:0:0.3"/>
-                    <DoubleAnimation Storyboard.TargetName="pill" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.3"/>
+                    <DoubleAnimation Storyboard.TargetName="psc" Storyboard.TargetProperty="ScaleX" To="0.5" Duration="0:0:0.26" EasingFunction="{StaticResource EaseOut}"/>
+                    <DoubleAnimation Storyboard.TargetName="pill" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.26"/>
                   </Storyboard></BeginStoryboard></Trigger.ExitActions>
                 </Trigger>
               </ControlTemplate.Triggers>
@@ -292,8 +329,8 @@
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True">
-            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="rail" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
-            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="rail" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="rail" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="rail" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.28"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
           </Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
@@ -380,11 +417,16 @@
             <TextBlock x:Name="pinText" Text="поверх окон" FontSize="11" Foreground="#FF7EE29A" VerticalAlignment="Center"/>
           </StackPanel>
         </Border>
-        <Border CornerRadius="8" Background="#1CFFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="2" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal">
-            <Button x:Name="btnLangRu" Style="{StaticResource MiniSeg}" Content="RU"/>
-            <Button x:Name="btnLangEn" Style="{StaticResource MiniSeg}" Content="EN"/>
-          </StackPanel>
+        <Border CornerRadius="8" Background="#1CFFFFFF" BorderBrush="{StaticResource GlassBorderSpecular}" BorderThickness="1" Padding="2" VerticalAlignment="Center">
+          <Grid Width="64">
+            <Border x:Name="langPill" Width="32" CornerRadius="6" HorizontalAlignment="Left" Background="{StaticResource PrimaryGrad}" IsHitTestVisible="False">
+              <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+            </Border>
+            <UniformGrid Rows="1">
+              <Button x:Name="btnLangRu" Style="{StaticResource MiniSeg}" Content="RU"/>
+              <Button x:Name="btnLangEn" Style="{StaticResource MiniSeg}" Content="EN"/>
+            </UniformGrid>
+          </Grid>
         </Border>
       </StackPanel>
     </Grid>
@@ -398,7 +440,7 @@
       <Border x:Name="drop" Height="112" CornerRadius="18" Cursor="Hand" Background="#12FFFFFF" RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
         <Grid>
-          <Rectangle x:Name="dropRect" RadiusX="14" RadiusY="14" Stroke="#40FFFFFF" StrokeDashArray="4 3" StrokeThickness="1.4" Margin="5"/>
+          <Rectangle x:Name="dropRect" RadiusX="13" RadiusY="13" Stroke="#44FFFFFF" StrokeDashArray="4 3" StrokeThickness="1.4" Margin="5"/>
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
             <Border x:Name="dropTile" Width="42" Height="42" CornerRadius="12" HorizontalAlignment="Center">
               <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5AC8FA" Offset="0"/><GradientStop Color="#FF0A84FF" Offset="0.5"/><GradientStop Color="#FFBF5AF2" Offset="1"/></LinearGradientBrush></Border.Background>
@@ -407,7 +449,7 @@
               <TextBlock x:Name="dropIcon" Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="19" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <TextBlock x:Name="dropTitle" Text="Перетащи видео или папку" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,9,0,2" FontFamily="Segoe UI Variable Display, Segoe UI"/>
-            <TextBlock x:Name="dropSub" Text="или нажми, чтобы выбрать  ·  Ctrl+O  ·  Ctrl+V  ·  до 50 файлов" FontSize="11.5" Opacity="0.5" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="dropSub" Text="или нажми, чтобы выбрать  ·  Ctrl+O  ·  Ctrl+V  ·  до 50 файлов" FontSize="11.5" Opacity="0.6" HorizontalAlignment="Center"/>
           </StackPanel>
         </Grid>
       </Border>
@@ -417,7 +459,7 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock x:Name="lblQueue" Text="Очередь" FontSize="20" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
           <Border CornerRadius="9" Background="#300A84FF" Padding="8,1,8,2" Margin="10,2,0,0" VerticalAlignment="Center">
-            <TextBlock x:Name="stSize" Text="0" FontSize="12" FontWeight="SemiBold" Foreground="#FF6CB6FF"/>
+            <TextBlock x:Name="stSize" Text="0" FontSize="12" FontWeight="SemiBold" Foreground="#FF6CB6FF" Typography.NumeralAlignment="Tabular"/>
           </Border>
         </StackPanel>
         <Button x:Name="btnClear" Style="{StaticResource TextBtn}" Content="Очистить" HorizontalAlignment="Right"/>
@@ -446,13 +488,13 @@
               <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                  <Border x:Name="bd" CornerRadius="11" Padding="8,7" Margin="0,1" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Opacity="0">
-                    <Border.RenderTransform><TranslateTransform x:Name="tr" Y="10"/></Border.RenderTransform>
+                  <Border x:Name="bd" CornerRadius="10" Padding="8,7" Margin="0,1" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Opacity="0">
+                    <Border.RenderTransform><TranslateTransform x:Name="tr" Y="8"/></Border.RenderTransform>
                     <Border.Triggers>
                       <EventTrigger RoutedEvent="Loaded">
                         <BeginStoryboard><Storyboard>
-                          <DoubleAnimation Storyboard.TargetName="bd" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.26"/>
-                          <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.42" EasingFunction="{StaticResource Spring}"/>
+                          <DoubleAnimation Storyboard.TargetName="bd" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.24"/>
+                          <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.34" EasingFunction="{StaticResource Spring}"/>
                         </Storyboard></BeginStoryboard>
                       </EventTrigger>
                     </Border.Triggers>
@@ -473,7 +515,7 @@
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                     <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
-                    <TextBlock Text="{Binding Info}" FontSize="11.5" Opacity="0.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                    <TextBlock Text="{Binding Info}" FontSize="11.5" Opacity="0.6" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" Typography.NumeralAlignment="Tabular"/>
                     <ProgressBar x:Name="pg" Style="{StaticResource Mini}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" Margin="0,5,0,1" Visibility="Collapsed"/>
                   </StackPanel>
                   <Border x:Name="pill" Grid.Column="2" CornerRadius="10" Padding="9,3,9,4" VerticalAlignment="Center" Background="#1AFFFFFF" ToolTip="{Binding StatusTip}">
@@ -528,14 +570,15 @@
           <Grid Height="50" Margin="16,0">
             <TextBlock x:Name="lblMaxPart" Text="Максимум на часть" Style="{StaticResource RowTitle}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-              <TextBox x:Name="txtMax" Width="76" Height="32" TextAlignment="Center"/>
-              <TextBlock x:Name="lblUnitGb" Text="ГБ" FontSize="14" Opacity="0.55" VerticalAlignment="Center" Margin="8,0,0,0"/>
+              <TextBox x:Name="txtMax" Width="76" Height="32" TextAlignment="Center" Typography.NumeralAlignment="Tabular">
+                <TextBox.RenderTransform><TranslateTransform/></TextBox.RenderTransform>
+              </TextBox>
+              <TextBlock x:Name="lblUnitGb" Text="ГБ" FontSize="14" Opacity="0.62" VerticalAlignment="Center" Margin="8,0,0,0"/>
             </StackPanel>
           </Grid>
           <Border Margin="14,0,14,12" CornerRadius="10" Background="#1AFFFFFF" Padding="3">
             <Grid x:Name="chipsHost">
-              <Border x:Name="chipPill" CornerRadius="7.5" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False">
-                <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF3399FF" Offset="0"/><GradientStop Color="#FF0A78EE" Offset="1"/></LinearGradientBrush></Border.Background>
+              <Border x:Name="chipPill" CornerRadius="7" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False" Background="{StaticResource PrimaryGrad}">
                 <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
                 <Border.Effect><DropShadowEffect Color="#FF0A84FF" BlurRadius="10" ShadowDepth="0" Opacity="0.35"/></Border.Effect>
               </Border>
@@ -546,8 +589,8 @@
           <Grid Height="50" Margin="16,0">
             <TextBlock x:Name="lblPartsPerVid" Text="Частей на видео" Style="{StaticResource RowTitle}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-              <TextBlock x:Name="lblZeroAuto" Text="0 = авто" FontSize="12" Opacity="0.4" VerticalAlignment="Center" Margin="0,0,10,0"/>
-              <TextBox x:Name="txtParts" Text="0" Width="76" Height="32" TextAlignment="Center"/>
+              <TextBlock x:Name="lblZeroAuto" Text="0 = авто" FontSize="12" Opacity="0.56" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <TextBox x:Name="txtParts" Text="0" Width="76" Height="32" TextAlignment="Center" Typography.NumeralAlignment="Tabular"/>
             </StackPanel>
           </Grid>
         </StackPanel>
@@ -566,11 +609,11 @@
           </Grid>
           <Rectangle Style="{StaticResource Sep}"/>
           <CheckBox x:Name="chkDate" Margin="16,0" Height="58">
-            <StackPanel><TextBlock x:Name="lblDateTitle" Text="Папки по дате с иконкой" FontSize="14.5"/><TextBlock x:Name="lblDateSub" Text="Папка 2026-03-05 · внутри 2026-03-05_001" FontSize="11.5" Opacity="0.45" Margin="0,2,0,0"/></StackPanel>
+            <StackPanel><TextBlock x:Name="lblDateTitle" Text="Папки по дате с иконкой" FontSize="14.5"/><TextBlock x:Name="lblDateSub" Text="Папка 2026-03-05 · внутри 2026-03-05_001" FontSize="11.5" Opacity="0.58" Margin="0,2,0,0"/></StackPanel>
           </CheckBox>
           <Rectangle Style="{StaticResource Sep}"/>
           <CheckBox x:Name="chkGpu" Margin="16,0" Height="58">
-            <StackPanel><TextBlock x:Name="lblGpuTitle" Text="Точная нарезка (GPU)" FontSize="14.5"/><TextBlock x:Name="lblGpuSub" Text="Перекодирование на NVENC — ровные части, но медленнее" FontSize="11.5" Opacity="0.45" Margin="0,2,0,0"/></StackPanel>
+            <StackPanel><TextBlock x:Name="lblGpuTitle" Text="Точная нарезка (GPU)" FontSize="14.5"/><TextBlock x:Name="lblGpuSub" Text="Перекодирование на NVENC — ровные части, но медленнее" FontSize="11.5" Opacity="0.58" Margin="0,2,0,0"/></StackPanel>
           </CheckBox>
         </StackPanel>
       </Border>
@@ -582,10 +625,10 @@
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-              <TextBlock x:Name="appVer" Text="SliceIt 2.2.1" FontSize="14" FontWeight="SemiBold"/>
-              <TextBlock x:Name="appPathHint" FontSize="11" Opacity="0.45" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+              <TextBlock x:Name="appVer" Text="SliceIt 2.3.0" FontSize="14" FontWeight="SemiBold"/>
+              <TextBlock x:Name="appPathHint" FontSize="11" Opacity="0.58" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
               <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
-                <TextBlock x:Name="ffHint" FontSize="11" Opacity="0.45" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ffHint" FontSize="11" Opacity="0.58" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                 <Button x:Name="btnGetFf" Style="{StaticResource TextBtn}" Content="Скачать FFmpeg" FontSize="11" Margin="6,0,0,0" Visibility="Collapsed"/>
               </StackPanel>
             </StackPanel>
@@ -639,8 +682,8 @@
             <Ellipse Stroke="#2EFFFFFF" StrokeThickness="2"/>
             <Path Data="M7,1 A6,6 0 0 1 13,7" Stroke="#FF4DA3FF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
           </Grid>
-          <TextBlock x:Name="status" Grid.Column="1" Text="Выбери видео, чтобы начать" FontSize="12" Opacity="0.72" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-          <TextBlock x:Name="pct" Grid.Column="2" FontSize="12.5" FontWeight="SemiBold" Opacity="0.88" Margin="12,0,0,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="status" Grid.Column="1" Text="Выбери видео, чтобы начать" FontSize="12" Opacity="0.78" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
+          <TextBlock x:Name="pct" Grid.Column="2" FontSize="12.5" FontWeight="SemiBold" Opacity="0.92" Margin="12,0,0,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
         </Grid>
         <ProgressBar x:Name="bar" Minimum="0" Maximum="100" Value="0" Margin="0,8,0,0"/>
         <Grid Margin="0,12,0,0">
@@ -660,7 +703,7 @@
           </Button>
           <Button x:Name="btnCancel" Grid.Column="3" Style="{StaticResource Glass}" Content="Отмена" Height="46" Foreground="#FFFF6961" IsEnabled="False"/>
         </Grid>
-        <TextBlock x:Name="lblFooterNote" Text="Все видео (включая маленькие) сохраняются в папку. Оригиналы не изменяются." FontSize="10.5" Opacity="0.4" Margin="2,8,0,0" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="lblFooterNote" Text="Все видео (включая маленькие) сохраняются в папку. Оригиналы не изменяются." FontSize="10.5" Opacity="0.56" Margin="2,8,0,0" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
     </Border>
 
@@ -678,7 +721,7 @@
     <!-- ============ Folder picker sheet ============ -->
     <Grid x:Name="pkOverlay" Grid.RowSpan="3" Visibility="Collapsed" Opacity="0">
       <Border x:Name="pkDim" Background="#A6000000"/>
-      <Border x:Name="pkCard" Width="530" Height="630" VerticalAlignment="Center" CornerRadius="20" BorderBrush="#33FFFFFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+      <Border x:Name="pkCard" Width="530" Height="630" VerticalAlignment="Center" CornerRadius="20" BorderBrush="{StaticResource ModalBorderSpecular}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FA2A2F45" Offset="0"/><GradientStop Color="#FA1D1E2B" Offset="0.6"/><GradientStop Color="#FA2D2140" Offset="1"/></LinearGradientBrush></Border.Background>
         <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
         <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.55" Color="Black"/></Border.Effect>
@@ -751,7 +794,9 @@
             </Grid>
             <Grid x:Name="pkNewRow" Margin="0,12,0,0" Visibility="Collapsed">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <TextBox x:Name="pkNewName" Height="36" FontSize="13.5"/>
+              <TextBox x:Name="pkNewName" Height="36" FontSize="13.5">
+                <TextBox.RenderTransform><TranslateTransform/></TextBox.RenderTransform>
+              </TextBox>
               <Button x:Name="pkNewOk" Grid.Column="1" Style="{StaticResource Primary}" Content="Создать" Width="92" Height="36" FontSize="13" Margin="8,0,0,0"/>
               <Button x:Name="pkNewCancel" Grid.Column="2" Style="{StaticResource TextBtn}" Content="&#x2715;" Foreground="#99FFFFFF" Margin="4,0,0,0"/>
             </Grid>
@@ -773,7 +818,7 @@
     <!-- ============ Disk space alert ============ -->
     <Grid x:Name="diskOverlay" Grid.RowSpan="3" Visibility="Collapsed" Opacity="0">
       <Border x:Name="diskDim" Background="#B0000000"/>
-      <Border x:Name="diskCard" Width="430" VerticalAlignment="Center" CornerRadius="20" BorderBrush="#33FFFFFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+      <Border x:Name="diskCard" Width="430" VerticalAlignment="Center" CornerRadius="20" BorderBrush="{StaticResource ModalBorderSpecular}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FA332732" Offset="0"/><GradientStop Color="#FA1E1E28" Offset="0.6"/><GradientStop Color="#FA2B1F2E" Offset="1"/></LinearGradientBrush></Border.Background>
         <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
         <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.6" Color="Black"/></Border.Effect>
@@ -796,7 +841,7 @@
     <!-- ============ Uninstall confirm ============ -->
     <Grid x:Name="unOverlay" Grid.RowSpan="3" Visibility="Collapsed" Opacity="0">
       <Border x:Name="unDim" Background="#B0000000"/>
-      <Border x:Name="unCard" Width="430" VerticalAlignment="Center" CornerRadius="20" BorderBrush="#33FFFFFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+      <Border x:Name="unCard" Width="430" VerticalAlignment="Center" CornerRadius="20" BorderBrush="{StaticResource ModalBorderSpecular}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FA332430" Offset="0"/><GradientStop Color="#FA1E1E28" Offset="0.6"/><GradientStop Color="#FA2B1F2E" Offset="1"/></LinearGradientBrush></Border.Background>
         <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
         <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.6" Color="Black"/></Border.Effect>
@@ -823,7 +868,7 @@
     <!-- ============ FFmpeg auto-installer modal ============ -->
     <Grid x:Name="ffOverlay" Grid.RowSpan="3" Visibility="Collapsed" Opacity="0">
       <Border x:Name="ffDim" Background="#B0000000"/>
-      <Border x:Name="ffCard" Width="440" VerticalAlignment="Center" CornerRadius="20" BorderBrush="#33FFFFFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+      <Border x:Name="ffCard" Width="440" VerticalAlignment="Center" CornerRadius="20" BorderBrush="{StaticResource ModalBorderSpecular}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FA262E48" Offset="0"/><GradientStop Color="#FA1B1E2B" Offset="0.6"/><GradientStop Color="#FA2B1F3F" Offset="1"/></LinearGradientBrush></Border.Background>
         <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
         <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.6" Color="Black"/></Border.Effect>
@@ -836,7 +881,7 @@
           <TextBlock x:Name="ffModalDesc" Text="SliceIt использует бесплатный FFmpeg (ffmpeg.exe и ffprobe.exe). Нажми «Скачать», и всё установится автоматически за ~15 секунд — без прав администратора." FontSize="12.5" Opacity="0.78" TextWrapping="Wrap" TextAlignment="Center" LineHeight="19"/>
           <StackPanel x:Name="ffModalProgWrap" Margin="0,14,0,0" Visibility="Collapsed">
             <ProgressBar x:Name="ffModalBar" Minimum="0" Maximum="100" Value="0"/>
-            <TextBlock x:Name="ffModalStatus" FontSize="11.5" Opacity="0.75" HorizontalAlignment="Center" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="ffModalStatus" FontSize="11.5" Opacity="0.8" HorizontalAlignment="Center" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular"/>
           </StackPanel>
           <Grid Margin="0,18,0,0">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="116"/></Grid.ColumnDefinitions>

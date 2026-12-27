@@ -187,45 +187,64 @@ namespace SliceItShared
                         req.AllowAutoRedirect = true;
                         req.UserAgent = "SliceIt/" + UpdateConfig.CurrentVersion;
 
-                        using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
-                        using (Stream rs = resp.GetResponseStream())
-                        using (FileStream fs = new FileStream(tmpZip, FileMode.Create, FileAccess.Write, FileShare.None, 256 * 1024))
+                        // Instant cancel watcher: aborts blocked HTTP connect/read immediately when cancelled
+                        System.Threading.Timer cancelWatch = null;
+                        if (isCancelled != null)
                         {
-                            long total = resp.ContentLength;
-                            byte[] buf = new byte[128 * 1024];
-                            long got = 0;
-                            DateTime lastUi = DateTime.MinValue;
-                            int n;
-                            while ((n = rs.Read(buf, 0, buf.Length)) > 0)
+                            cancelWatch = new System.Threading.Timer(delegate
                             {
-                                if (isCancelled != null && isCancelled()) return "CANCEL";
-                                fs.Write(buf, 0, n);
-                                got += n;
-                                if (onProgress != null && (DateTime.Now - lastUi).TotalMilliseconds >= 140)
+                                try { if (isCancelled()) req.Abort(); } catch { }
+                            }, null, 200, 200);
+                        }
+
+                        try
+                        {
+                            using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                            using (Stream rs = resp.GetResponseStream())
+                            using (FileStream fs = new FileStream(tmpZip, FileMode.Create, FileAccess.Write, FileShare.None, 256 * 1024))
+                            {
+                                long total = resp.ContentLength;
+                                byte[] buf = new byte[128 * 1024];
+                                long got = 0;
+                                DateTime lastUi = DateTime.MinValue;
+                                int n;
+                                while ((n = rs.Read(buf, 0, buf.Length)) > 0)
                                 {
-                                    lastUi = DateTime.Now;
-                                    double mbGot = got / (1024.0 * 1024.0);
-                                    if (total > 0)
+                                    if (isCancelled != null && isCancelled()) return "CANCEL";
+                                    fs.Write(buf, 0, n);
+                                    got += n;
+                                    if (onProgress != null && (DateTime.Now - lastUi).TotalMilliseconds >= 140)
                                     {
-                                        double mbTot = total / (1024.0 * 1024.0);
-                                        double frac = Math.Min(0.88, (double)got / total * 0.88);
-                                        onProgress(frac, string.Format(
-                                            Loc.T("Скачиваю FFmpeg: {0:N0}% ({1:N1} / {2:N0} МБ)…", "Downloading FFmpeg: {0:N0}% ({1:N1} / {2:N0} MB)…"),
-                                            (double)got / total * 100.0, mbGot, mbTot));
-                                    }
-                                    else
-                                    {
-                                        onProgress(0.4, string.Format(
-                                            Loc.T("Скачиваю FFmpeg: {0:N1} МБ…", "Downloading FFmpeg: {0:N1} MB…"), mbGot));
+                                        lastUi = DateTime.Now;
+                                        double mbGot = got / (1024.0 * 1024.0);
+                                        if (total > 0)
+                                        {
+                                            double mbTot = total / (1024.0 * 1024.0);
+                                            double frac = Math.Min(0.88, (double)got / total * 0.88);
+                                            onProgress(frac, string.Format(
+                                                Loc.T("Скачиваю FFmpeg: {0:N0}% ({1:N1} / {2:N0} МБ)…", "Downloading FFmpeg: {0:N0}% ({1:N1} / {2:N0} MB)…"),
+                                                (double)got / total * 100.0, mbGot, mbTot));
+                                        }
+                                        else
+                                        {
+                                            onProgress(0.4, string.Format(
+                                                Loc.T("Скачиваю FFmpeg: {0:N1} МБ…", "Downloading FFmpeg: {0:N1} MB…"), mbGot));
+                                        }
                                     }
                                 }
                             }
                         }
+                        finally
+                        {
+                            if (cancelWatch != null) cancelWatch.Dispose();
+                        }
+                        if (isCancelled != null && isCancelled()) return "CANCEL";
                         downloaded = true;
                         break;
                     }
                     catch (Exception ex)
                     {
+                        if (isCancelled != null && isCancelled()) return "CANCEL";
                         lastErr = ex.Message;
                     }
                 }

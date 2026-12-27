@@ -5,6 +5,19 @@
 All notable changes to **SliceIt** and the open-source **SliceItSetup** updater.
 Interactive Devlog with filters: https://Master202p-dev.github.io/SliceIt/?lang=en#vlog
 
+## [2.3.0] — 2026-12-27
+### Apple macOS / iOS Motion, Geometry & Color Polish
+- **Spring-sliding `RU | EN` pill** in both `SliceIt.exe` and `SliceItSetup.exe` title bars, directional horizontal wizard transitions in the installer, and **macOS horizontal shake** on invalid part size or folder name input.
+- **WCAG AA contrast & Apple geometry:** upgraded Primary button gradient (`#1C82F5` → `#0066D6`) and caption opacities to WCAG AA (`≥ 4.5:1`), added top **Specular Rim** glass borders, concentric corner radii, and **tabular numerals** (`tabular-nums`) across all live counters and progress labels.
+- **Accessibility & GPU smoothness:** added Windows Reduced Motion support (`ClientAreaAnimation`), switched scrollbar thumb hover from layout `Width` to GPU `ScaleX`, and added `prefers-reduced-motion`, hidden-tab orb pause, and subtle 3D window tilt on the website.
+
+### Fixed
+- **Atomic single-file copy:** copies to run-scoped `.sliceit.<runId>.part` before atomic `File.Move`, eliminating cancel-and-restart file collisions.
+- **Instant FFmpeg download abort:** closing the app or cancelling immediately aborts the active `HttpWebRequest` and removes temp zip files.
+- **Non-destructive queue insertion:** adding videos inserts into sorted positions instead of `_items.Clear()`, preserving selection and avoiding re-flashing existing rows.
+- **Rapid reopen race fix** on modals, HUD toasts, and pin badge (`Tag`-guarded `Completed` callbacks + `EaseIn` exits).
+- **Full queue status relocalization** on `RU | EN` switch, GDI `try/finally` disposal in `DateIcon.cs`, removal of obsolete `winget` dead code, and proper pluralization on the website.
+
 ## [2.2.1] — 2026-12-26
 ### Fixed & Improved
 - **Fixed `"ffprobe not found"` / `"ffmpeg not found"`** error after installation or when launching portable `SliceIt.exe`.

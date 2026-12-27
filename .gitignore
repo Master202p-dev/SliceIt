@@ -2,6 +2,9 @@
 backup/
 scratch/
 NEON_HANDOFF.md
+AI_MASTER_PROFILE.md
+NEON_UI_ANIMATION_GUIDE.md
+IDEAS.txt
 *.bak
 *.tmp
 *.sliceit.part
