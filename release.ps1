@@ -91,7 +91,7 @@ if (-not $repoExists) {
     Write-Host "== Creating public GitHub repository $repoFull..." -ForegroundColor Cyan
     $repoObj = Invoke-GhApiJson 'POST' 'user/repos' @{
         name        = $Repo
-        description = 'SliceIt — Apple-style fast video splitter, date folder icons & open-source smart updater'
+        description = 'SliceIt — fast native lossless video splitter, calendar date folders & open-source smart updater'
         homepage    = $siteUrl
         private     = $false
         auto_init   = $true
@@ -100,7 +100,7 @@ if (-not $repoExists) {
 } else {
     Write-Host "== Updating repository metadata for $repoFull..." -ForegroundColor Cyan
     $repoObj = Invoke-GhApiJson 'PATCH' "repos/$repoFull" @{
-        description = 'SliceIt — Apple-style fast video splitter, date folder icons & open-source smart updater'
+        description = 'SliceIt — fast native lossless video splitter, calendar date folders & open-source smart updater'
         homepage    = $siteUrl
     }
 }
@@ -197,7 +197,7 @@ $ruBullets
 
 - **Сайт и влог обновлений:** $siteUrl
 - **Умный open-source установщик / апдейтер:** ``SliceItSetup.exe`` — выбор языка на первом шаге (RU / EN), проверка SHA-256, докачка только изменённых файлов, автозагрузка FFmpeg, 100% защита личных видео, фото, документов и папок.
-- **Портативный файл:** ``SliceIt.exe`` (мгновенное переключение `RU | EN` в шапке окна + автозагрузка FFmpeg в 1 клик).
+- **Портативный файл:** ``SliceIt.exe`` (144+ FPS, физика окна Spring Follow, выбор языка RU / EN и автозагрузка FFmpeg в 1 клик).
 - **История изменений:** [CHANGELOG.md](https://github.com/$repoFull/blob/main/CHANGELOG.md)
 
 ---
@@ -207,7 +207,7 @@ $enBullets
 
 - **Website & Devlog:** ${siteUrl}?lang=en
 - **Smart open-source installer & updater:** ``SliceItSetup.exe`` — Step-1 language selector (Russian / English), SHA-256 verification, delta updates, built-in direct FFmpeg download, guaranteed protection of personal videos, photos, documents & subfolders.
-- **Portable binary:** ``SliceIt.exe`` (instant `RU | EN` toggle in the title bar + built-in 1-click FFmpeg download).
+- **Portable binary:** ``SliceIt.exe`` (144+ FPS, Spring Follow window physics, bilingual RU / EN UI & built-in 1-click FFmpeg download).
 - **Changelog:** [CHANGELOG.en.md](https://github.com/$repoFull/blob/main/CHANGELOG.en.md)
 "@
     [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))

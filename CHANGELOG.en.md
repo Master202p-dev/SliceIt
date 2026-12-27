@@ -3,55 +3,62 @@
 > [🇷🇺 Русский](CHANGELOG.md) | 🇬🇧 **English**
 
 All notable changes to **SliceIt** and the open-source **SliceItSetup** updater.
-Interactive Devlog with filters: https://Master202p-dev.github.io/SliceIt/?lang=en#vlog
+Interactive Devlog: https://Master202p-dev.github.io/SliceIt/?lang=en#vlog
+
+## [2.4.0] — 2026-12-27
+### New
+- **Unlocked 60 FPS cap → 144+ FPS (`src/SmoothWindowPhysics.cs`):** all transitions and **Spring Follow** window dragging (240 Hz substep, 0% idle CPU) run natively at the monitor's refresh rate.
+- **Right-aligned `Glass Circles` (`28×28 px`) window controls** with crisp vector icons and colored hover glow, plus smooth open, minimize, restore, and close animations.
+- **100% interactive buttons** across the app and installer: 5-phase spring physics, keyboard focus rings, and cursor-tracking `PointerSpotlight`.
+- **Cleaner main header:** moved the `Russian | English` language toggle out of the main title bar into a quiet bottom row; upgraded `SliceItSetup.exe` header toggle to a concentric `28 px` neutral glass segment synchronized with Step-1 cards.
+- **Editorial Master-Detail Devlog on the website:** clean single-release view with left version navigation and grouped lists (New / Improved / Fixed).
+
+### Fixed
+- Automatic system language detection on first launch when `settings.json` does not exist yet.
+- Removed all third-party OS/brand references across docs, website, and changelogs.
 
 ## [2.3.0] — 2026-12-27
-### Apple macOS / iOS Motion, Geometry & Color Polish
-- **Spring-sliding `RU | EN` pill** in both `SliceIt.exe` and `SliceItSetup.exe` title bars, directional horizontal wizard transitions in the installer, and **macOS horizontal shake** on invalid part size or folder name input.
-- **WCAG AA contrast & Apple geometry:** upgraded Primary button gradient (`#1C82F5` → `#0066D6`) and caption opacities to WCAG AA (`≥ 4.5:1`), added top **Specular Rim** glass borders, concentric corner radii, and **tabular numerals** (`tabular-nums`) across all live counters and progress labels.
-- **Accessibility & GPU smoothness:** added Windows Reduced Motion support (`ClientAreaAnimation`), switched scrollbar thumb hover from layout `Width` to GPU `ScaleX`, and added `prefers-reduced-motion`, hidden-tab orb pause, and subtle 3D window tilt on the website.
+### Motion, Geometry & Color Polish
+- Directional horizontal wizard step transitions in the installer and horizontal error shake (`ShakeElement`) on invalid part size or folder name input.
+- **WCAG AA contrast & glass geometry:** upgraded Primary button gradient (`#1C82F5` → `#0066D6`) and caption opacities to WCAG AA (`≥ 4.5:1`), added top **Specular Rim** glass borders, concentric corner radii, and **tabular numerals** (`tabular-nums`).
+- Windows Reduced Motion support (`ClientAreaAnimation`), scrollbar thumb switched from layout `Width` to GPU `ScaleX`, plus `prefers-reduced-motion` and hidden-tab ambient pause on the website.
 
 ### Fixed
 - **Atomic single-file copy:** copies to run-scoped `.sliceit.<runId>.part` before atomic `File.Move`, eliminating cancel-and-restart file collisions.
 - **Instant FFmpeg download abort:** closing the app or cancelling immediately aborts the active `HttpWebRequest` and removes temp zip files.
-- **Non-destructive queue insertion:** adding videos inserts into sorted positions instead of `_items.Clear()`, preserving selection and avoiding re-flashing existing rows.
-- **Rapid reopen race fix** on modals, HUD toasts, and pin badge (`Tag`-guarded `Completed` callbacks + `EaseIn` exits).
-- **Full queue status relocalization** on `RU | EN` switch, GDI `try/finally` disposal in `DateIcon.cs`, removal of obsolete `winget` dead code, and proper pluralization on the website.
+- **Non-destructive sorted queue insertion** instead of `_items.Clear()`, preserving selection and preventing row re-flash.
+- Rapid reopen race fix on modals, HUD toasts, and pin badge (`Tag`-guarded `Completed` + `EaseIn` exits).
+- Full queue status relocalization on language switch, GDI `try/finally` disposal in `DateIcon.cs`, and removal of dead `winget` code.
 
 ## [2.2.1] — 2026-12-26
 ### Fixed & Improved
-- **Fixed `"ffprobe not found"` / `"ffmpeg not found"`** error after installation or when launching portable `SliceIt.exe`.
-- **Deep FFmpeg auto-discovery (`src/FfmpegHelper.cs`):** checks app folder, `%APPDATA%\SliceIt\bin`, fresh Windows Registry `PATH` (`HKCU` / `HKLM`, fixing stale inherited `PATH` after setup), `WinGet Links` / `WinGet Packages`, `Scoop`, `Chocolatey`, and common install locations.
-- **Built-in 1-click direct FFmpeg downloader (zero `winget` dependency):** both `SliceItSetup.exe` and `SliceIt.exe` can download the official static FFmpeg archive over HTTPS (with GitHub mirror fallback), extract only `ffmpeg.exe` + `ffprobe.exe` with live progress, and immediately continue your queue (no admin rights needed inside `SliceIt.exe`).
+- **Fixed `"ffprobe not found"` / `"ffmpeg not found"`** error after installation or portable runs.
+- **Deep FFmpeg auto-discovery (`src/FfmpegHelper.cs`):** checks app folder, `%APPDATA%\SliceIt\bin`, fresh Windows Registry `PATH` (`HKCU` / `HKLM`), `WinGet Links` / `WinGet Packages`, `Scoop`, `Chocolatey`, and common install locations.
+- **Built-in 1-click direct FFmpeg downloader (zero `winget` dependency):** both `SliceItSetup.exe` and `SliceIt.exe` download official static FFmpeg over HTTPS (with GitHub mirror fallback) and extract only `ffmpeg.exe` + `ffprobe.exe` without admin rights.
 
 ## [2.2.0] — 2026-12-26
 ### New
-- Full bilingual support: **Russian (primary default)** + **English** across the entire ecosystem.
-- **Step-1 Language Picker** in `SliceItSetup.exe` (plus top-bar `RU | EN` toggle) that automatically persists and forwards the selected language to SliceIt.
-- Live `RU | EN` segmented toggle in the `SliceIt.exe` title bar — translates the entire UI, modals, folder picker, statuses, and toasts instantly with zero restart.
-- Calendar folder icons support English month headers (`JAN…DEC`) when English is selected.
-- Bilingual Apple-style website & devlog (`RU | EN` header toggle, `?lang=en` support) and English GitHub docs (`README.en.md`, `CHANGELOG.en.md`).
+- Full bilingual support: **Russian (primary)** + **English** across the entire ecosystem.
+- Step-1 language picker in `SliceItSetup.exe` automatically carried over to SliceIt.
+- Live UI translation (modals, folder picker, statuses, toasts) with zero restart.
+- Calendar folder icons support English month headers (`JAN…DEC`) when English is active.
+- Bilingual website, devlog (`?lang=en`), and GitHub docs (`README.en.md`, `CHANGELOG.en.md`).
 
 ## [2.1.0] — 2026-12-26
 ### New
-- Complete Apple macOS/iOS redesign: macOS traffic lights (close, minimize, always-on-top pin), animated iOS switches, spring segmented preset control, floating HUD toasts, and a sticky bottom action dock.
+- Frosted glass UI redesign with spring toggle switches, segmented preset control with sliding pill, floating HUD toasts, and a sticky bottom action dock.
 - Open-source smart incremental installer & updater (`SliceItSetup.exe`): SHA-256 verification, delta downloads, obsolete SliceIt artifact cleanup, and strict protection for personal videos, photos, audio, documents, and subfolders.
-- Built-in update checker in the About card.
-- Row hover `×` removal, double-click reveal in Explorer, Open Output Folder button, hotkeys (`Ctrl+O`, `Ctrl+V`, `Ctrl+Enter`, `Esc`), Windows taskbar progress, and completion sound/flash.
-- Animated landing page & devlog (`docs/`).
+- Built-in update checker, row hover `×` removal, double-click reveal in Explorer, Open Output Folder button, hotkeys (`Ctrl+O`, `Ctrl+V`, `Ctrl+Enter`, `Esc`), Windows taskbar progress, and completion sound/flash.
+- Landing page & update devlog (`docs/`).
 
 ### Performance
 - 4-thread parallel `ffprobe` queue scanning.
 - Faster single-file copying (`SequentialScan`, 4 MB buffer, pre-allocation, live MB/s speed).
 - `-hwaccel auto` GPU decoding with automatic CPU decode fallback.
-- Input debouncing for smooth typing.
 
 ### Fixed
 - Critical bug where cancelling a subsequent video could delete completed parts from an earlier video in the same date folder.
-- UI freezes during keyframe probing and part duration measurement (moved to background threads).
-- Partial file leaks and race conditions when cancelling/closing during copy.
-- `h264_nvenc` crash on 10-bit input videos (`-pix_fmt yuv420p`).
-- `ffprobe` hang protection, real `ffmpeg` stderr error display, safe folder recursion, and `DateIcon.cs` GDI handle disposal.
+- UI freezes during keyframe probing, `h264_nvenc` crash on 10-bit inputs (`-pix_fmt yuv420p`), `ffprobe` timeouts, real `ffmpeg` stderr display, and `DateIcon.cs` GDI handle disposal.
 
 ## [2.0.0] — 2026-03-05
 - First native C# / WPF release with Acrylic/Mica styling.

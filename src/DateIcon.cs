@@ -181,7 +181,7 @@ namespace SliceIt
                     }
                 }
 
-                // Small colored dot indicator on left & right of year for balanced Apple polish
+                // Small colored dot indicator on left & right of year for balanced visual polish
                 using (SolidBrush dotBrush = new SolidBrush(Color.FromArgb(180, pal[2])))
                 {
                     g.FillEllipse(dotBrush, card.X + 66, card.Y + 192, 7, 7);

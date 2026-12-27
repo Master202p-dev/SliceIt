@@ -30,8 +30,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt Setup")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 
 namespace SliceItSetup
 {
@@ -613,6 +613,8 @@ namespace SliceItSetup
         private static readonly SolidColorBrush BadgeIdleBg = Freeze(new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)));
 
         private static Window _win;
+        private static SmoothWindowPhysics _phys;
+        private static Grid _root, _titleBar;
         private static StackPanel _pageLang, _pageSetup, _pageProgress, _pageDone, _pageUninstall, _ffFoundRow, _stepDots;
         private static TextBox _txtDir;
         private static TextBlock _topTitle, _topVer, _langHint, _heroSub, _pill1, _pill2, _pill3, _lblInstallDir, _txtSpace;
@@ -620,7 +622,7 @@ namespace SliceItSetup
         private static TextBlock _progTitle, _progSub, _progStatus, _progPct, _progLog;
         private static TextBlock _doneTitle, _donePath, _doneSummary, _lblDesktopTitle, _lblDesktopSub, _lblLaunchTitle, _lblLaunchSub;
         private static TextBlock _unTitle, _unMsg, _unPath, _chkEnIcon;
-        private static Border _chkRuBadge, _chkEnBadge, _langTopPill;
+        private static Border _chkRuBadge, _chkEnBadge, _langTopPill, _spotRu, _spotEn, _spotAction;
         private static ScrollViewer _logScroll;
         private static CheckBox _chkInstallFf, _chkDesktop, _chkLaunch;
         private static ProgressBar _progBar;
@@ -668,8 +670,9 @@ namespace SliceItSetup
         [STAThread]
         static void Main(string[] args)
         {
+            SmoothWindowPhysics.UnlockHighRefreshRate();
             SmartUpdater.EnableTls12();
-            Loc.Code = Loc.LoadSavedLanguage(); // defaults to "ru" (Russian primary)
+            Loc.Code = Loc.LoadSavedLanguage(); // auto-detects or loads saved preference
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -727,6 +730,8 @@ namespace SliceItSetup
                 _win = (Window)XamlReader.Load(s);
             }
 
+            _root = Find<Grid>("root");
+            _titleBar = Find<Grid>("titleBar");
             _topLogo = Find<Image>("topLogo");
             _topTitle = Find<TextBlock>("topTitle");
             _topVer = Find<TextBlock>("topVer");
@@ -748,6 +753,9 @@ namespace SliceItSetup
             _chkRuBadge = Find<Border>("chkRuBadge");
             _chkEnBadge = Find<Border>("chkEnBadge");
             _chkEnIcon = Find<TextBlock>("chkEnIcon");
+            _spotRu = Find<Border>("spotRu");
+            _spotEn = Find<Border>("spotEn");
+            _spotAction = Find<Border>("spotAction");
             _langHint = Find<TextBlock>("langHint");
             _heroSub = Find<TextBlock>("heroSub");
             _pill1 = Find<TextBlock>("pill1");
@@ -821,9 +829,14 @@ namespace SliceItSetup
                 else { Dwm.Acrylic(h, unchecked((int)0x99181820)); }
             };
 
-            _btnMin.Click += delegate { _win.WindowState = WindowState.Minimized; };
-            _btnClose.Click += delegate { if (!_installing) _win.Close(); };
-            _btnCancel.Click += delegate { if (!_installing) _win.Close(); };
+            _phys = new SmoothWindowPhysics(_win, _titleBar, _root);
+            SmoothWindowPhysics.AttachPointerSpotlight(_spotRu, _btnLangRu, 0.72);
+            SmoothWindowPhysics.AttachPointerSpotlight(_spotEn, _btnLangEn, 0.72);
+            SmoothWindowPhysics.AttachPointerSpotlight(_spotAction, _btnAction, 0.65);
+
+            _btnMin.Click += delegate { _phys.AnimateMinimize(); };
+            _btnClose.Click += delegate { if (!_installing) _phys.AnimateClose(); };
+            _btnCancel.Click += delegate { if (!_installing) _phys.AnimateClose(); };
             _btnTopRu.Click += delegate { SetLanguage("ru"); };
             _btnTopEn.Click += delegate { SetLanguage("en"); };
             _btnLangRu.Click += delegate { SetLanguage("ru"); };
@@ -846,10 +859,7 @@ namespace SliceItSetup
             _win.Opacity = 0;
             _win.Loaded += delegate
             {
-                DoubleAnimation a = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(Dur(220))));
-                CubicEase ce = new CubicEase(); ce.EasingMode = EasingMode.EaseOut;
-                a.EasingFunction = ce;
-                _win.BeginAnimation(UIElement.OpacityProperty, a);
+                _phys.PlayOpen();
                 if (!_uninstallMode) FetchOnlineManifestAsync();
             };
         }
@@ -873,13 +883,13 @@ namespace SliceItSetup
             if (_langTopPill != null)
             {
                 TranslateTransform ltt = (TranslateTransform)_langTopPill.RenderTransform;
-                double targetX = en ? 32.0 : 0.0;
+                double targetX = en ? 38.0 : 0.0;
                 if (animate)
                 {
                     BackEase sp = new BackEase(); sp.EasingMode = EasingMode.EaseOut; sp.Amplitude = 0.35;
                     DoubleAnimation da = new DoubleAnimation();
                     da.To = targetX;
-                    da.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(320)));
+                    da.Duration = new Duration(TimeSpan.FromMilliseconds(Dur(300)));
                     da.EasingFunction = sp;
                     ltt.BeginAnimation(TranslateTransform.XProperty, da);
                 }
@@ -937,7 +947,7 @@ namespace SliceItSetup
             {
                 if (_step == 0)
                 {
-                    _btnAction.Content = Loc.T("Продолжить", "Continue");
+                    _btnAction.Content = Loc.T("Продолжить →", "Continue →");
                     _btnAction.IsEnabled = true;
                 }
                 else if (_step == 1)
@@ -1074,7 +1084,7 @@ namespace SliceItSetup
                     _dot0.Fill = DotActive;
                     _dot1.Fill = DotIdle;
                     _btnBack.Visibility = Visibility.Collapsed;
-                    _btnAction.Content = Loc.T("Продолжить", "Continue");
+                    _btnAction.Content = Loc.T("Продолжить →", "Continue →");
                     _btnAction.IsEnabled = true;
                 }
             };

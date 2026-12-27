@@ -36,8 +36,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 
 namespace SliceIt
 {
@@ -356,14 +356,16 @@ namespace SliceIt
 
         // Main window controls
         private static Window _win;
+        private static SmoothWindowPhysics _phys;
+        private static Grid _root, _titleBar;
         private static Image _logo;
         private static StackPanel _content, _emptyHint, _diskRow;
         private static Button _btnMin, _btnClose, _btnZoom, _btnLangRu, _btnLangEn, _btnClear, _btnOut, _btnOutReset, _btnGo, _btnOpenOut, _btnCancel;
-        private static Border _drop, _dropTile, _pinBadge, _langPill, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _toast;
+        private static Border _drop, _dropSpot, _btnGoSpot, _dropTile, _pinBadge, _langPill, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _toast;
         private static Rectangle _dropRect;
         private static TextBlock _pinText, _dropTitle, _dropSub, _lblQueue, _stSize, _lblStatSize, _stDur, _lblStatTime, _stTime, _lblStatParts, _stParts;
         private static TextBlock _lblStatOrder, _lblStatOrderVal, _lblEmpty, _lblSecSize, _lblMaxPart, _lblUnitGb, _lblPartsPerVid, _lblZeroAuto;
-        private static TextBlock _lblSecSave, _lblOutFolder, _lblDateTitle, _lblDateSub, _lblGpuTitle, _lblGpuSub, _lblSecAbout, _appVer;
+        private static TextBlock _lblSecSave, _lblOutFolder, _lblDateTitle, _lblDateSub, _lblGpuTitle, _lblGpuSub, _lblSecAbout, _appVer, _lblLangRow;
         private static TextBlock _lblBtnGo, _lblFooterNote, _status, _pct;
         private static TextBlock _diskIcon, _diskText, _diskModalTitle, _diskModalMsg, _diskModalHint, _appPathHint, _ffHint;
         private static TextBlock _unModalTitle, _unModalDesc, _unTargetPath, _unChkCfgText, _ffModalTitle, _ffModalDesc, _ffModalStatus, _toastIcon, _toastText;
@@ -428,6 +430,7 @@ namespace SliceIt
         [STAThread]
         static void Main(string[] args)
         {
+            SmoothWindowPhysics.UnlockHighRefreshRate();
             _cfgDir = Loc.SettingsDir;
             _cfgFile = Loc.SettingsFile;
             _cfg = LoadSettings();
@@ -472,6 +475,7 @@ namespace SliceIt
         static Settings LoadSettings()
         {
             Settings s = new Settings();
+            s.lang = Loc.LoadSavedLanguage();
             try
             {
                 if (File.Exists(_cfgFile))
@@ -549,6 +553,8 @@ namespace SliceIt
             }
             _win.TaskbarItemInfo = new TaskbarItemInfo();
 
+            _root = Find<Grid>("root");
+            _titleBar = Find<Grid>("titleBar");
             _logo = Find<Image>("logo");
             _content = Find<StackPanel>("content");
             _btnClose = Find<Button>("btnClose");
@@ -557,9 +563,12 @@ namespace SliceIt
             _pinBadge = Find<Border>("pinBadge");
             _pinText = Find<TextBlock>("pinText");
             _langPill = Find<Border>("langPill");
+            _lblLangRow = Find<TextBlock>("lblLangRow");
             _btnLangRu = Find<Button>("btnLangRu");
             _btnLangEn = Find<Button>("btnLangEn");
             _drop = Find<Border>("drop");
+            _dropSpot = Find<Border>("dropSpot");
+            _btnGoSpot = Find<Border>("btnGoSpot");
             _dropRect = Find<Rectangle>("dropRect");
             _dropTile = Find<Border>("dropTile");
             _dropTitle = Find<TextBlock>("dropTitle");
@@ -804,8 +813,12 @@ namespace SliceIt
             _chkDate.Checked += delegate { if (_uiReady) { RefreshInfo(); SaveSettings(); } };
             _chkDate.Unchecked += delegate { if (_uiReady) { RefreshInfo(); SaveSettings(); } };
 
-            _btnClose.Click += delegate { _win.Close(); };
-            _btnMin.Click += delegate { _win.WindowState = WindowState.Minimized; };
+            _phys = new SmoothWindowPhysics(_win, _titleBar, _root);
+            SmoothWindowPhysics.AttachPointerSpotlight(_dropSpot, _drop, 0.72);
+            SmoothWindowPhysics.AttachPointerSpotlight(_btnGoSpot, _btnGo, 0.65);
+
+            _btnClose.Click += delegate { _phys.AnimateClose(); };
+            _btnMin.Click += delegate { _phys.AnimateMinimize(); };
             _btnZoom.Click += delegate
             {
                 ApplyTopmost(!_win.Topmost, true);
@@ -1000,13 +1013,10 @@ namespace SliceIt
             ApplyLanguage(false);
 
             _win.Opacity = 0;
-            TranslateTransform ct = (TranslateTransform)_content.RenderTransform;
-            ct.Y = 14;
             _win.Loaded += delegate
             {
                 _uiReady = true;
-                _win.BeginAnimation(UIElement.OpacityProperty, MakeEase(0, 1, 220));
-                ct.BeginAnimation(TranslateTransform.YProperty, MakeEase(14, 0, 340));
+                _phys.PlayOpen();
                 RefreshChips(true);
                 ProbeNvencAsync();
                 if (UpdateConfig.IsOnlineConfigured) CheckUpdatesAsync(true);
@@ -1045,7 +1055,7 @@ namespace SliceIt
             if (_langPill != null)
             {
                 TranslateTransform ltt = (TranslateTransform)_langPill.RenderTransform;
-                double targetX = en ? 32.0 : 0.0;
+                double targetX = en ? 78.0 : 0.0;
                 if (notify && _uiReady)
                     ltt.BeginAnimation(TranslateTransform.XProperty, MakeSpring(null, targetX, 320, 0.35));
                 else
@@ -1100,6 +1110,7 @@ namespace SliceIt
 
             _lblSecAbout.Text = Loc.T("О ПРИЛОЖЕНИИ", "ABOUT");
             _appVer.Text = "SliceIt " + UpdateConfig.CurrentVersion;
+            if (_lblLangRow != null) _lblLangRow.Text = Loc.T("Язык интерфейса", "Interface language");
             _btnUpdate.ToolTip = Loc.T("Проверить обновления SliceIt", "Check for SliceIt updates");
             _btnUninstall.ToolTip = Loc.T("Удалить приложение", "Uninstall app");
             _btnUninstall.Content = Loc.T("Удалить", "Uninstall");
@@ -1467,6 +1478,7 @@ namespace SliceIt
         static void ApplyTopmost(bool on, bool notify)
         {
             _win.Topmost = on;
+            if (_btnZoom != null) _btnZoom.Tag = on ? "pinned" : null;
             if (on)
             {
                 _pinBadge.Tag = "open";

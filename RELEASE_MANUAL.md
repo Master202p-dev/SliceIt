@@ -41,6 +41,7 @@ auto-cut-video/ (репозиторий: SliceIt)
 │   ├── UpdateConfig.cs       # Общая конфигурация URL манифеста/репозитория (одно место для правки OWNER/REPO)
 │   ├── Lang.cs               # Модуль локализации RU (основной) + EN
 │   ├── FfmpegHelper.cs       # Глубокий поиск FFmpeg (реестр PATH, WinGet, AppData) + прямой HTTPS-загрузчик без winget
+│   ├── SmoothWindowPhysics.cs# Разблокировка 144+ FPS, физика окна Spring Follow, плавные open/min/close и PointerSpotlight
 │   └── setup.manifest        # Манифест UAC
 ├── build/
 │   ├── icon.ico              # Иконка приложения
@@ -129,13 +130,21 @@ auto-cut-video/ (репозиторий: SliceIt)
 
 ---
 
-## 6. Чек-лист текущего релиза v2.3.0 (Аудит по NEON_UI_ANIMATION_GUIDE: macOS-анимации, WCAG AA, −9 багов)
+## 6. Чек-лист текущего релиза v2.4.0 (144+ FPS, Spring Follow, Glass Circles справа, 5-фазные кнопки, редакционный влог)
+
+- [x] `src/SmoothWindowPhysics.cs` — снятие лимита 60 FPS → ≥ 144 FPS (`UnlockHighRefreshRate`), физика перетаскивания окна **Spring Follow** (`SetWindowPos`, субшаг 240 Гц, 0% CPU в покое), плавные открытие/сворачивание/закрытие и `AttachPointerSpotlight`
+- [x] `src/MainWindow.xaml` + `src/App.cs` — кнопки `Glass Circles` (`28×28 px`) справа (`−`, `pin`, `×`), перенос `RU / EN` из шапки в спокойный блок внизу, 5-фазные кнопки (включая `btnUpdate`/`btnUninstall`) + `PointerSpotlight`, автоопределение языка системы в `Lang.cs`
+- [x] `src/Installer.xaml` + `src/Installer.cs` — `Glass Circles` справа, концентрический `28 px` стеклянный сегмент `RU | EN` слева от них (синхронизирован с карточками шага 1), 5-фазные кнопки + `PointerSpotlight`
+- [x] `docs/index.html` + `docs/changelog.json` + `README*` + `CHANGELOG*` + `release.ps1` — редакционный Master-Detail влог (1 выбранный релиз, сгруппированные списки без цветных ярлыков и лишних рамок), `Glass Circles` в демо-окне, SVG-иконки вместо эмодзи, 0 упоминаний сторонних брендов
+- [ ] Свежие скриншоты RU/EN, финальная сборка, автотесты, Extra-аудит (0 утечек приватности, 0 упоминаний сторонних брендов), публикация `v2.4.0` и живая проверка
+
+### Предыдущий релиз v2.3.0 (выполнен ✅)
 
 - [x] `src/App.cs` + `src/MainWindow.xaml` — цветовые токены WCAG AA, Specular Rim, концентрические скругления, `tabular-nums`, GPU-скроллбар (`ScaleX`), пружинная пилюля `RU | EN`, `ShakeElement`, Reduced Motion, атомарное копирование `.sliceit.part`, точечная вставка в очередь, фикс гонки модалок/тостов и полного перевода статусов
 - [x] `src/Installer.cs` + `src/Installer.xaml` — направленные горизонтальные переходы шагов мастера (фикс WPF HoldEnd), пружинная пилюля `RU | EN`, Reduced Motion, Specular Rim, WCAG AA, очистка мёртвого кода `winget`
 - [x] `src/FfmpegHelper.cs` + `src/DateIcon.cs` — мгновенный `req.Abort()` при отмене/закрытии загрузки FFmpeg и безопасный `try/finally` для GDI-bitmap
 - [x] `docs/index.html` + `docs/changelog.json` + `CHANGELOG.md` + `CHANGELOG.en.md` + `build.ps1` — WCAG AA контраст, `prefers-reduced-motion`, пауза орбов при скрытой вкладке, Specular Rim, `tabular-nums`, 3D-наклон демо-окна, склонение «5 версий»
-- [ ] Сборка, `test-updater.ps1`, проверка XAML/JS/WCAG/живого запуска, аудит приватности, публикация `v2.3.0` и живая проверка
+- [x] Сборка, `test-updater.ps1`, проверка XAML/JS/WCAG/живого запуска, аудит приватности, публикация `v2.3.0` и живая проверка
 
 ### Предыдущий релиз v2.2.1 (выполнен ✅)
 
@@ -173,12 +182,13 @@ auto-cut-video/ (репозиторий: SliceIt)
 - **Сайт и влог обновлений (GitHub Pages):** https://Master202p-dev.github.io/SliceIt/
 - **Онлайн-манифест автообновлений:** https://Master202p-dev.github.io/SliceIt/manifest.json
 - **Открытый репозиторий:** https://github.com/Master202p-dev/SliceIt
-- **Релиз v2.3.0 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.3.0
+- **Релиз v2.4.0 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.0
 
 ---
 
 ## 7. Журнал работы (последнее сверху)
-- **2026-12-27 (старт релиза v2.3.0 — аудит по NEON_UI_ANIMATION_GUIDE.md)**: Проведён полный аудит кода, анимаций, геометрии и контрастности WCAG AA. Внесены все исправления в `App.cs`, `MainWindow.xaml`, `Installer.cs`, `Installer.xaml`, `FfmpegHelper.cs`, `DateIcon.cs` и `docs/index.html`. Переходим к сборке и полной проверке Extra.
+- **2026-12-27 (старт релиза v2.4.0 — обновление по NEON_UI_ANIMATION_GUIDE.md)**: Реализованы 144+ FPS + Spring Follow (`SmoothWindowPhysics.cs`), `Glass Circles` справа, чистая шапка без `RU / EN` в главном окне, `28 px` сегмент в установщике, 5-фазные кнопки с `PointerSpotlight`, редакционный Master-Detail влог и полная очистка упоминаний сторонних брендов. Снимаю свежие скриншоты и запускаю финальный аудит.
+- **2026-12-27 (ОПУБЛИКОВАНО v2.3.0 ✅)**: Полная полировка по `NEON_UI_ANIMATION_GUIDE.md` (коммит `f94688a5`, 27 файлов, GitHub Release `v2.3.0`). Исправлено 9 багов (атомарное копирование `.sliceit.<runId>.part`, мгновенный `req.Abort()` при закрытии/отмене загрузки FFmpeg, точечная сортированная вставка в очередь без `_items.Clear()`, `Tag`-защита от гонки быстрого открытия/закрытия модалок и тостов, полный перевод статусов очереди, безопасный `try/finally` в `DateIcon.cs`, удаление мёртвого кода `winget`, склонение «5 версий» на сайте). Обновлён контраст до WCAG AA (`≥ 4.5:1`), добавлены Specular Rim, концентрические скругления, табличные цифры, GPU-скроллбар (`ScaleX`), пружинная пилюля `RU | EN`, направленные переходы мастера, тряска при ошибке ввода, Reduced Motion, пауза фоновых орбов и 3D-наклон на сайте. Проверено вживую (0 утечек приватности).
 - **2026-12-26 (ОПУБЛИКОВАНО v2.2.1 ✅)**: Опубликован хотфикс ошибки `ffprobe не найден` (коммит `d923308c`, 27 файлов, GitHub Release `v2.2.1`). Добавлен `src/FfmpegHelper.cs` с глубоким автопоиском FFmpeg (папка программы, `%APPDATA%\SliceIt\bin`, свежий PATH из реестра HKCU/HKLM, WinGet Links/Packages, Scoop, Chocolatey) и встроенной прямой загрузкой `ffmpeg.exe` + `ffprobe.exe` по HTTPS без `winget` как в установщике `SliceItSetup.exe`, так и в Apple-модалке внутри `SliceIt.exe` (без прав администратора). Все тесты `test-updater.ps1` (5/5), XAML/JS, живой запуск и аудит приватности (0 утечек) пройдены.
 - **2026-12-26 (архив всех версий на сайте и GitHub Releases ✅)**: Опубликованы архивные релизы `v2.0.0` (с оригинальными чистыми бинарниками) и `v2.1.0` на GitHub Releases (`v2.2.0` остаётся `Latest`). На сайте (`7d38c9d7`) добавлены счётчик версий, быстрые кнопки перехода (`v2.2.0`, `v2.1.0`, `v2.0.0`) и прямые кнопки скачивания/релиза в каждой карточке влога. Проверено вживую (`HTTP 200`).
 - **2026-12-26 (миграция на `Master202p` / `Master202p-dev` ✅)**: Полностью вычищены все упоминания старого ника и личной почты. Ветка `main` пересоздана одним чистым корневым коммитом `a87a0e95` (`Master202p <366976373+Master202p-dev@users.noreply.github.com>`), удалены старые теги/релизы, пересобраны `SliceIt.exe` и `SliceItSetup.exe` (Publisher/Copyright: `Master202p`), перевыпущен релиз `v2.2.0` и обновлён сайт `https://master202p-dev.github.io/SliceIt/`. Аудит утечек: `0`, живой тест CDN + SHA-256 пройден.

@@ -54,9 +54,15 @@ namespace SliceItShared
                     if (d != null && d.ContainsKey("lang") && d["lang"] != null)
                     {
                         string v = Convert.ToString(d["lang"]);
-                        if (string.Equals(v, "en", StringComparison.OrdinalIgnoreCase)) return "en";
+                        return string.Equals(v, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "ru";
                     }
                 }
+            }
+            catch { }
+            try
+            {
+                string iso = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+                return string.Equals(iso, "ru", StringComparison.OrdinalIgnoreCase) ? "ru" : "en";
             }
             catch { }
             return "ru";

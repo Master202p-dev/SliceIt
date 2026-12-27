@@ -4,7 +4,7 @@
 
 # SliceIt
 
-**Fast, native Apple-style (macOS/iOS) Windows app** (open source) for lossless video splitting to a target GB limit, automatic date-based calendar folders, and smart SHA-256 incremental updates.
+**Fast native Windows app with frosted glassmorphism and 144+ FPS spring physics** (open source) for lossless video splitting to a target GB limit, automatic date-based calendar folders, and smart SHA-256 incremental updates.
 
 - **Website & Devlog (English):** https://Master202p-dev.github.io/SliceIt/?lang=en
 - **Download Smart Installer / Updater (RU / EN):** https://github.com/Master202p-dev/SliceIt/releases/latest
@@ -13,7 +13,8 @@
 
 ## Features
 
-- **Bilingual UI (Russian primary + English)** — choose your language on Step 1 of `SliceItSetup.exe`, or switch live anytime via the `RU | EN` toggle in the title bar (including calendar folder icons: `JAN…DEC` / `ЯНВ…ДЕК`).
+- **Bilingual UI (Russian primary + English)** — choose your language on Step 1 of `SliceItSetup.exe` (cards + header segment) or switch live anytime inside `SliceIt.exe` (including calendar folder icons: `JAN…DEC` / `ЯНВ…ДЕК`).
+- **144+ FPS Motion & Spring Follow Window Physics** — unlocked 60 FPS cap, silky Spring Follow dragging, smooth open/minimize/close lifecycle, and right-aligned `Glass Circles` (`28×28 px`) window controls.
 - **Lossless stream-copy splitting (`-c copy`)** — packs parts tightly under your chosen GB limit (0.5 / 1 / 2 / 3.5 / 4 GB or custom) in seconds with 100% original quality.
 - **Custom Date Calendar Folders** — automatically groups clips by recording date and renders a seasonal calendar icon (`folder.ico` + `desktop.ini`) directly in Windows Explorer.
 - **Exact GPU Mode (NVENC)** — hardware-accelerated decoding (`-hwaccel auto`) with 10-bit input support (`-pix_fmt yuv420p`) and automatic software decode fallback.

@@ -44,7 +44,7 @@ $appExe = Join-Path $OutDir 'SliceIt.exe'
 Invoke-Csc (@('/target:winexe', "/out:$appExe", "/win32icon:$root\build\icon.ico",
     "/resource:$root\src\MainWindow.xaml,MainWindow.xaml",
     "/resource:$root\build\icon.ico,icon.ico") + $refs +
-    @("$root\src\App.cs", "$root\src\DateIcon.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs", "$root\src\FfmpegHelper.cs")) 'SliceIt.exe'
+    @("$root\src\App.cs", "$root\src\DateIcon.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs", "$root\src\FfmpegHelper.cs", "$root\src\SmoothWindowPhysics.cs")) 'SliceIt.exe'
 
 $appHash = (Get-FileHash $appExe -Algorithm SHA256).Hash.ToLowerInvariant()
 $appSize = (Get-Item $appExe).Length
@@ -61,14 +61,16 @@ $manifestObj = [ordered]@{
     installerSize   = 0
     installerSha256 = ''
     notes           = @(
-        'Полировка macOS-анимаций: пружинная пилюля RU | EN, направленные слайды мастера, тряска при ошибке ввода, уважение «Уменьшить движение» Windows',
-        'Исправлен контраст WCAG AA (кнопки и подписи), добавлены Specular Rim, концентрические скругления, табличные цифры и GPU-скроллбар без пересчёта Width',
-        'Исправлены баги: атомарное копирование без гонки при отмене, мгновенный обрыв загрузки FFmpeg при закрытии окна, точечная вставка новых видео без мигания очереди и защита от гонки модалок/тостов'
+        'Снят лимит 60 FPS: все анимации и перетаскивание окна по физике Spring Follow работают на частоте 144+ FPS',
+        'Новые стеклянные кнопки окна Glass Circles (28×28 px) справа с чётким вектором и цветной подсветкой при наведении',
+        '100% интерактивные кнопки с 5-фазным пружинным откликом, кольцом фокуса и живым бликом Pointer Spotlight за курсором',
+        'Переключатель языка перенесён из верхней шапки главного окна в спокойный блок внизу, а в установщике обновлён до концентрического 28 px сегмента'
     )
     notes_en        = @(
-        'macOS motion polish: spring-sliding RU | EN pill, directional wizard transitions, input shake on invalid values, and Windows Reduced Motion support',
-        'WCAG AA contrast upgrade across buttons and labels, Specular Rim glass borders, concentric corner radii, tabular numerals, and GPU-only scrollbar animation',
-        'Bug fixes: atomic single-file copy (zero cancel/restart race), instant FFmpeg download abort on close, sorted queue insertion without re-flashing rows, and modal/toast rapid reopen race fix'
+        'Unlocked 60 FPS cap: all animations and Spring Follow window dragging now run natively at 144+ FPS',
+        'New right-aligned Glass Circles window controls (28×28 px) with crisp vector icons and colored hover glow',
+        '100% interactive buttons with 5-phase spring physics, keyboard focus rings, and cursor-tracking Pointer Spotlight',
+        'Moved RU / EN switcher out of the main title bar into a clean settings row, and upgraded the installer header switcher to a concentric 28 px glass segment'
     )
     files           = @(
         [ordered]@{
@@ -101,7 +103,7 @@ if (-not $SkipSetup) {
         "/resource:$root\src\Installer.xaml,Installer.xaml",
         "/resource:$root\build\icon.ico,icon.ico",
         "/resource:$root\build\setup.ico,setup.ico") + $refs +
-        @("$root\src\Installer.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs", "$root\src\FfmpegHelper.cs")) 'SliceItSetup.exe'
+        @("$root\src\Installer.cs", "$root\src\UpdateConfig.cs", "$root\src\Lang.cs", "$root\src\FfmpegHelper.cs", "$root\src\SmoothWindowPhysics.cs")) 'SliceItSetup.exe'
 
     # Update manifest.json on disk with installer size & SHA-256 for website display
     $manifestObj.installerSize   = (Get-Item $setupExe).Length

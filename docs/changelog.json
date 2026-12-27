@@ -1,36 +1,76 @@
 [
   {
-    "version": "2.3.0",
+    "version": "2.4.0",
     "date": "2026-12-27",
     "latest": true,
-    "title": "Полировка macOS-анимаций, контраст WCAG AA, геометрия Apple и −9 багов",
-    "title_en": "macOS Motion Polish, WCAG AA Contrast, Apple Geometry & 9 Bug Fixes",
+    "title": "Анимации 144+ FPS, физика окна Spring Follow, Glass Circles и чистая шапка",
+    "title_en": "144+ FPS Motion, Spring Follow Window Physics, Glass Circles & Clean Header",
+    "tag": "release",
+    "categories": ["design", "perf", "fix"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.0",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.0/SliceItSetup.exe",
+    "story": "Сняли системное ограничение WPF в 60 FPS — теперь интерфейс и перетаскивание окна работают на нативной частоте монитора (144+ FPS) с пружинной физикой Spring Follow. Перестроили шапку: перенесли кнопки управления окном вправо в виде стеклянных кружков 28×28 px, убрали лишний переключатель языка из шапки главного окна и перевели все кнопки на 5-фазный тактильный отклик с Pointer Spotlight.",
+    "story_en": "Unlocked the default 60 FPS cap so every transition and Spring Follow window drag runs natively at 144+ FPS. Redesigned the title bar with right-aligned 28×28 px Glass Circles, moved the language toggle out of the main header into a calm bottom row, and upgraded every button to 5-phase spring physics with cursor-tracking Pointer Spotlight.",
+    "highlights": [
+      {
+        "type": "perf",
+        "text": "Снят лимит 60 FPS (UnlockHighRefreshRate): все анимации и перетаскивание окна по физике Spring Follow (субшаг 240 Гц, 0% CPU в покое) работают на 144+ FPS",
+        "text_en": "Unlocked 60 FPS cap (UnlockHighRefreshRate): all UI animations and Spring Follow window dragging (240 Hz substep, 0% idle CPU) run natively at 144+ FPS"
+      },
+      {
+        "type": "new",
+        "text": "Стеклянные кнопки окна Glass Circles (28×28 px) справа с чёткими векторными иконками и мягкой цветной подсветкой при наведении + плавные открытие, сворачивание и закрытие окна",
+        "text_en": "Right-aligned 28×28 px Glass Circles window controls with crisp vector icons and colored hover glow, plus smooth open, minimize, restore and close animations"
+      },
+      {
+        "type": "new",
+        "text": "100% интерактивные кнопки по всему приложению и установщику: 5-фазный пружинный отклик, кольцо клавиатурного фокуса и живой блик Pointer Spotlight за курсором",
+        "text_en": "100% interactive buttons across app and installer: 5-phase spring response, keyboard focus rings, and cursor-tracking Pointer Spotlight"
+      },
+      {
+        "type": "new",
+        "text": "Чистая шапка главного окна: переключатель «Русский | English» перенесён в спокойный блок внизу, а в установщике обновлён до концентрического 28 px сегмента слева от Glass Circles с полной синхронизацией",
+        "text_en": "Cleaner main title bar: moved the language switcher into a quiet bottom row, and upgraded the installer header switcher to a concentric 28 px glass segment next to Glass Circles"
+      },
+      {
+        "type": "fix",
+        "text": "Автоопределение системного языка при первом запуске без settings.json и чистый редакционный влог обновлений на сайте",
+        "text_en": "Automatic system language detection on first launch without settings.json and a clean editorial Master-Detail devlog on the website"
+      }
+    ]
+  },
+  {
+    "version": "2.3.0",
+    "date": "2026-12-27",
+    "latest": false,
+    "title": "Контраст WCAG AA, геометрия стекла, пружинные переходы и 9 исправленных багов",
+    "title_en": "WCAG AA Contrast, Glass Geometry, Spring Transitions & 9 Bug Fixes",
     "tag": "release",
     "categories": ["design", "perf", "fix"],
     "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.3.0",
     "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.3.0/SliceItSetup.exe",
-    "story": "Провели глубокий инженерный и визуальный аудит всего приложения, установщика и сайта по стандарту macOS Sequoia / iOS 18. Починили 9 тонких багов (гонки при быстрой отмене копирования, закрытие окна во время загрузки FFmpeg, перерисовку всей очереди при добавлении нового файла, гонки быстрого повторного открытия модалок/тостов), подняли контрастность до WCAG AA и довели физику анимаций до совершенства.",
-    "story_en": "Completed a deep engineering and visual audit across SliceIt, SliceItSetup, and the website following macOS Sequoia / iOS 18 guidelines. Fixed 9 subtle bugs (cancel/restart copy race, window close during FFmpeg download, full-queue re-flash on new drops, rapid modal/toast reopen races), upgraded color contrast to WCAG AA, and refined every animation curve and glass detail.",
+    "story": "Провели глубокий инженерный и визуальный аудит приложения, установщика и сайта. Устранили 9 тонких багов (гонки отмены копирования, закрытие окна во время загрузки FFmpeg, перерисовку всей очереди при добавлении нового файла, гонки быстрого повторного открытия модалок), подняли контрастность до WCAG AA и добавили уважение системного режима уменьшения движения.",
+    "story_en": "Completed a deep engineering and visual audit across SliceIt, SliceItSetup, and the website. Fixed 9 subtle bugs (cancel/restart copy race, window close during FFmpeg download, full-queue re-flash on new drops, rapid modal/toast reopen races), upgraded color contrast to WCAG AA, and added Windows Reduced Motion support.",
     "highlights": [
       {
         "type": "new",
-        "text": "Пружинная скользящая пилюля RU | EN в шапке приложения и установщика, направленные горизонтальные переходы шагов мастера, тряска при ошибке ввода и поддержка системного режима «Уменьшить движение» Windows",
-        "text_en": "Spring-sliding RU | EN pill in app & installer title bars, directional wizard step transitions, macOS error shake on invalid inputs, and Windows Reduced Motion support"
+        "text": "Направленные горизонтальные переходы шагов установщика, горизонтальная тряска при неверном вводе и поддержка системного режима «Уменьшить движение»",
+        "text_en": "Directional horizontal wizard step transitions, input shake on invalid values, and Windows Reduced Motion support"
       },
       {
         "type": "new",
-        "text": "Геометрия и цвета Apple: верхний блик стекла (Specular Rim), концентрические скругления, табличные цифры (tabular-nums — проценты и таймеры не дёргаются), контраст WCAG AA (≥ 4.5:1) на кнопках и подписях",
-        "text_en": "Apple geometry & color polish: Specular Rim glass borders, concentric corner radii, tabular numerals (no jittering timers/percentages), and WCAG AA contrast (≥ 4.5:1) across buttons and captions"
+        "text": "Верхний световой блик стекла (Specular Rim), концентрические скругления, табличные цифры (tabular-nums) и контраст WCAG AA (≥ 4.5:1) на кнопках и подписях",
+        "text_en": "Specular Rim glass borders, concentric corner radii, tabular numerals (no jittering counters), and WCAG AA contrast (≥ 4.5:1) across buttons and captions"
       },
       {
         "type": "perf",
-        "text": "Скроллбар переведён с анимации Width на GPU ScaleX (ноль пересчётов раскладки), на сайте добавлены prefers-reduced-motion, пауза фоновых орбов при скрытой вкладке и плавный 3D-наклон окна",
-        "text_en": "Scrollbar thumb switched from layout Width animation to GPU ScaleX, plus prefers-reduced-motion, hidden-tab orb pause, and smooth 3D window tilt on the website"
+        "text": "Скроллбар переведён с анимации Width на GPU ScaleX (ноль пересчётов раскладки), на сайте добавлены prefers-reduced-motion и пауза фоновых сфер при скрытой вкладке",
+        "text_en": "Scrollbar thumb switched from layout Width to GPU ScaleX, plus prefers-reduced-motion and hidden-tab ambient pause on the website"
       },
       {
         "type": "fix",
-        "text": "Атомарное копирование через .sliceit.part (исключена гонка отмены и повторного запуска), мгновенный обрыв HTTP-загрузки FFmpeg при закрытии окна, точечная вставка новых видео без сброса выделения и мигания очереди, фикс гонки быстрого повторного открытия модалок/тостов",
-        "text_en": "Atomic single-file copy via .sliceit.part (zero cancel/restart race), instant FFmpeg HTTP abort on window close, sorted queue insertion without re-flashing rows or losing selection, and rapid modal/toast reopen race fix"
+        "text": "Атомарное копирование через .sliceit.part (исключена гонка отмены и повторного запуска), мгновенный обрыв HTTP-загрузки FFmpeg при закрытии окна, точечная вставка новых видео без сброса выделения и защита от гонки модалок/тостов",
+        "text_en": "Atomic single-file copy via .sliceit.part (zero cancel/restart race), instant FFmpeg HTTP abort on window close, sorted queue insertion without losing selection, and rapid modal/toast reopen race fix"
       }
     ]
   },
@@ -44,8 +84,8 @@
     "categories": ["fix", "design"],
     "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.1",
     "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.1/SliceItSetup.exe",
-    "story": "У некоторых пользователей после установки или при запуске портативного SliceIt.exe возникала ошибка «ffprobe не найден» — из-за устаревшей переменной PATH после winget или отсутствия FFmpeg в системе. В v2.2.1 мы полностью избавились от зависимости от winget: теперь SliceIt и установщик ищут FFmpeg глубоко по системе (включая актуальный PATH из реестра, WinGet Links/Packages, Scoop и AppData), а если его нет — предлагают скачать официальную сборку ffmpeg.exe + ffprobe.exe напрямую по HTTPS в один клик с прогресс-баром и без прав администратора.",
-    "story_en": "Some users encountered 'ffprobe not found' after installation or on portable SliceIt.exe runs due to stale inherited PATH variables after winget or missing FFmpeg. v2.2.1 removes the fragile winget dependency completely: both SliceIt and SliceItSetup now perform deep FFmpeg discovery (including fresh Windows Registry PATH, WinGet Links/Packages, Scoop, Chocolatey, and AppData), and offer a built-in 1-click HTTPS downloader for ffmpeg.exe + ffprobe.exe with live progress — no winget and no admin rights required.",
+    "story": "У некоторых пользователей после установки или при запуске портативного SliceIt.exe возникала ошибка «ffprobe не найден» из-за устаревшего PATH после winget или отсутствия FFmpeg в системе. В v2.2.1 мы полностью убрали зависимость от winget: теперь приложение и установщик ищут FFmpeg глубоко по системе и умеют скачать официальную сборку напрямую по HTTPS в один клик без прав администратора.",
+    "story_en": "Some users encountered 'ffprobe not found' after installation or on portable runs due to stale inherited PATH variables after winget or missing FFmpeg. v2.2.1 removes the winget dependency completely with deep system discovery and a built-in 1-click HTTPS downloader that requires no admin rights.",
     "highlights": [
       {
         "type": "fix",
@@ -54,8 +94,8 @@
       },
       {
         "type": "new",
-        "text": "Встроенное окно автозагрузки FFmpeg прямо внутри SliceIt: при перетаскивании видео без FFmpeg открывается Apple-модалка с кнопкой «Скачать FFmpeg» и автоматическим продолжением очереди",
-        "text_en": "Built-in Apple glass FFmpeg installer modal inside SliceIt: dropping videos without FFmpeg offers a 1-click download and automatically resumes adding your videos"
+        "text": "Встроенное окно автозагрузки FFmpeg прямо внутри SliceIt: при перетаскивании видео без FFmpeg открывается стеклянная модалка с кнопкой «Скачать FFmpeg» и автоматическим продолжением очереди",
+        "text_en": "Built-in glass FFmpeg installer modal inside SliceIt: dropping videos without FFmpeg offers a 1-click download and automatically resumes adding your videos"
       },
       {
         "type": "new",
@@ -79,18 +119,18 @@
     "categories": ["design", "fix"],
     "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.2.0",
     "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.2.0/SliceItSetup.exe",
-    "story": "Теперь SliceIt готов к международной аудитории, сохраняя русский основным языком по умолчанию. При запуске установщика SliceItSetup.exe первым экраном открывается аккуратный выбор языка в стиле Apple, выбор автоматически передаётся в приложение, а внутри SliceIt, на сайте и на GitHub добавлено мгновенное переключение RU | EN.",
-    "story_en": "SliceIt is now ready for international users while keeping Russian as the primary default language. SliceItSetup.exe now greets you with an Apple-style language picker on step 1, carries your choice directly into SliceIt, and adds an instant RU | EN switcher across the app, calendar folder icons, website, devlog, and GitHub.",
+    "story": "SliceIt стал готов к международной аудитории, сохраняя русский основным языком по умолчанию. В установщике SliceItSetup.exe первым экраном появился выбор языка с передачей в приложение, а внутри SliceIt, на сайте и на GitHub заработало мгновенное переключение RU / EN.",
+    "story_en": "SliceIt became ready for international users while keeping Russian as the primary default language. SliceItSetup.exe introduced a Step-1 language picker carried directly into SliceIt, with instant RU / EN switching across the app, calendar folder icons, website, devlog, and GitHub.",
     "highlights": [
       {
         "type": "new",
-        "text": "Выбор языка первым шагом в установщике SliceItSetup.exe (Русский по умолчанию / English) + переключатель RU | EN в шапке установщика",
-        "text_en": "Step-1 Apple-style language selector in SliceItSetup.exe (Russian default / English) plus top-bar RU | EN toggle"
+        "text": "Выбор языка первым шагом в установщике SliceItSetup.exe (Русский / English) с автоматической передачей в приложение",
+        "text_en": "Step-1 language selector in SliceItSetup.exe (Russian / English) automatically carried over to the app"
       },
       {
         "type": "new",
-        "text": "Живой переключатель RU | EN в шапке SliceIt.exe — мгновенно переводит интерфейс, модалки, проводник, статусы и тосты без перезапуска",
-        "text_en": "Live RU | EN segmented toggle in the SliceIt.exe title bar — translates the entire UI, modals, picker, statuses and toasts instantly"
+        "text": "Мгновенный перевод интерфейса, модалок, выбора папки, статусов и уведомлений без перезапуска",
+        "text_en": "Live translation of the entire UI, modals, folder picker, statuses and toasts with zero restart"
       },
       {
         "type": "new",
@@ -108,19 +148,19 @@
     "version": "2.1.0",
     "date": "2026-12-26",
     "latest": false,
-    "title": "Большой редизайн в стиле Apple, умный open-source апдейтер и −19 багов",
-    "title_en": "Major Apple-Style Redesign, Open-Source Smart Updater & 19 Bug Fixes",
+    "title": "Большой стеклянный редизайн, умный open-source апдейтер и 19 исправлений",
+    "title_en": "Major Glass Redesign, Open-Source Smart Updater & 19 Bug Fixes",
     "tag": "release",
     "categories": ["design", "perf", "fix"],
     "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.1.0",
     "downloadUrl": "",
-    "story": "Мы полностью переосмыслили SliceIt: перевели интерфейс на эстетику macOS Sequoia / iOS 18 с настоящими пружинными анимациями, вынесли кнопки управления в закреплённый стеклянный док и собрали открытый умный установщик-апдейтер. При обновлении проверяется SHA-256 каждого файла, докачивается только изменённое, старые остатки SliceIt аккуратно удаляются, а личные видео, фото и папки пользователя гарантированно защищены.",
-    "story_en": "We completely redesigned SliceIt with macOS Sequoia / iOS 18 aesthetics, real spring animations, a sticky glass bottom action dock, and an open-source smart incremental updater. Updates verify SHA-256 checksums, download only changed components, clean only verified obsolete SliceIt artifacts, and strictly protect all user videos, photos, documents and subfolders.",
+    "story": "Полностью переосмыслили SliceIt: перевели интерфейс на чистое матовое стекло с пружинными анимациями, вынесли управление в закреплённый нижний док и собрали открытый умный установщик-апдейтер. При обновлении проверяется SHA-256 каждого файла, докачивается только изменённое, а личные видео, фото и папки пользователя гарантированно защищены.",
+    "story_en": "Completely redesigned SliceIt with frosted glassmorphism, spring animations, a sticky bottom action dock, and an open-source smart incremental updater. Updates verify SHA-256 checksums, download only changed components, clean only verified obsolete SliceIt artifacts, and strictly protect all user videos, photos, documents and subfolders.",
     "highlights": [
       {
         "type": "new",
-        "text": "macOS-«светофор» (закрыть, свернуть, поверх всех окон), анимированные iOS-тумблеры и сегментированный контрол пресетов со скользящей пилюлей",
-        "text_en": "macOS traffic lights (close, minimize, always-on-top pin), animated iOS switches, and a spring segmented preset control"
+        "text": "Пружинные переключатели, сегментированный контрол пресетов со скользящей пилюлей и закреплённый нижний док",
+        "text_en": "Spring toggle switches, segmented preset control with sliding pill, and sticky bottom action dock"
       },
       {
         "type": "new",
@@ -154,7 +194,7 @@
     "categories": ["design", "perf"],
     "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.0.0",
     "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.0.0/SliceItSetup.exe",
-    "story": "Первая крупная нативная версия SliceIt на C# и WPF с эффектом Acrylic/Mica. Приложение получило автоматическую сортировку по датам съёмки с генерацией уникальных сезонных иконок-календарей для папок Windows, режим точной нарезки на GPU (NVENC) и встроенный выбор папки сохранения.",
+    "story": "Первая крупная нативная версия SliceIt на C# и WPF с эффектом Acrylic/Mica. Приложение получило автоматическую сортировку по датам съёмки с генерацией сезонных иконок-календарей для папок Windows, режим точной нарезки на GPU (NVENC) и встроенный выбор папки сохранения.",
     "story_en": "The first major native C#/WPF release of SliceIt with Acrylic/Mica glass styling, automatic date-based folder sorting with custom seasonal calendar icons in Windows Explorer, NVENC GPU mode, and a built-in custom folder picker.",
     "highlights": [
       {

@@ -3,15 +3,16 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Установка SliceIt" Width="560" Height="644" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="CanMinimize" Background="Transparent"
-        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="White" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="White" UseLayoutRounding="True" SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType">
   <shell:WindowChrome.WindowChrome>
-    <shell:WindowChrome CaptionHeight="50" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    <shell:WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
   </shell:WindowChrome.WindowChrome>
   <Window.Resources>
-    <BackEase x:Key="Spring" EasingMode="EaseOut" Amplitude="0.42"/>
+    <CubicEase x:Key="EaseOut" EasingMode="EaseOut"/>
+    <BackEase x:Key="Spring" EasingMode="EaseOut" Amplitude="0.45"/>
 
-    <!-- Apple Design Tokens (WCAG AA Checked) -->
+    <!-- Design Tokens (WCAG AA Checked) -->
     <LinearGradientBrush x:Key="GlassBorderSpecular" StartPoint="0,0" EndPoint="0,1">
       <GradientStop Color="#38FFFFFF" Offset="0"/>
       <GradientStop Color="#18FFFFFF" Offset="0.35"/>
@@ -32,31 +33,52 @@
 
     <Style x:Key="Glass" TargetType="Button">
       <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Background" Value="#24FFFFFF"/><Setter Property="BorderBrush" Value="#1FFFFFFF"/>
+      <Setter Property="Background" Value="#1EFFFFFF"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderSpecular}"/>
       <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Grid RenderTransformOrigin="0.5,0.5">
-          <Grid.RenderTransform><ScaleTransform x:Name="sc"/></Grid.RenderTransform>
-          <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
-          <Border x:Name="hl" CornerRadius="12" Background="White" Opacity="0"/>
-          <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Grid RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="True">
+          <Grid.RenderTransform>
+            <TransformGroup>
+              <ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/>
+              <TranslateTransform x:Name="tr" Y="0"/>
+            </TransformGroup>
+          </Grid.RenderTransform>
+          <Border x:Name="focusRing" Margin="-3" CornerRadius="14" BorderThickness="2" BorderBrush="#880A84FF" Opacity="0" IsHitTestVisible="False"/>
+          <Border x:Name="b" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+            <Grid>
+              <Border x:Name="hl" CornerRadius="11" Background="White" Opacity="0" IsHitTestVisible="False"/>
+              <Border x:Name="sh" CornerRadius="11" Background="Black" Opacity="0" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+          </Border>
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True">
-            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hl" Storyboard.TargetProperty="Opacity" To="0.10" Duration="0:0:0.15"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
-            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hl" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.28"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="hl" Storyboard.TargetProperty="Opacity" To="0.13" Duration="0:0:0.15"/>
+              <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="-1" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="hl" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.24"/>
+              <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
           </Trigger>
           <Trigger Property="IsPressed" Value="True">
             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.955" Duration="0:0:0.08"/>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.955" Duration="0:0:0.08"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.955" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.955" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="0.5" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="sh" Storyboard.TargetProperty="Opacity" To="0.12" Duration="0:0:0.075"/>
             </Storyboard></BeginStoryboard></Trigger.EnterActions>
             <Trigger.ExitActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.38" EasingFunction="{StaticResource Spring}"/>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.38" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.32" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.32" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.26"/>
+              <DoubleAnimation Storyboard.TargetName="sh" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
             </Storyboard></BeginStoryboard></Trigger.ExitActions>
           </Trigger>
-          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.38"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focusRing" Property="Opacity" Value="1"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.40"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -70,71 +92,136 @@
     <Style x:Key="LinkBtn" TargetType="Button">
       <Setter Property="Foreground" Value="#FF5AC8FA"/><Setter Property="FontSize" Value="12"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="b" CornerRadius="7" Background="Transparent" Padding="8,4">
-          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Border>
-        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1CFFFFFF"/></Trigger></ControlTemplate.Triggers>
+        <Grid RenderTransformOrigin="0.5,0.5">
+          <Grid.RenderTransform><ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+          <Border x:Name="b" CornerRadius="8" Background="Transparent" Padding="10,5">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1CFFFFFF"/></Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.075"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Spring}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
+        </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="MiniSeg" TargetType="Button">
-      <Setter Property="Foreground" Value="#B3FFFFFF"/><Setter Property="FontSize" Value="10.5"/><Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Padding" Value="8,3"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+      <Setter Property="Foreground" Value="#B8FFFFFF"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="10,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Border>
-      </ControlTemplate></Setter.Value></Setter>
-    </Style>
-
-    <Style x:Key="Light" TargetType="Button">
-      <Setter Property="Width" Value="13"/><Setter Property="Height" Value="13"/><Setter Property="Margin" Value="0,0,8,0"/>
-      <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Grid Background="Transparent">
-          <Ellipse x:Name="e" Fill="{TemplateBinding Background}" Stroke="#38000000" StrokeThickness="0.6"/>
-          <Ellipse x:Name="press" Fill="Black" Opacity="0"/>
-          <ContentPresenter x:Name="g" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+        <Grid RenderTransformOrigin="0.5,0.5">
+          <Grid.RenderTransform><ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+          <Border x:Name="b" CornerRadius="7" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
         </Grid>
         <ControlTemplate.Triggers>
-          <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
-            <Setter TargetName="e" Property="Fill" Value="#40FFFFFF"/>
-          </DataTrigger>
-          <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=StackPanel}}" Value="True">
-            <Setter TargetName="g" Property="Opacity" Value="1"/>
-            <Setter TargetName="e" Property="Fill" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
-          </DataTrigger>
-          <Trigger Property="IsPressed" Value="True"><Setter TargetName="press" Property="Opacity" Value="0.22"/></Trigger>
-          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.93" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.93" Duration="0:0:0.075"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.28" EasingFunction="{StaticResource Spring}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- Glass Circles window controls (28x28 px, right-aligned, crisp vector) -->
+    <Style x:Key="GlassCircle" TargetType="Button">
+      <Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Margin" Value="6,0,0,0"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Foreground" Value="#D6F5F7FA"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Grid RenderTransformOrigin="0.5,0.5" Background="Transparent" SnapsToDevicePixels="True">
+          <Grid.RenderTransform><ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+          <Border x:Name="baseBg" CornerRadius="14" Background="#14FFFFFF" BorderBrush="{StaticResource GlassBorderSpecular}" BorderThickness="1"/>
+          <Border x:Name="hoverBg" CornerRadius="14" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Opacity="0" IsHitTestVisible="False"/>
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="hoverBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="hoverBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.88" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.88" Duration="0:0:0.075"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.28" EasingFunction="{StaticResource Spring}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="WinMinBtn" TargetType="Button" BasedOn="{StaticResource GlassCircle}">
+      <Setter Property="Background" Value="#FFFEBC2E"/><Setter Property="BorderBrush" Value="#FFFFD56E"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#FF3D2800"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="WinClsBtn" TargetType="Button" BasedOn="{StaticResource GlassCircle}">
+      <Setter Property="Background" Value="#FFFF5F57"/><Setter Property="BorderBrush" Value="#FFFF8780"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger></Style.Triggers>
+    </Style>
+
     <Style x:Key="LangCard" TargetType="Button">
       <Setter Property="Foreground" Value="White"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-      <Setter Property="Background" Value="#1AFFFFFF"/><Setter Property="BorderBrush" Value="#24FFFFFF"/>
+      <Setter Property="Background" Value="#14FFFFFF"/><Setter Property="BorderBrush" Value="#26FFFFFF"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Grid RenderTransformOrigin="0.5,0.5">
-          <Grid.RenderTransform><ScaleTransform x:Name="sc"/></Grid.RenderTransform>
-          <Border x:Name="bd" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" Padding="18,16">
-            <ContentPresenter/>
+        <Grid RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="True">
+          <Grid.RenderTransform>
+            <TransformGroup><ScaleTransform x:Name="sc" ScaleX="1" ScaleY="1"/><TranslateTransform x:Name="tr" Y="0"/></TransformGroup>
+          </Grid.RenderTransform>
+          <Border x:Name="focusRing" Margin="-3" CornerRadius="18" BorderThickness="2" BorderBrush="#880A84FF" Opacity="0" IsHitTestVisible="False"/>
+          <Border x:Name="bd" CornerRadius="16" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5">
+            <Grid>
+              <Border x:Name="hl" CornerRadius="14.5" Background="White" Opacity="0" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="18,16"/>
+            </Grid>
           </Border>
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True">
-            <Setter TargetName="bd" Property="Opacity" Value="0.96"/>
+            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="hl" Storyboard.TargetProperty="Opacity" To="0.08" Duration="0:0:0.15"/>
+              <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="-1" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}"/>
+            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard>
+              <DoubleAnimation Storyboard.TargetName="hl" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.24"/>
+              <DoubleAnimation Storyboard.TargetName="tr" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}"/>
+            </Storyboard></BeginStoryboard></Trigger.ExitActions>
           </Trigger>
           <Trigger Property="IsPressed" Value="True">
             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.08"/>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.08"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="0.985" Duration="0:0:0.075"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="0.985" Duration="0:0:0.075"/>
             </Storyboard></BeginStoryboard></Trigger.EnterActions>
             <Trigger.ExitActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.36" EasingFunction="{StaticResource Spring}"/>
-              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.36" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.32" EasingFunction="{StaticResource Spring}"/>
+              <DoubleAnimation Storyboard.TargetName="sc" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.32" EasingFunction="{StaticResource Spring}"/>
             </Storyboard></BeginStoryboard></Trigger.ExitActions>
           </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focusRing" Property="Opacity" Value="1"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -205,13 +292,13 @@
     <Style x:Key="Sep" TargetType="Rectangle"><Setter Property="Height" Value="1"/><Setter Property="Fill" Value="#17FFFFFF"/><Setter Property="Margin" Value="16,0,0,0"/></Style>
   </Window.Resources>
 
-  <Grid>
+  <Grid x:Name="root">
     <Grid.Background>
       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#5A22305E" Offset="0"/><GradientStop Color="#55141826" Offset="0.55"/><GradientStop Color="#5A3A1E5C" Offset="1"/>
       </LinearGradientBrush>
     </Grid.Background>
-    <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
     <Ellipse Grid.RowSpan="3" Width="420" Height="420" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-180,-190,0,0" IsHitTestVisible="False">
       <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#3B0A84FF" Offset="0"/><GradientStop Color="#000A84FF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
@@ -220,34 +307,50 @@
       <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#35BF5AF2" Offset="0"/><GradientStop Color="#00BF5AF2" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
     </Ellipse>
 
-    <!-- Titlebar -->
-    <Grid Grid.Row="0">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0" Background="Transparent" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-        <Button x:Name="btnClose" Style="{StaticResource Light}" Background="#FFFF5F57" ToolTip="Закрыть">
-          <Path Data="M0,0 L6,6 M6,0 L0,6" Stroke="#99400000" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-        </Button>
-        <Button x:Name="btnMin" Style="{StaticResource Light}" Background="#FFFEBC2E" ToolTip="Свернуть">
-          <Path Data="M0,0 L7,0" Stroke="#99583000" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-        </Button>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+    <!-- Titlebar (Left brand + Right concentric 28px RU|EN segment + divider + Glass Circles) -->
+    <Grid x:Name="titleBar" Grid.Row="0" Background="Transparent">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0" IsHitTestVisible="False">
         <Image x:Name="topLogo" Width="18" Height="18" Margin="0,0,8,0"/>
-        <TextBlock x:Name="topTitle" Text="Установка SliceIt" FontSize="14" FontWeight="SemiBold" Opacity="0.9" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+        <TextBlock x:Name="topTitle" Text="Установка SliceIt" FontSize="14" FontWeight="SemiBold" Opacity="0.92" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI"/>
         <Border CornerRadius="6" Background="#260A84FF" Padding="6,1.5" Margin="8,0,0,0" VerticalAlignment="Center">
-          <TextBlock x:Name="topVer" Text="v2.3.0" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF6CB6FF" Typography.NumeralAlignment="Tabular"/>
+          <TextBlock x:Name="topVer" Text="v2.4.0" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF6CB6FF" Typography.NumeralAlignment="Tabular"/>
         </Border>
       </StackPanel>
-      <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" CornerRadius="8" Background="#1CFFFFFF" BorderBrush="{StaticResource GlassBorderSpecular}" BorderThickness="1" Padding="2" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-        <Grid Width="64">
-          <Border x:Name="langTopPill" Width="32" CornerRadius="6" HorizontalAlignment="Left" Background="{StaticResource PrimaryGrad}" IsHitTestVisible="False">
-            <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
-          </Border>
-          <UniformGrid Rows="1">
-            <Button x:Name="btnTopRu" Style="{StaticResource MiniSeg}" Content="RU"/>
-            <Button x:Name="btnTopEn" Style="{StaticResource MiniSeg}" Content="EN"/>
-          </UniformGrid>
-        </Grid>
-      </Border>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+        <Border Height="28" CornerRadius="9" Background="#12FFFFFF" BorderBrush="{StaticResource GlassBorderSpecular}" BorderThickness="1" Padding="2" VerticalAlignment="Center">
+          <Grid Width="76">
+            <Border x:Name="langTopPill" Width="38" CornerRadius="7" HorizontalAlignment="Left" Background="#2BFFFFFF" BorderBrush="#38FFFFFF" BorderThickness="0,1,0,0" IsHitTestVisible="False">
+              <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+            </Border>
+            <UniformGrid Rows="1">
+              <Button x:Name="btnTopRu" Style="{StaticResource MiniSeg}" Content="RU"/>
+              <Button x:Name="btnTopEn" Style="{StaticResource MiniSeg}" Content="EN"/>
+            </UniformGrid>
+          </Grid>
+        </Border>
+        <Rectangle Width="1" Height="16" Fill="#1FFFFFFF" Margin="14,0,8,0" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                  <Setter Property="Opacity" Value="0.45"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+          <Button x:Name="btnMin" Style="{StaticResource WinMinBtn}" ToolTip="Свернуть">
+            <Canvas Width="12" Height="12">
+              <Path Data="M 2.5,6 L 9.5,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Canvas>
+          </Button>
+          <Button x:Name="btnClose" Style="{StaticResource WinClsBtn}" ToolTip="Закрыть">
+            <Canvas Width="12" Height="12">
+              <Path Data="M 3.2,3.2 L 8.8,8.8 M 8.8,3.2 L 3.2,8.8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Canvas>
+          </Button>
+        </StackPanel>
+      </StackPanel>
     </Grid>
 
     <!-- Main Step Area -->
@@ -265,37 +368,43 @@
           <TextBlock x:Name="langTitle" Text="Выбери язык  ·  Choose Language" FontSize="14" Opacity="0.65" HorizontalAlignment="Center"/>
         </StackPanel>
 
-        <Button x:Name="btnLangRu" Style="{StaticResource LangCard}" Margin="0,0,0,12">
-          <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <Border Width="34" Height="34" CornerRadius="10" Background="#280A84FF" HorizontalAlignment="Left" VerticalAlignment="Center">
-              <TextBlock Text="RU" FontSize="12.5" FontWeight="Bold" Foreground="#FF6CB6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="Русский" FontSize="16" FontWeight="SemiBold"/>
-              <TextBlock Text="Основной язык · по умолчанию (папки по датам: ЯНВ…ДЕК)" FontSize="11.5" Opacity="0.55" Margin="0,2,0,0"/>
-            </StackPanel>
-            <Border x:Name="chkRuBadge" Grid.Column="2" Width="24" Height="24" CornerRadius="12" Background="#FF0A84FF" VerticalAlignment="Center">
-              <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-          </Grid>
-        </Button>
+        <Grid Margin="0,0,0,12">
+          <Button x:Name="btnLangRu" Style="{StaticResource LangCard}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border Width="34" Height="34" CornerRadius="10" Background="#280A84FF" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="RU" FontSize="12.5" FontWeight="Bold" Foreground="#FF6CB6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="Русский" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="Основной язык · по умолчанию (папки по датам: ЯНВ…ДЕК)" FontSize="11.5" Opacity="0.58" Margin="0,2,0,0"/>
+              </StackPanel>
+              <Border x:Name="chkRuBadge" Grid.Column="2" Width="24" Height="24" CornerRadius="12" Background="#FF0A84FF" VerticalAlignment="Center">
+                <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+          </Button>
+          <Border x:Name="spotRu" CornerRadius="16" IsHitTestVisible="False" Opacity="0"/>
+        </Grid>
 
-        <Button x:Name="btnLangEn" Style="{StaticResource LangCard}">
-          <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <Border Width="34" Height="34" CornerRadius="10" Background="#22FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Center">
-              <TextBlock Text="EN" FontSize="12.5" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="English" FontSize="16" FontWeight="SemiBold"/>
-              <TextBlock Text="Full English interface · date folder icons: JAN…DEC" FontSize="11.5" Opacity="0.55" Margin="0,2,0,0"/>
-            </StackPanel>
-            <Border x:Name="chkEnBadge" Grid.Column="2" Width="24" Height="24" CornerRadius="12" Background="#24FFFFFF" VerticalAlignment="Center">
-              <TextBlock x:Name="chkEnIcon" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-          </Grid>
-        </Button>
+        <Grid>
+          <Button x:Name="btnLangEn" Style="{StaticResource LangCard}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border Width="34" Height="34" CornerRadius="10" Background="#22FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="EN" FontSize="12.5" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="English" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="Full English interface · date folder icons: JAN…DEC" FontSize="11.5" Opacity="0.58" Margin="0,2,0,0"/>
+              </StackPanel>
+              <Border x:Name="chkEnBadge" Grid.Column="2" Width="24" Height="24" CornerRadius="12" Background="#24FFFFFF" VerticalAlignment="Center">
+                <TextBlock x:Name="chkEnIcon" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+          </Button>
+          <Border x:Name="spotEn" CornerRadius="16" IsHitTestVisible="False" Opacity="0"/>
+        </Grid>
 
         <TextBlock x:Name="langHint" Text="Язык можно в любой момент переключить прямо внутри приложения SliceIt." FontSize="11.5" Opacity="0.58" HorizontalAlignment="Center" Margin="0,18,0,0" TextAlignment="Center"/>
       </StackPanel>
@@ -402,7 +511,7 @@
         <Border Width="68" Height="68" CornerRadius="34" HorizontalAlignment="Center" Background="#2834C759" BorderBrush="#6634C759" BorderThickness="1.5">
           <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="28" Foreground="#FF34C759" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
-        <TextBlock x:Name="doneTitle" Text="SliceIt 2.3.0 готов к работе!" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,4" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+        <TextBlock x:Name="doneTitle" Text="SliceIt 2.4.0 готов к работе!" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,4" FontFamily="Segoe UI Variable Display, Segoe UI"/>
         <TextBlock x:Name="donePath" FontSize="12" Opacity="0.62" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="480" Margin="0,0,0,12"/>
 
         <Border Style="{StaticResource Group}" Padding="14,10" Margin="0,0,0,14">
@@ -455,7 +564,10 @@
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
         <Button x:Name="btnBack" Style="{StaticResource Glass}" Content="Назад" Width="92" Height="42" Margin="0,0,10,0" Visibility="Collapsed"/>
         <Button x:Name="btnCancel" Style="{StaticResource Glass}" Content="Отмена" Width="104" Height="42" Margin="0,0,10,0"/>
-        <Button x:Name="btnAction" Style="{StaticResource Primary}" Content="Продолжить" Width="172" Height="42"/>
+        <Grid Width="172" Height="42">
+          <Button x:Name="btnAction" Style="{StaticResource Primary}" Content="Продолжить →" Width="172" Height="42"/>
+          <Border x:Name="spotAction" CornerRadius="12" IsHitTestVisible="False" Opacity="0"/>
+        </Grid>
         <Button x:Name="btnUninst" Style="{StaticResource Danger}" Content="Удалить" Width="136" Height="42" Visibility="Collapsed"/>
       </StackPanel>
     </Grid>
