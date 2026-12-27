@@ -313,7 +313,7 @@
         <Image x:Name="topLogo" Width="18" Height="18" Margin="0,0,8,0"/>
         <TextBlock x:Name="topTitle" Text="Установка SliceIt" FontSize="14" FontWeight="SemiBold" Opacity="0.92" VerticalAlignment="Center" FontFamily="Segoe UI Variable Display, Segoe UI"/>
         <Border CornerRadius="6" Background="#260A84FF" Padding="6,1.5" Margin="8,0,0,0" VerticalAlignment="Center">
-          <TextBlock x:Name="topVer" Text="v2.4.0" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF6CB6FF" Typography.NumeralAlignment="Tabular"/>
+          <TextBlock x:Name="topVer" Text="v2.4.1" FontSize="10.5" FontWeight="SemiBold" Foreground="#FF6CB6FF" Typography.NumeralAlignment="Tabular"/>
         </Border>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -511,7 +511,7 @@
         <Border Width="68" Height="68" CornerRadius="34" HorizontalAlignment="Center" Background="#2834C759" BorderBrush="#6634C759" BorderThickness="1.5">
           <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="28" Foreground="#FF34C759" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
-        <TextBlock x:Name="doneTitle" Text="SliceIt 2.4.0 готов к работе!" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,4" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+        <TextBlock x:Name="doneTitle" Text="SliceIt 2.4.1 готов к работе!" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,4" FontFamily="Segoe UI Variable Display, Segoe UI"/>
         <TextBlock x:Name="donePath" FontSize="12" Opacity="0.62" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="480" Margin="0,0,0,12"/>
 
         <Border Style="{StaticResource Group}" Padding="14,10" Margin="0,0,0,14">

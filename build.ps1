@@ -61,16 +61,14 @@ $manifestObj = [ordered]@{
     installerSize   = 0
     installerSha256 = ''
     notes           = @(
-        'Снят лимит 60 FPS: все анимации и перетаскивание окна по физике Spring Follow работают на частоте 144+ FPS',
-        'Новые стеклянные кнопки окна Glass Circles (28×28 px) справа с чётким вектором и цветной подсветкой при наведении',
-        '100% интерактивные кнопки с 5-фазным пружинным откликом, кольцом фокуса и живым бликом Pointer Spotlight за курсором',
-        'Переключатель языка перенесён из верхней шапки главного окна в спокойный блок внизу, а в установщике обновлён до концентрического 28 px сегмента'
+        'Плавное закрытие окна теперь работает и при Alt+F4 / закрытии из панели задач (с защитой установщика во время активной установки)',
+        'Системный режим «Уменьшить движение» (ClientAreaAnimation) теперь распространяется и на все XAML-триггеры кнопок и переключателей',
+        'Микро-полировка сайта и влога: увеличенный отступ тире, отмена перекрывающихся таймеров в симуляции апдейтера и 0 упоминаний сторонних брендов по всему репозиторию'
     )
     notes_en        = @(
-        'Unlocked 60 FPS cap: all animations and Spring Follow window dragging now run natively at 144+ FPS',
-        'New right-aligned Glass Circles window controls (28×28 px) with crisp vector icons and colored hover glow',
-        '100% interactive buttons with 5-phase spring physics, keyboard focus rings, and cursor-tracking Pointer Spotlight',
-        'Moved RU / EN switcher out of the main title bar into a clean settings row, and upgraded the installer header switcher to a concentric 28 px glass segment'
+        'Smooth window close animation now also triggers on Alt+F4 and taskbar close (while guarding active installations)',
+        'Windows Reduced Motion (ClientAreaAnimation) now automatically applies to all XAML ControlTemplate trigger durations too',
+        'Website and devlog polish: cleaner em-dash spacing, overlapping timer cancellation in the updater demo, and zero third-party brand mentions repo-wide'
     )
     files           = @(
         [ordered]@{

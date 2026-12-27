@@ -358,7 +358,7 @@ section { padding: 62px 0; }
 .ed-group-lbl { font-size: 12px; font-weight: 600; color: rgba(235,240,255,0.52); margin-bottom: 7px; letter-spacing: 0.02em; }
 .ed-group-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
 .ed-group-list li {
-  position: relative; padding-left: 16px; font-size: 14px; color: rgba(245,247,252,0.86); line-height: 1.52;
+  position: relative; padding-left: 20px; font-size: 14px; color: rgba(245,247,252,0.86); line-height: 1.52;
 }
 .ed-group-list li::before { content: "—"; position: absolute; left: 0; color: rgba(235,240,255,0.38); }
 
@@ -446,7 +446,7 @@ code {
     <a href="#" class="brand">
       <img src="assets/icon.png" alt="SliceIt">
       <span>SliceIt</span>
-      <span class="brand-ver" id="navVer">v2.4.0</span>
+      <span class="brand-ver" id="navVer">v2.4.1</span>
     </a>
     <nav class="nav-links">
       <a href="#features" data-i18n="nav_features">Возможности</a>
@@ -470,7 +470,7 @@ code {
   <section class="hero" id="download">
     <div class="reveal">
       <div class="pill-row">
-        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.4.0 · Windows 10 / 11</span></span>
+        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.4.1 · Windows 10 / 11</span></span>
         <span class="pill">144+ FPS · RU / EN · Open Source</span>
       </div>
       <h1 id="heroH1">Нарезай большие видео.<br><span class="grad-text">Быстро и без потерь.</span></h1>
@@ -697,7 +697,7 @@ code {
       <aside class="ed-nav" aria-label="Release versions">
         <div class="ed-nav-head">
           <span data-i18n="ed_nav_title">Обновления</span>
-          <span class="ed-nav-count" id="edVerCount">6</span>
+          <span class="ed-nav-count" id="edVerCount">7</span>
         </div>
         <div class="ed-ver-list" id="edVerList"></div>
       </aside>
@@ -816,12 +816,25 @@ const I18N = {
 };
 
 const FALLBACK_MANIFEST = {
-  version: "2.4.0", released: "2026-12-27", installerSize: 405000, installerSha256: "",
-  installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.0/SliceItSetup.exe",
+  version: "2.4.1", released: "2026-12-27", installerSize: 406000, installerSha256: "",
+  installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
   repoUrl: "https://github.com/Master202p-dev/SliceIt"
 };
 const FALLBACK_VLOG = [
-  { version: "2.4.0", date: "2026-12-27", latest: true,
+  { version: "2.4.1", date: "2026-12-27", latest: true,
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.1",
+    downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
+    title: "Плавное закрытие по Alt+F4, Reduced Motion в XAML и микро-полировка сайта",
+    title_en: "Smooth Alt+F4 Close, XAML Reduced Motion & Website Micro-Polish",
+    story: "Довели до идеала мелкие детали из аудита v2.4.0: перехватили закрытие по Alt+F4 и из панели задач для плавной анимации, распространили системное отключение анимаций на XAML-триггеры, починили двойной клик в симуляции апдейтера и увеличили отступ тире во влоге.",
+    story_en: "Polished every edge detail from the v2.4.0 audit: intercepted Alt+F4 and taskbar close for smooth fade-out, extended Windows Reduced Motion into XAML control triggers, guarded rapid double-clicks in the updater demo, and refined devlog list spacing.",
+    highlights: [
+      { type: "perf", text: "Плавное закрытие AnimateClose() теперь работает и при Alt+F4 / закрытии из панели задач (с защитой установщика во время активной установки и мгновенным выходом при завершении сеанса Windows)", text_en: "Smooth AnimateClose() now works for Alt+F4 and taskbar close too (blocking close during active install and exiting immediately on Windows SessionEnding)" },
+      { type: "perf", text: "Системный режим «Уменьшить движение» теперь автоматически сжимает длительность анимаций и внутри XAML-шаблонов кнопок и переключателей", text_en: "Windows Reduced Motion now automatically collapses hardcoded animation durations inside XAML control templates as well" },
+      { type: "fix", text: "Увеличен отступ тире в списке влога (20 px), добавлена отмена предыдущих таймеров в симуляции апдейтера, сброс 3D-наклона при наведении на кнопки демо и полная очистка RELEASE_MANUAL.md", text_en: "Increased devlog em-dash spacing (20 px), cancelled overlapping timers on rapid replay clicks, flattened demo 3D tilt while hovering controls, and cleaned RELEASE_MANUAL.md" }
+    ]
+  },
+  { version: "2.4.0", date: "2026-12-27", latest: false,
     releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.0",
     downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.0/SliceItSetup.exe",
     title: "Анимации 144+ FPS, физика окна Spring Follow, Glass Circles и чистая шапка",
@@ -1084,7 +1097,7 @@ function hydrateManifestUI() {
 
 async function loadManifest() {
   try {
-    const r = await fetch('manifest.json?v=2.4.0', { cache: 'no-store' });
+    const r = await fetch('manifest.json?v=2.4.1', { cache: 'no-store' });
     if (r.ok) curManifest = await r.json();
   } catch {}
   hydrateManifestUI();
@@ -1092,7 +1105,7 @@ async function loadManifest() {
 
 async function loadVlog() {
   try {
-    const r = await fetch('changelog.json?v=2.4.0', { cache: 'no-store' });
+    const r = await fetch('changelog.json?v=2.4.1', { cache: 'no-store' });
     if (r.ok) {
       const data = await r.json();
       if (Array.isArray(data) && data.length > 0) allPosts = data;
@@ -1153,19 +1166,22 @@ document.querySelectorAll('.stage-tab').forEach(tab => {
 
 document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang, true)));
 
+let scanTimers = [];
 function replayScan() {
+  scanTimers.forEach(id => clearTimeout(id));
+  scanTimers = [];
   const items = document.querySelectorAll('#scanList .scan-item');
   const st = document.getElementById('scanStatus');
   st.textContent = I18N[lang].scan_check;
   items.forEach(el => el.classList.remove('active-step'));
   items.forEach((el, i) => {
-    setTimeout(() => {
+    scanTimers.push(setTimeout(() => {
       items.forEach(x => x.classList.remove('active-step'));
       el.classList.add('active-step');
       if (i === items.length - 1) {
-        setTimeout(() => { el.classList.remove('active-step'); st.textContent = I18N[lang].scan_done; }, 420);
+        scanTimers.push(setTimeout(() => { el.classList.remove('active-step'); st.textContent = I18N[lang].scan_done; }, 420));
       }
-    }, i * 260);
+    }, i * 260));
   });
 }
 document.getElementById('btnReplayScan').addEventListener('click', replayScan);
@@ -1185,11 +1201,12 @@ document.addEventListener('visibilitychange', () => {
   document.querySelectorAll('.orb').forEach(o => { o.style.animationPlayState = state; });
 });
 
-// Subtle 3D perspective tilt on interactive demo window
+// Subtle 3D perspective tilt on interactive demo window (flattens over buttons for crisp clicks)
 const simWin = document.getElementById('simWindow');
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (simWin && !reducedMotion) {
   simWin.addEventListener('mousemove', e => {
+    if (e.target.closest('button')) { simWin.style.transform = ''; return; }
     const r = simWin.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;

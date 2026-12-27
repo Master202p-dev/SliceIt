@@ -36,8 +36,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.4.1.0")]
+[assembly: AssemblyFileVersion("2.4.1.0")]
 
 namespace SliceIt
 {
@@ -549,7 +549,7 @@ namespace SliceIt
             Assembly asm = Assembly.GetExecutingAssembly();
             using (Stream s = asm.GetManifestResourceStream("MainWindow.xaml"))
             {
-                _win = (Window)XamlReader.Load(s);
+                _win = (Window)SmoothWindowPhysics.LoadXamlWithMotion(s);
             }
             _win.TaskbarItemInfo = new TaskbarItemInfo();
 
@@ -926,8 +926,9 @@ namespace SliceIt
                 e.Handled = true;
             };
 
-            _win.Closing += delegate
+            _win.Closing += delegate(object s, CancelEventArgs e)
             {
+                if (e.Cancel) return;
                 SaveSettings();
                 _cancelFfDl = true;
                 if (_running)

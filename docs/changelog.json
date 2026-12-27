@@ -1,8 +1,43 @@
 [
   {
-    "version": "2.4.0",
+    "version": "2.4.1",
     "date": "2026-12-27",
     "latest": true,
+    "title": "Плавное закрытие по Alt+F4, Reduced Motion в XAML и микро-полировка сайта",
+    "title_en": "Smooth Alt+F4 Close, XAML Reduced Motion & Website Micro-Polish",
+    "tag": "release",
+    "categories": ["perf", "fix"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.1",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
+    "story": "Довели до идеала мелкие детали по итогам аудита v2.4.0: плавное закрытие окна теперь срабатывает и при Alt+F4 или закрытии из панели задач, системное отключение анимаций Windows автоматически действует даже для триггеров в XAML, а на сайте отполированы отступы тире во влоге и таймеры симуляции проверки.",
+    "story_en": "Polished every subtle detail from the v2.4.0 audit: smooth window fade-out now applies to Alt+F4 and taskbar close too, Windows Reduced Motion extends into XAML control template triggers, and the website devlog spacing, replay timers, and demo tilt were refined.",
+    "highlights": [
+      {
+        "type": "perf",
+        "text": "Плавное закрытие AnimateClose() теперь работает и при Alt+F4 / закрытии из панели задач, защищает установщик от случайного закрытия во время установки и не задерживает завершение сеанса Windows",
+        "text_en": "Smooth AnimateClose() now intercepts Alt+F4 and taskbar close as well, guards the installer while an install is active, and exits immediately on Windows SessionEnding"
+      },
+      {
+        "type": "perf",
+        "text": "Системный режим «Уменьшить движение» (ClientAreaAnimation) теперь автоматически сжимает длительность анимаций и внутри XAML ControlTemplate.Triggers обоих окон",
+        "text_en": "Windows Reduced Motion (ClientAreaAnimation) now automatically collapses hardcoded trigger durations inside XAML ControlTemplates in both windows"
+      },
+      {
+        "type": "fix",
+        "text": "На сайте увеличен отступ тире в списке влога (20 px), добавлена отмена предыдущих таймеров при повторном клике в симуляции апдейтера и выравнивание 3D-наклона при наведении на кнопки демо",
+        "text_en": "Increased devlog em-dash indentation (20 px), cancelled overlapping timers on rapid clicks in the updater audit demo, and flattened demo 3D tilt when hovering interactive buttons"
+      },
+      {
+        "type": "fix",
+        "text": "Вычищены последние устаревшие упоминания сторонних брендов из RELEASE_MANUAL.md (0 совпадений по всему репозиторию)",
+        "text_en": "Cleaned all remaining legacy third-party brand mentions from RELEASE_MANUAL.md (zero matches across the entire repository)"
+      }
+    ]
+  },
+  {
+    "version": "2.4.0",
+    "date": "2026-12-27",
+    "latest": false,
     "title": "Анимации 144+ FPS, физика окна Spring Follow, Glass Circles и чистая шапка",
     "title_en": "144+ FPS Motion, Spring Follow Window Physics, Glass Circles & Clean Header",
     "tag": "release",

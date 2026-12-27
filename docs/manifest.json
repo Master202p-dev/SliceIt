@@ -1,30 +1,28 @@
 {
     "app":  "SliceIt",
-    "version":  "2.4.0",
+    "version":  "2.4.1",
     "released":  "2026-12-27",
     "siteUrl":  "https://Master202p-dev.github.io/SliceIt/",
     "repoUrl":  "https://github.com/Master202p-dev/SliceIt",
-    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.0/SliceItSetup.exe",
-    "installerSize":  436736,
-    "installerSha256":  "4cb2f92f7bf9e5b2c9328ff5447e933f4d7ad21b8e8bbf656be34a522f801546",
+    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
+    "installerSize":  439296,
+    "installerSha256":  "be9ab713c3835bbe561cfb0dd1d829c32d0374077084243be8d16dfae7854059",
     "notes":  [
-                  "Снят лимит 60 FPS: все анимации и перетаскивание окна по физике Spring Follow работают на частоте 144+ FPS",
-                  "Новые стеклянные кнопки окна Glass Circles (28×28 px) справа с чётким вектором и цветной подсветкой при наведении",
-                  "100% интерактивные кнопки с 5-фазным пружинным откликом, кольцом фокуса и живым бликом Pointer Spotlight за курсором",
-                  "Переключатель языка перенесён из верхней шапки главного окна в спокойный блок внизу, а в установщике обновлён до концентрического 28 px сегмента"
+                  "Плавное закрытие окна теперь работает и при Alt+F4 / закрытии из панели задач (с защитой установщика во время активной установки)",
+                  "Системный режим «Уменьшить движение» (ClientAreaAnimation) теперь распространяется и на все XAML-триггеры кнопок и переключателей",
+                  "Микро-полировка сайта и влога: увеличенный отступ тире, отмена перекрывающихся таймеров в симуляции апдейтера и 0 упоминаний сторонних брендов по всему репозиторию"
               ],
     "notes_en":  [
-                     "Unlocked 60 FPS cap: all animations and Spring Follow window dragging now run natively at 144+ FPS",
-                     "New right-aligned Glass Circles window controls (28×28 px) with crisp vector icons and colored hover glow",
-                     "100% interactive buttons with 5-phase spring physics, keyboard focus rings, and cursor-tracking Pointer Spotlight",
-                     "Moved RU / EN switcher out of the main title bar into a clean settings row, and upgraded the installer header switcher to a concentric 28 px glass segment"
+                     "Smooth window close animation now also triggers on Alt+F4 and taskbar close (while guarding active installations)",
+                     "Windows Reduced Motion (ClientAreaAnimation) now automatically applies to all XAML ControlTemplate trigger durations too",
+                     "Website and devlog polish: cleaner em-dash spacing, overlapping timer cancellation in the updater demo, and zero third-party brand mentions repo-wide"
                  ],
     "files":  [
                   {
                       "name":  "SliceIt.exe",
-                      "sha256":  "3ca781ae9cd3bd4cf8983f227180c6780e7711977cf40d3bfead8962cf21b13a",
-                      "size":  240640,
-                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.0/SliceIt.exe",
+                      "sha256":  "4d6e9782c0d5b08e24625e79c9cb34e59d3a9ceea3a3ce034626b4eba65ad4d5",
+                      "size":  241664,
+                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceIt.exe",
                       "required":  true
                   }
               ],

@@ -30,8 +30,8 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt Setup")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.4.1.0")]
+[assembly: AssemblyFileVersion("2.4.1.0")]
 
 namespace SliceItSetup
 {
@@ -727,7 +727,7 @@ namespace SliceItSetup
         {
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Installer.xaml"))
             {
-                _win = (Window)XamlReader.Load(s);
+                _win = (Window)SmoothWindowPhysics.LoadXamlWithMotion(s);
             }
 
             _root = Find<Grid>("root");
@@ -829,7 +829,7 @@ namespace SliceItSetup
                 else { Dwm.Acrylic(h, unchecked((int)0x99181820)); }
             };
 
-            _phys = new SmoothWindowPhysics(_win, _titleBar, _root);
+            _phys = new SmoothWindowPhysics(_win, _titleBar, _root, delegate { return !_installing; });
             SmoothWindowPhysics.AttachPointerSpotlight(_spotRu, _btnLangRu, 0.72);
             SmoothWindowPhysics.AttachPointerSpotlight(_spotEn, _btnLangEn, 0.72);
             SmoothWindowPhysics.AttachPointerSpotlight(_spotAction, _btnAction, 0.65);

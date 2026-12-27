@@ -5,6 +5,15 @@
 All notable changes to **SliceIt** and the open-source **SliceItSetup** updater.
 Interactive Devlog: https://Master202p-dev.github.io/SliceIt/?lang=en#vlog
 
+## [2.4.1] — 2026-12-27
+### Improved
+- **Smooth `Alt+F4` and taskbar close (`src/SmoothWindowPhysics.cs`):** intercepts `Window.Closing` to run `AnimateClose()` (150 ms ease-in), blocks accidental close during active installation, and exits immediately on Windows `SessionEnding`.
+- **Reduced Motion for XAML triggers (`LoadXamlWithMotion`):** automatically collapses hardcoded `ControlTemplate.Triggers` durations to `1 ms` when Windows animations are disabled.
+
+### Fixed
+- Refined devlog em-dash spacing (`padding-left: 20px`), cancelled overlapping timers on rapid clicks in `replayScan()`, and flattened the demo window's 3D tilt while hovering buttons in `docs/index.html`.
+- Removed all remaining legacy third-party brand mentions in `RELEASE_MANUAL.md` (zero matches across the entire repository).
+
 ## [2.4.0] — 2026-12-27
 ### New
 - **Unlocked 60 FPS cap → 144+ FPS (`src/SmoothWindowPhysics.cs`):** all transitions and **Spring Follow** window dragging (240 Hz substep, 0% idle CPU) run natively at the monitor's refresh rate.

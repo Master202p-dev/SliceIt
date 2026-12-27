@@ -5,7 +5,7 @@ namespace SliceItShared
     public static class UpdateConfig
     {
         public const string AppName = "SliceIt";
-        public const string CurrentVersion = "2.4.0";
+        public const string CurrentVersion = "2.4.1";
 
         // Updated automatically by release.ps1 once the GitHub repository is published.
         // Leave placeholder until GitHub repo owner is set; offline & local fallback works either way.

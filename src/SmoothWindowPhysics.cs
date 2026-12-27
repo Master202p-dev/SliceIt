@@ -1,11 +1,16 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -57,7 +62,30 @@ namespace SliceItShared
         private static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
 
         private static bool _fpsUnlocked;
+        private static readonly Regex RxXamlDuration = new Regex("Duration=\"0:0:[0-9.]+\"", RegexOptions.Compiled);
         public static int TargetFps { get; private set; }
+
+        /// <summary>
+        /// Loads an embedded XAML stream while respecting Windows Reduced Motion (ClientAreaAnimation).
+        /// When system animations are disabled, hardcoded trigger durations are collapsed to 1 ms.
+        /// </summary>
+        public static object LoadXamlWithMotion(Stream stream)
+        {
+            bool reduced = false;
+            try { reduced = !SystemParameters.ClientAreaAnimation; } catch { }
+            return LoadXamlWithMotion(stream, reduced);
+        }
+
+        public static object LoadXamlWithMotion(Stream stream, bool reducedMotion)
+        {
+            if (!reducedMotion) return XamlReader.Load(stream);
+            string xaml;
+            using (StreamReader sr = new StreamReader(stream, Encoding.UTF8, true))
+                xaml = sr.ReadToEnd();
+            xaml = RxXamlDuration.Replace(xaml, "Duration=\"0:0:0.001\"");
+            using (MemoryStream ms = new MemoryStream(Encoding.UTF8.GetBytes(xaml)))
+                return XamlReader.Load(ms);
+        }
 
         /// <summary>
         /// Unlocks WPF's default 60 FPS Timeline cap to match the monitor refresh rate (minimum 144 FPS).
@@ -154,18 +182,25 @@ namespace SliceItShared
         private readonly Window _win;
         private readonly UIElement _dragHandle;
         private readonly FrameworkElement _animRoot;
+        private readonly Func<bool> _canClose;
         private readonly ScaleTransform _rootScale;
         private readonly TranslateTransform _rootTrans;
         private readonly Stopwatch _sw = new Stopwatch();
         private IntPtr _hwnd;
-        private bool _dragging, _loopActive, _isMinimizing, _wasMinimized, _closing;
+        private bool _dragging, _loopActive, _isMinimizing, _wasMinimized, _closing, _closeAnimDone;
         private double _x, _y, _vx, _vy, _tx, _ty, _offX, _offY, _lastSec;
 
         public SmoothWindowPhysics(Window win, UIElement dragHandle, FrameworkElement animRoot)
+            : this(win, dragHandle, animRoot, null)
+        {
+        }
+
+        public SmoothWindowPhysics(Window win, UIElement dragHandle, FrameworkElement animRoot, Func<bool> canClose)
         {
             _win = win;
             _dragHandle = dragHandle;
             _animRoot = animRoot;
+            _canClose = canClose;
 
             _rootScale = new ScaleTransform(1, 1);
             _rootTrans = new TranslateTransform(0, 0);
@@ -178,9 +213,23 @@ namespace SliceItShared
                 _animRoot.RenderTransform = tg;
             }
 
+            SessionEndingCancelEventHandler onSessionEnding = delegate
+            {
+                _closeAnimDone = true;
+                StopLoop();
+            };
+            if (Application.Current != null)
+                Application.Current.SessionEnding += onSessionEnding;
+
             _win.SourceInitialized += delegate { _hwnd = new WindowInteropHelper(_win).Handle; };
             _win.StateChanged += OnStateChanged;
-            _win.Closed += delegate { StopLoop(); };
+            _win.Closing += OnWindowClosing;
+            _win.Closed += delegate
+            {
+                StopLoop();
+                if (Application.Current != null)
+                    Application.Current.SessionEnding -= onSessionEnding;
+            };
 
             if (_dragHandle != null)
             {
@@ -229,19 +278,46 @@ namespace SliceItShared
             }
         }
 
+        private void OnWindowClosing(object sender, CancelEventArgs e)
+        {
+            if (_closeAnimDone) return;
+            if (_canClose != null && !_canClose())
+            {
+                e.Cancel = true;
+                return;
+            }
+            if (_closing)
+            {
+                e.Cancel = true;
+                return;
+            }
+            if (!_win.IsVisible || _win.WindowState == WindowState.Minimized || !SystemParameters.ClientAreaAnimation)
+            {
+                _closeAnimDone = true;
+                StopLoop();
+                return;
+            }
+            e.Cancel = true;
+            AnimateClose();
+        }
+
         public void AnimateClose()
         {
+            if (_closeAnimDone) return;
+            if (_canClose != null && !_canClose()) return;
             if (_closing) return;
             _closing = true;
             StopLoop();
-            if (!SystemParameters.ClientAreaAnimation)
+            if (!_win.IsVisible || _win.WindowState == WindowState.Minimized || !SystemParameters.ClientAreaAnimation)
             {
-                _win.Close();
+                _closeAnimDone = true;
+                try { _win.Close(); } catch { }
                 return;
             }
             DoubleAnimation fade = MakeEase(null, 0.0, 150, EasingMode.EaseIn);
             fade.Completed += delegate
             {
+                _closeAnimDone = true;
                 try { _win.Close(); } catch { }
             };
             _win.BeginAnimation(UIElement.OpacityProperty, fade);
