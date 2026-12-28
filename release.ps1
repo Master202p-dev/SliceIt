@@ -32,7 +32,9 @@ if (-not [string]::IsNullOrWhiteSpace($Owner)) {
     if ($cfgText -match 'RepoOwner\s*=\s*"([^"]+)"') { $Owner = $Matches[1] }
     if ($cfgText -match 'RepoName\s*=\s*"([^"]+)"')  { $Repo  = $Matches[1] }
 }
-$ver = if ($cfgText -match 'CurrentVersion\s*=\s*"([^"]+)"') { $Matches[1] } else { '2.1.0' }
+$verPath = Join-Path $root 'VERSION'
+$ver = if (Test-Path $verPath) { (Get-Content $verPath -Raw -Encoding UTF8).Trim() } else { '1.0' }
+if ($ver -notmatch '^\d+\.\d$') { throw "VERSION must strictly match X.Y, got: '$ver'" }
 if ([string]::IsNullOrWhiteSpace($Message)) { $Message = "Release v$ver" }
 
 # 2. Build SliceIt.exe, docs/manifest.json, and SliceItSetup.exe
@@ -108,7 +110,7 @@ $branch = if ($repoObj -and $repoObj.default_branch) { $repoObj.default_branch }
 
 # 5. Collect clean open-source file list (explicitly excluding backups, scratch, internal notes, and large .exe binaries)
 $publishFiles = New-Object System.Collections.Generic.List[string]
-foreach ($top in @('README.md','README.en.md','LICENSE','CHANGELOG.md','CHANGELOG.en.md','RELEASE_MANUAL.md','.gitignore','build.ps1','release.ps1','test-updater.ps1')) {
+foreach ($top in @('VERSION','bump-version.ps1','README.md','README.en.md','LICENSE','CHANGELOG.md','CHANGELOG.en.md','RELEASE_MANUAL.md','.gitignore','build.ps1','release.ps1','test-updater.ps1')) {
     if (Test-Path (Join-Path $root $top)) { $publishFiles.Add($top) }
 }
 foreach ($dir in @('src','build','docs')) {
@@ -196,8 +198,8 @@ try {
 $ruBullets
 
 - **Сайт и влог обновлений:** $siteUrl
-- **Умный open-source установщик / апдейтер:** ``SliceItSetup.exe`` — выбор языка на первом шаге (RU / EN), проверка SHA-256, докачка только изменённых файлов, автозагрузка FFmpeg, 100% защита личных видео, фото, документов и папок.
-- **Портативный файл:** ``SliceIt.exe`` (144+ FPS, физика окна Spring Follow, выбор языка RU / EN и автозагрузка FFmpeg в 1 клик).
+- **Умный open-source установщик / апдейтер:** ``SliceItSetup.exe`` — работает без прав администратора (``%LOCALAPPDATA%\SliceIt``), выбор языка на первом шаге (RU / EN), проверка SHA-256, докачка только изменённых файлов, автозагрузка FFmpeg, 100% защита личных видео, фото, документов и папок.
+- **Портативный файл:** ``SliceIt.exe`` (эффект воронки Funnel Warp, перетаскивание 1:1 за курсором, выбор языка RU / EN и автозагрузка FFmpeg в 1 клик).
 - **История изменений:** [CHANGELOG.md](https://github.com/$repoFull/blob/main/CHANGELOG.md)
 
 ---
@@ -206,8 +208,8 @@ $ruBullets
 $enBullets
 
 - **Website & Devlog:** ${siteUrl}?lang=en
-- **Smart open-source installer & updater:** ``SliceItSetup.exe`` — Step-1 language selector (Russian / English), SHA-256 verification, delta updates, built-in direct FFmpeg download, guaranteed protection of personal videos, photos, documents & subfolders.
-- **Portable binary:** ``SliceIt.exe`` (144+ FPS, Spring Follow window physics, bilingual RU / EN UI & built-in 1-click FFmpeg download).
+- **Smart open-source installer & updater:** ``SliceItSetup.exe`` — installs without admin rights (``%LOCALAPPDATA%\SliceIt``), Step-1 language selector (Russian / English), SHA-256 verification, delta updates, built-in direct FFmpeg download, guaranteed protection of personal videos, photos, documents & subfolders.
+- **Portable binary:** ``SliceIt.exe`` (Funnel Warp window motion, crisp 1:1 cursor dragging, bilingual RU / EN UI & built-in 1-click FFmpeg download).
 - **Changelog:** [CHANGELOG.en.md](https://github.com/$repoFull/blob/main/CHANGELOG.en.md)
 "@
     [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))

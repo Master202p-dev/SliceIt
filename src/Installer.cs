@@ -30,8 +30,6 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt Setup")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.4.1.0")]
-[assembly: AssemblyFileVersion("2.4.1.0")]
 
 namespace SliceItSetup
 {
@@ -51,7 +49,11 @@ namespace SliceItSetup
         public string released { get; set; }
         public string siteUrl { get; set; }
         public string repoUrl { get; set; }
+        public string installerUrl { get; set; }
+        public long installerSize { get; set; }
+        public string installerSha256 { get; set; }
         public List<string> notes { get; set; }
+        public List<string> notes_en { get; set; }
         public List<ManifestFile> files { get; set; }
         public List<string> obsoleteFiles { get; set; }
         public List<string> obsoletePatterns { get; set; }
@@ -61,6 +63,7 @@ namespace SliceItSetup
             app = UpdateConfig.AppName;
             version = UpdateConfig.CurrentVersion;
             notes = new List<string>();
+            notes_en = new List<string>();
             files = new List<ManifestFile>();
             obsoleteFiles = new List<string>();
             obsoletePatterns = new List<string>();
@@ -239,31 +242,95 @@ namespace SliceItSetup
             return fallback;
         }
 
+        /// <summary>
+        /// Strictly validates manifest integrity: version format, targetVer match,
+        /// every HTTP URL tag matching /releases/download/v<version>/, and 64-hex SHA-256.
+        /// Prevents mixing binaries across releases.
+        /// </summary>
+        public static bool ValidateManifest(AppManifest m, string expectedTargetVer, bool requireOnlineUrls, out string error)
+        {
+            error = null;
+            if (m == null || string.IsNullOrWhiteSpace(m.version))
+            {
+                error = Loc.T("Манифест пустой или не содержит версию", "Manifest is empty or missing version");
+                return false;
+            }
+            int mj, mn, pt;
+            if (!UpdateConfig.TryParseVersion(m.version, out mj, out mn, out pt))
+            {
+                error = Loc.T("Неверный формат версии в манифесте: " + m.version, "Invalid manifest version format: " + m.version);
+                return false;
+            }
+            if (!string.IsNullOrEmpty(expectedTargetVer) && UpdateConfig.CompareVersions(m.version, expectedTargetVer) != 0)
+            {
+                error = Loc.T("Версия манифеста (" + m.version + ") не совпадает с целевой (" + expectedTargetVer + ")",
+                              "Manifest version (" + m.version + ") does not match target (" + expectedTargetVer + ")");
+                return false;
+            }
+            if (m.files == null || m.files.Count == 0)
+            {
+                error = Loc.T("Манифест не содержит списка файлов", "Manifest has no files list");
+                return false;
+            }
+            if (!string.IsNullOrEmpty(m.installerUrl) &&
+                (m.installerUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                 m.installerUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (!UpdateConfig.UrlMatchesVersionTag(m.installerUrl, m.version))
+                {
+                    error = Loc.T("Ссылка установщика не соответствует тегу v" + m.version, "Installer URL does not match tag v" + m.version);
+                    return false;
+                }
+            }
+            for (int i = 0; i < m.files.Count; i++)
+            {
+                ManifestFile f = m.files[i];
+                if (f == null || string.IsNullOrWhiteSpace(f.name) || f.name.IndexOf("..") >= 0 || System.IO.Path.IsPathRooted(f.name))
+                {
+                    error = Loc.T("Некорректное имя файла в манифесте", "Invalid file name in manifest");
+                    return false;
+                }
+                if (!UpdateConfig.IsValidSha256(f.sha256))
+                {
+                    error = Loc.T("Некорректный SHA-256 для " + f.name, "Invalid SHA-256 for " + f.name);
+                    return false;
+                }
+                bool hasHttp = !string.IsNullOrEmpty(f.url) &&
+                               (f.url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                                f.url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+                if (requireOnlineUrls && !hasHttp)
+                {
+                    error = Loc.T("Отсутствует HTTPS-ссылка для " + f.name, "Missing HTTPS URL for " + f.name);
+                    return false;
+                }
+                if (hasHttp && !UpdateConfig.UrlMatchesVersionTag(f.url, m.version))
+                {
+                    error = Loc.T("Смешанный тег версии в URL файла " + f.name + " (ожидался v" + m.version + ")",
+                                  "Mixed version tag in URL for " + f.name + " (expected v" + m.version + ")");
+                    return false;
+                }
+            }
+            return true;
+        }
+
         public static AppManifest TryFetchOnlineManifest(string urlOrPath, int timeoutMs)
         {
             if (string.IsNullOrEmpty(urlOrPath)) return null;
             try
             {
+                string err;
                 if (File.Exists(urlOrPath))
-                    return ParseManifestJson(File.ReadAllText(urlOrPath, Encoding.UTF8));
+                {
+                    AppManifest localMf = ParseManifestJson(File.ReadAllText(urlOrPath, Encoding.UTF8));
+                    return ValidateManifest(localMf, null, false, out err) ? localMf : null;
+                }
                 if (!urlOrPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
                     !urlOrPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                     return null;
 
-                EnableTls12();
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(urlOrPath);
-                req.Method = "GET";
-                req.Timeout = timeoutMs;
-                req.ReadWriteTimeout = timeoutMs;
-                req.UserAgent = "SliceIt-Updater/" + UpdateConfig.CurrentVersion;
-                req.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
-                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
-                using (Stream s = resp.GetResponseStream())
-                using (StreamReader sr = new StreamReader(s, Encoding.UTF8))
-                {
-                    AppManifest m = ParseManifestJson(sr.ReadToEnd());
-                    if (m != null && m.files != null && m.files.Count > 0) return m;
-                }
+                string raw = UpdateConfig.FetchTextNoCache(urlOrPath, timeoutMs, null);
+                AppManifest m = ParseManifestJson(raw);
+                if (ValidateManifest(m, null, true, out err)) return m;
             }
             catch { }
             return null;
@@ -399,7 +466,21 @@ namespace SliceItSetup
                     }
                 }
                 catch { }
-                try { rep.ProtectedSubfolders = Directory.GetDirectories(targetDir).Length; } catch { }
+                try
+                {
+                    string[] subDirs = Directory.GetDirectories(targetDir);
+                    int userDirCnt = 0;
+                    for (int i = 0; i < subDirs.Length; i++)
+                    {
+                        string dn = System.IO.Path.GetFileName(subDirs[i]);
+                        if (dn.StartsWith(".staging-", StringComparison.OrdinalIgnoreCase) ||
+                            dn.StartsWith(".rollback-", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        userDirCnt++;
+                    }
+                    rep.ProtectedSubfolders = userDirCnt;
+                }
+                catch { }
             }
             return rep;
         }
@@ -407,7 +488,7 @@ namespace SliceItSetup
         public static bool DownloadAndVerify(string url, string destPath, string expectedSha256, Action<double> onFraction)
         {
             if (string.IsNullOrEmpty(url)) return false;
-            string partPath = destPath + ".sliceit.part";
+            string partPath = destPath + "." + Guid.NewGuid().ToString("N").Substring(0, 8) + ".sliceit.part";
             try
             {
                 if (File.Exists(partPath)) File.Delete(partPath);
@@ -423,6 +504,10 @@ namespace SliceItSetup
                     HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
                     req.Timeout = 15000;
                     req.ReadWriteTimeout = 30000;
+                    req.AllowAutoRedirect = true;
+                    req.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+                    req.Headers.Add("Cache-Control", "no-cache, no-store, max-age=0");
+                    req.Headers.Add("Pragma", "no-cache");
                     req.UserAgent = "SliceIt-Updater/" + UpdateConfig.CurrentVersion;
                     using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
                     using (Stream rs = resp.GetResponseStream())
@@ -613,7 +698,7 @@ namespace SliceItSetup
         private static readonly SolidColorBrush BadgeIdleBg = Freeze(new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)));
 
         private static Window _win;
-        private static SmoothWindowPhysics _phys;
+        private static FunnelWindowAnimator _funnel;
         private static Grid _root, _titleBar;
         private static StackPanel _pageLang, _pageSetup, _pageProgress, _pageDone, _pageUninstall, _ffFoundRow, _stepDots;
         private static TextBox _txtDir;
@@ -637,6 +722,10 @@ namespace SliceItSetup
         private static bool _updateMode;
         private static bool _installing;
         private static string _customManifestUrl;
+        private static string _argDir;
+        private static string _argTargetVer;
+        private static int _waitPid;
+        private static string _updatedFromVer;
         private static string _installDir;
         private static bool _hasLocalFfmpeg;
         private static bool _hasSystemFfmpeg;
@@ -670,7 +759,6 @@ namespace SliceItSetup
         [STAThread]
         static void Main(string[] args)
         {
-            SmoothWindowPhysics.UnlockHighRefreshRate();
             SmartUpdater.EnableTls12();
             Loc.Code = Loc.LoadSavedLanguage(); // auto-detects or loads saved preference
 
@@ -683,6 +771,12 @@ namespace SliceItSetup
                     _updateMode = true;
                 else if (string.Equals(args[i], "--manifest", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                     _customManifestUrl = args[++i];
+                else if (string.Equals(args[i], "--dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                    _argDir = args[++i];
+                else if (string.Equals(args[i], "--target-ver", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                    _argTargetVer = args[++i];
+                else if (string.Equals(args[i], "--pid", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                    int.TryParse(args[++i], out _waitPid);
                 else if (string.Equals(args[i], "--lang", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                     Loc.Code = args[++i];
             }
@@ -727,7 +821,7 @@ namespace SliceItSetup
         {
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Installer.xaml"))
             {
-                _win = (Window)SmoothWindowPhysics.LoadXamlWithMotion(s);
+                _win = (Window)FunnelWindowAnimator.LoadXamlWithMotion(s);
             }
 
             _root = Find<Grid>("root");
@@ -829,14 +923,15 @@ namespace SliceItSetup
                 else { Dwm.Acrylic(h, unchecked((int)0x99181820)); }
             };
 
-            _phys = new SmoothWindowPhysics(_win, _titleBar, _root, delegate { return !_installing; });
-            SmoothWindowPhysics.AttachPointerSpotlight(_spotRu, _btnLangRu, 0.72);
-            SmoothWindowPhysics.AttachPointerSpotlight(_spotEn, _btnLangEn, 0.72);
-            SmoothWindowPhysics.AttachPointerSpotlight(_spotAction, _btnAction, 0.65);
+            FunnelWindowAnimator.AttachNativeDrag(_win, _titleBar, null);
+            _funnel = new FunnelWindowAnimator(_win, _root, delegate { return !_installing; });
+            FunnelWindowAnimator.AttachPointerSpotlight(_spotRu, _btnLangRu, 0.72);
+            FunnelWindowAnimator.AttachPointerSpotlight(_spotEn, _btnLangEn, 0.72);
+            FunnelWindowAnimator.AttachPointerSpotlight(_spotAction, _btnAction, 0.65);
 
-            _btnMin.Click += delegate { _phys.AnimateMinimize(); };
-            _btnClose.Click += delegate { if (!_installing) _phys.AnimateClose(); };
-            _btnCancel.Click += delegate { if (!_installing) _phys.AnimateClose(); };
+            _btnMin.Click += delegate { _funnel.AnimateMinimize(380); };
+            _btnClose.Click += delegate { if (!_installing) _funnel.AnimateClose(); };
+            _btnCancel.Click += delegate { if (!_installing) _funnel.AnimateClose(); };
             _btnTopRu.Click += delegate { SetLanguage("ru"); };
             _btnTopEn.Click += delegate { SetLanguage("en"); };
             _btnLangRu.Click += delegate { SetLanguage("ru"); };
@@ -859,7 +954,7 @@ namespace SliceItSetup
             _win.Opacity = 0;
             _win.Loaded += delegate
             {
-                _phys.PlayOpen();
+                _funnel.PlayOpen(380);
                 if (!_uninstallMode) FetchOnlineManifestAsync();
             };
         }
@@ -994,8 +1089,12 @@ namespace SliceItSetup
 
             Task.Run(delegate
             {
-                AppManifest online = SmartUpdater.TryFetchOnlineManifest(url, 6000);
-                if (online != null && UpdateConfig.CompareVersions(online.version, _manifest.version) >= 0)
+                AppManifest online = SmartUpdater.TryFetchOnlineManifest(url, 8000);
+                string valErr;
+                bool okVer = online != null &&
+                             SmartUpdater.ValidateManifest(online, _argTargetVer, true, out valErr) &&
+                             UpdateConfig.CompareVersions(online.version, _manifest.version) >= 0;
+                if (okVer)
                 {
                     _manifest = online;
                     _manifestOnline = true;
@@ -1008,14 +1107,33 @@ namespace SliceItSetup
             });
         }
 
+        static bool CanWriteDir(string dir)
+        {
+            try
+            {
+                string check = dir;
+                while (!string.IsNullOrEmpty(check) && !Directory.Exists(check))
+                {
+                    DirectoryInfo p = Directory.GetParent(check);
+                    check = p != null ? p.FullName : null;
+                }
+                if (string.IsNullOrEmpty(check)) return false;
+                string probe = System.IO.Path.Combine(check, ".sliceit_wcheck_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".tmp");
+                File.WriteAllText(probe, "ok");
+                File.Delete(probe);
+                return true;
+            }
+            catch { return false; }
+        }
+
         static void SetupInstallView()
         {
             _topVer.Text = "v" + _manifest.version;
             string defaultDir = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppName);
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName);
             try
             {
-                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(RegKeyPath))
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RegKeyPath))
                 {
                     if (k != null)
                     {
@@ -1025,6 +1143,25 @@ namespace SliceItSetup
                 }
             }
             catch { }
+            if (string.Equals(defaultDir, System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName), StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    using (RegistryKey k = Registry.LocalMachine.OpenSubKey(RegKeyPath))
+                    {
+                        if (k != null)
+                        {
+                            string prev = k.GetValue("InstallLocation") as string;
+                            if (!string.IsNullOrEmpty(prev) && CanWriteDir(prev)) defaultDir = prev;
+                        }
+                    }
+                }
+                catch { }
+            }
+            if (!string.IsNullOrWhiteSpace(_argDir))
+            {
+                defaultDir = _argDir.Trim();
+            }
             _txtDir.Text = defaultDir;
             _txtDir.TextChanged += delegate { if (_step == 1) UpdateSpaceAndAudit(); };
 
@@ -1305,13 +1442,54 @@ namespace SliceItSetup
             {
                 string err = null;
                 int skipped = 0, updated = 0, removedOld = 0, protectedCnt = 0, protectedDirs = 0;
+                string stagingDir = null;
                 try
                 {
-                    SetProgress(8, Loc.T("Останавливаю запущенный SliceIt…", "Stopping running SliceIt…"));
+                    string valErr;
+                    if (!SmartUpdater.ValidateManifest(mf, _argTargetVer, isOnline, out valErr))
+                        throw new InvalidOperationException(valErr);
+
+                    SetProgress(6, Loc.T("Жду завершения старого процесса SliceIt…", "Waiting for previous SliceIt process to exit…"));
+                    if (_waitPid > 0) UpdateConfig.WaitForProcessExit(_waitPid, 15000);
                     KillRunningSliceIt();
 
-                    SetProgress(16, Loc.T("Проверяю папку и SHA-256 существующих файлов…", "Checking folder & SHA-256 of existing files…"));
+                    SetProgress(12, Loc.T("Проверяю папку, версию и свободное место…", "Checking folder, version & free disk space…"));
                     Directory.CreateDirectory(dir);
+
+                    // Detect existing installed version (for downgrade guard, rollback tag, and --updated-from)
+                    string targetExePath = System.IO.Path.Combine(dir, "SliceIt.exe");
+                    string existingVer = null;
+                    if (File.Exists(targetExePath))
+                    {
+                        try
+                        {
+                            FileVersionInfo efvi = FileVersionInfo.GetVersionInfo(targetExePath);
+                            existingVer = efvi.FileBuildPart > 0
+                                ? string.Format("{0}.{1}.{2}", efvi.FileMajorPart, efvi.FileMinorPart, efvi.FileBuildPart)
+                                : string.Format("{0}.{1}", efvi.FileMajorPart, efvi.FileMinorPart);
+                        }
+                        catch { }
+                    }
+                    _updatedFromVer = existingVer;
+
+                    if (_updateMode && !string.IsNullOrEmpty(existingVer) && UpdateConfig.CompareVersions(mf.version, existingVer) < 0)
+                    {
+                        throw new InvalidOperationException(
+                            Loc.T("Откат версии запрещён: установлена v" + existingVer + ", пакет v" + mf.version,
+                                  "Downgrade blocked: installed v" + existingVer + ", package v" + mf.version));
+                    }
+
+                    long totalFilesBytes = 0;
+                    for (int i = 0; i < mf.files.Count; i++) totalFilesBytes += Math.Max(0, mf.files[i].size);
+                    long needBytes = Math.Max(5L * 1024 * 1024, (long)Math.Ceiling(2.5 * (totalFilesBytes + Math.Max(0, mf.installerSize))));
+                    long availBytes;
+                    if (!UpdateConfig.HasEnoughFreeSpace(dir, needBytes, out availBytes))
+                    {
+                        throw new IOException(Loc.T("Недостаточно свободного места на диске для безопасной установки.",
+                                                    "Not enough free disk space for a safe installation."));
+                    }
+
+                    SetProgress(16, Loc.T("Проверяю SHA-256 существующих файлов…", "Checking SHA-256 of existing files…"));
                     ScanReport rep = SmartUpdater.AnalyzeFolder(dir, mf, isOnline);
                     protectedCnt = rep.ProtectedUserCount;
                     protectedDirs = rep.ProtectedSubfolders;
@@ -1321,48 +1499,84 @@ namespace SliceItSetup
                     if (protectedCnt > 0 || protectedDirs > 0)
                         AppendLog(string.Format(Loc.T("Обнаружены личные файлы/папки ({0}) — защищены, не трогаем.", "Found personal files/folders ({0}) — protected, untouched."), protectedCnt + protectedDirs));
 
+                    // Phase 1: Prepare ALL changed/new files strictly inside isolated .staging-v<ver> (NEVER touch live folder yet!)
+                    stagingDir = System.IO.Path.Combine(dir, ".staging-v" + mf.version + "-" + Guid.NewGuid().ToString("N").Substring(0, 6));
+                    List<string> stagedNames = new List<string>();
                     List<AuditedFile> managed = rep.Items.Where(x => x.ManifestEntry != null).ToList();
+                    bool needStageDir = managed.Any(x => x.Decision != FileDecision.UpToDate);
+                    if (needStageDir) Directory.CreateDirectory(stagingDir);
+
                     for (int i = 0; i < managed.Count; i++)
                     {
                         AuditedFile af = managed[i];
                         ManifestFile entry = af.ManifestEntry;
-                        double basePct = 22.0 + (36.0 * i / Math.Max(1, managed.Count));
+                        double basePct = 20.0 + (34.0 * i / Math.Max(1, managed.Count));
                         if (af.Decision == FileDecision.UpToDate)
                         {
                             skipped++;
-                            SetProgress(basePct + 15, af.Name + Loc.T(" актуален — пропускаю скачивание", " is up to date — skipping download"));
+                            SetProgress(basePct + 12, af.Name + Loc.T(" актуален — пропускаю скачивание", " is up to date — skipping download"));
                             AppendLog(af.Name + Loc.T(" — SHA-256 совпал, скачивание не требуется ✓", " — SHA-256 matched, skipped ✓"));
                             continue;
                         }
 
+                        string stagedPath = System.IO.Path.Combine(stagingDir, af.Name);
                         bool gotOnline = false;
                         if (isOnline && !string.IsNullOrEmpty(entry.url))
                         {
-                            SetProgress(basePct, Loc.T("Скачиваю ", "Downloading ") + af.Name + "…");
-                            AppendLog(Loc.T("Загрузка ", "Downloading ") + af.Name + "…");
-                            gotOnline = SmartUpdater.DownloadAndVerify(entry.url, af.FullPath, entry.sha256, delegate(double frac)
+                            SetProgress(basePct, Loc.T("Скачиваю в staging: ", "Staging download: ") + af.Name + "…");
+                            AppendLog(Loc.T("Загрузка в .staging: ", "Downloading to .staging: ") + af.Name + "…");
+                            gotOnline = SmartUpdater.DownloadAndVerify(entry.url, stagedPath, entry.sha256, delegate(double frac)
                             {
-                                SetProgress(basePct + frac * (34.0 / Math.Max(1, managed.Count)),
+                                SetProgress(basePct + frac * (30.0 / Math.Max(1, managed.Count)),
                                     string.Format(Loc.T("Скачиваю {0} ({1:N0}%)…", "Downloading {0} ({1:N0}%)…"), af.Name, frac * 100.0));
                             });
                             if (gotOnline)
                             {
-                                updated++;
-                                AppendLog(af.Name + Loc.T(" скачан и прошёл проверку SHA-256 ✓", " downloaded & SHA-256 verified ✓"));
+                                AppendLog(af.Name + Loc.T(" скачан в staging и прошёл SHA-256 ✓", " staged & SHA-256 verified ✓"));
                             }
                             else
                             {
-                                AppendLog(Loc.T("Сеть недоступна или хеш не совпал — беру встроенный ", "Offline or hash mismatch — using bundled ") + af.Name);
+                                AppendLog(Loc.T("Не удалось скачать ", "Failed to download ") + af.Name + Loc.T(" онлайн — проверяю встроенный пакет…", " online — checking bundled package…"));
                             }
                         }
 
                         if (!gotOnline)
                         {
-                            SetProgress(basePct + 10, Loc.T("Устанавливаю ", "Installing ") + af.Name + "…");
-                            ExtractResource(af.Name, af.FullPath);
-                            updated++;
-                            AppendLog(af.Name + Loc.T(" установлен из встроенного пакета ✓", " installed from bundled package ✓"));
+                            // Only fall back to bundled resource if its version & SHA-256 match 100% (NEVER mix versions!)
+                            if (UpdateConfig.CompareVersions(UpdateConfig.CurrentVersion, mf.version) != 0)
+                                throw new InvalidOperationException(
+                                    Loc.T("Не удалось скачать " + af.Name + " для v" + mf.version + " (смешивание со встроенной v" + UpdateConfig.CurrentVersion + " запрещено)",
+                                          "Failed to download " + af.Name + " for v" + mf.version + " (mixing with bundled v" + UpdateConfig.CurrentVersion + " is blocked)"));
+
+                            SetProgress(basePct + 10, Loc.T("Подготавливаю ", "Staging ") + af.Name + "…");
+                            ExtractResource(af.Name, stagedPath);
+                            string extSha = SmartUpdater.ComputeSha256(stagedPath);
+                            if (!string.IsNullOrEmpty(entry.sha256) && !string.Equals(extSha, entry.sha256, StringComparison.OrdinalIgnoreCase))
+                                throw new InvalidDataException(Loc.T("Не совпал SHA-256 встроенного файла " + af.Name, "Bundled SHA-256 mismatch for " + af.Name));
+                            AppendLog(af.Name + Loc.T(" подготовлен из встроенного пакета (SHA-256 ✓)", " staged from bundled package (SHA-256 ✓)"));
                         }
+
+                        stagedNames.Add(af.Name);
+                        updated++;
+                    }
+
+                    // Phase 2: Atomic swap from .staging into live folder with full automatic .rollback on any error
+                    if (stagedNames.Count > 0)
+                    {
+                        SetProgress(58, Loc.T("Атомарно применяю обновление (с автооткатом)…", "Applying atomic swap (with rollback guard)…"));
+                        UpdateConfig.SwapWithRollback(dir, stagingDir, stagedNames.ToArray(), existingVer ?? "prev");
+                        AppendLog(Loc.T("Файлы v" + mf.version + " атомарно установлены ✓", "v" + mf.version + " files atomically swapped ✓"));
+                    }
+
+                    // Phase 3: Post-swap SHA-256 & FileVersion verification on final SliceIt.exe
+                    ManifestFile appEntry = mf.files.FirstOrDefault(x => string.Equals(x.name, "SliceIt.exe", StringComparison.OrdinalIgnoreCase));
+                    if (appEntry != null)
+                    {
+                        string finalSha = SmartUpdater.ComputeSha256(targetExePath);
+                        if (!string.Equals(finalSha, appEntry.sha256, StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException(Loc.T("Итоговый SHA-256 SliceIt.exe не совпал после установки", "Final SliceIt.exe SHA-256 verification failed"));
+                        if (!UpdateConfig.ExeMatchesVersion(targetExePath, mf.version))
+                            throw new InvalidDataException(Loc.T("Версия итогового SliceIt.exe не совпала с v" + mf.version, "Final SliceIt.exe version mismatch for v" + mf.version));
                     }
 
                     if (rep.ObsoleteCount > 0)
@@ -1402,13 +1616,19 @@ namespace SliceItSetup
                     string uninstExe = System.IO.Path.Combine(dir, "Uninstall.exe");
                     if (!string.Equals(System.IO.Path.GetFullPath(setupExe), System.IO.Path.GetFullPath(uninstExe), StringComparison.OrdinalIgnoreCase))
                     {
-                        File.Copy(setupExe, uninstExe, true);
+                        string uninstPart = uninstExe + "." + Guid.NewGuid().ToString("N").Substring(0, 6) + ".sliceit.part";
+                        try
+                        {
+                            File.Copy(setupExe, uninstPart, true);
+                            UpdateConfig.MoveWithRetry(uninstPart, uninstExe, 8, 200);
+                        }
+                        finally { try { if (File.Exists(uninstPart)) File.Delete(uninstPart); } catch { } }
                     }
 
                     SetProgress(91, Loc.T("Создаю ярлык в меню «Пуск»…", "Creating Start Menu shortcut…"));
-                    string targetExe = System.IO.Path.Combine(dir, "SliceIt.exe");
+                    string targetExe = targetExePath;
                     string startMenu = System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), AppName + ".lnk");
+                        Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");
                     CreateShortcut(startMenu, targetExe, dir, Loc.T("SliceIt — нарезка и сортировка видео", "SliceIt — fast video splitter & organizer"));
 
                     SetProgress(96, Loc.T("Регистрирую версию " + mf.version + " в Windows…", "Registering v" + mf.version + " in Windows…"));
@@ -1418,9 +1638,24 @@ namespace SliceItSetup
                     AppendLog(Loc.T("Установка/обновление успешно завершено.", "Installation/update completed successfully."));
                     Thread.Sleep(250);
                 }
+                catch (UnauthorizedAccessException)
+                {
+                    err = Loc.T(
+                        "Нет прав на запись в выбранную папку. Выбери папку пользователя (например, " +
+                        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName) + ").",
+                        "No write permission for the selected folder. Choose a user folder (e.g. " +
+                        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName) + ").");
+                }
                 catch (Exception ex)
                 {
                     err = ex.Message;
+                }
+                finally
+                {
+                    if (!string.IsNullOrEmpty(stagingDir))
+                    {
+                        try { if (Directory.Exists(stagingDir)) Directory.Delete(stagingDir, true); } catch { }
+                    }
                 }
 
                 _win.Dispatcher.BeginInvoke(new Action(delegate
@@ -1495,26 +1730,20 @@ namespace SliceItSetup
                 string desc = Loc.T("SliceIt — нарезка и сортировка видео", "SliceIt — fast video splitter & organizer");
                 try
                 {
-                    string desktop = System.IO.Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), AppName + ".lnk");
-                    CreateShortcut(desktop, targetExe, _installDir, desc);
+                    string userDesk = System.IO.Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
+                    CreateShortcut(userDesk, targetExe, _installDir, desc);
                 }
-                catch
-                {
-                    try
-                    {
-                        string userDesk = System.IO.Path.Combine(
-                            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppName + ".lnk");
-                        CreateShortcut(userDesk, targetExe, _installDir, desc);
-                    }
-                    catch { }
-                }
+                catch { }
             }
             if (_chkLaunch.IsChecked == true && File.Exists(targetExe))
             {
                 try
                 {
-                    ProcessStartInfo psi = new ProcessStartInfo(targetExe, "--lang " + Loc.Code);
+                    string launchArgs = "--lang " + Loc.Code;
+                    if (!string.IsNullOrEmpty(_updatedFromVer))
+                        launchArgs += " --updated-from " + _updatedFromVer;
+                    ProcessStartInfo psi = new ProcessStartInfo(targetExe, launchArgs);
                     psi.WorkingDirectory = _installDir;
                     Process.Start(psi);
                 }
@@ -1546,6 +1775,7 @@ namespace SliceItSetup
                     try { if (File.Exists(links[i])) File.Delete(links[i]); } catch { }
                 }
 
+                try { Registry.CurrentUser.DeleteSubKeyTree(RegKeyPath, false); } catch { }
                 try { Registry.LocalMachine.DeleteSubKeyTree(RegKeyPath, false); } catch { }
 
                 string[] files = new string[] { "SliceIt.exe", "ffmpeg.exe", "ffprobe.exe" };
@@ -1583,10 +1813,21 @@ namespace SliceItSetup
 
         static void ExtractResource(string resName, string destPath)
         {
-            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(resName))
+            string partPath = destPath + ".sliceit.part";
+            try
             {
-                if (s == null) throw new InvalidOperationException(Loc.T("Встроенный ресурс не найден: ", "Embedded resource not found: ") + resName);
-                using (FileStream fs = File.Create(destPath)) { s.CopyTo(fs); }
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(resName))
+                {
+                    if (s == null) throw new InvalidOperationException(Loc.T("Встроенный ресурс не найден: ", "Embedded resource not found: ") + resName);
+                    using (FileStream fs = File.Create(partPath)) { s.CopyTo(fs); }
+                }
+                if (File.Exists(destPath)) File.Delete(destPath);
+                File.Move(partPath, destPath);
+            }
+            catch
+            {
+                try { if (File.Exists(partPath)) File.Delete(partPath); } catch { }
+                throw;
             }
         }
 
@@ -1605,7 +1846,7 @@ namespace SliceItSetup
 
         static void RegisterUninstall(string dir, string targetExe, string uninstExe, string version)
         {
-            using (RegistryKey k = Registry.LocalMachine.CreateSubKey(RegKeyPath))
+            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RegKeyPath))
             {
                 if (k == null) return;
                 k.SetValue("DisplayName", AppName);

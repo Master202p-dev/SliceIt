@@ -36,8 +36,6 @@ using SliceItShared;
 [assembly: AssemblyCompany("Master202p")]
 [assembly: AssemblyProduct("SliceIt")]
 [assembly: AssemblyCopyright("Copyright © 2026 Master202p")]
-[assembly: AssemblyVersion("2.4.1.0")]
-[assembly: AssemblyFileVersion("2.4.1.0")]
 
 namespace SliceIt
 {
@@ -356,30 +354,31 @@ namespace SliceIt
 
         // Main window controls
         private static Window _win;
-        private static SmoothWindowPhysics _phys;
+        private static FunnelWindowAnimator _funnel;
         private static Grid _root, _titleBar;
         private static Image _logo;
         private static StackPanel _content, _emptyHint, _diskRow;
         private static Button _btnMin, _btnClose, _btnZoom, _btnLangRu, _btnLangEn, _btnClear, _btnOut, _btnOutReset, _btnGo, _btnOpenOut, _btnCancel;
-        private static Border _drop, _dropSpot, _btnGoSpot, _dropTile, _pinBadge, _langPill, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _toast;
+        private static Border _drop, _dropSpot, _btnGoSpot, _dropTile, _pinBadge, _langPill, _chipPill, _diskBg, _diskDim, _diskCard, _unDim, _unCard, _ffDim, _ffCard, _updDim, _updCard, _updGoSpot, _toast;
         private static Rectangle _dropRect;
         private static TextBlock _pinText, _dropTitle, _dropSub, _lblQueue, _stSize, _lblStatSize, _stDur, _lblStatTime, _stTime, _lblStatParts, _stParts;
         private static TextBlock _lblStatOrder, _lblStatOrderVal, _lblEmpty, _lblSecSize, _lblMaxPart, _lblUnitGb, _lblPartsPerVid, _lblZeroAuto;
         private static TextBlock _lblSecSave, _lblOutFolder, _lblDateTitle, _lblDateSub, _lblGpuTitle, _lblGpuSub, _lblSecAbout, _appVer, _lblLangRow;
         private static TextBlock _lblBtnGo, _lblFooterNote, _status, _pct;
         private static TextBlock _diskIcon, _diskText, _diskModalTitle, _diskModalMsg, _diskModalHint, _appPathHint, _ffHint;
-        private static TextBlock _unModalTitle, _unModalDesc, _unTargetPath, _unChkCfgText, _ffModalTitle, _ffModalDesc, _ffModalStatus, _toastIcon, _toastText;
+        private static TextBlock _unModalTitle, _unModalDesc, _unTargetPath, _unChkCfgText, _ffModalTitle, _ffModalDesc, _ffModalStatus, _updModalTitle, _updModalMeta, _updModalNotes, _updModalStatus, _updModalErr, _toastIcon, _toastText;
         private static TextBox _txtMax, _txtParts, _txtOut;
-        private static Grid _chipsHost, _spinner, _diskOverlay, _unOverlay, _ffOverlay;
-        private static StackPanel _ffModalProgWrap;
+        private static Grid _chipsHost, _spinner, _diskOverlay, _unOverlay, _ffOverlay, _updOverlay;
+        private static StackPanel _ffModalProgWrap, _updModalProgWrap;
         private static UniformGrid _chips;
         private static CheckBox _chkDate, _chkGpu, _unChkCfg;
         private static ListBox _list;
-        private static ProgressBar _bar, _ffModalBar;
-        private static Button _diskPickBtn, _diskOkBtn, _btnGetFf, _btnUpdate, _btnUninstall, _unCancelBtn, _unConfirmBtn, _ffDlBtn, _ffCancelBtn;
+        private static ProgressBar _bar, _ffModalBar, _updModalBar;
+        private static Button _diskPickBtn, _diskOkBtn, _btnGetFf, _btnUpdate, _btnUninstall, _unCancelBtn, _unConfirmBtn, _ffDlBtn, _ffCancelBtn, _updGoBtn, _updCancelBtn;
         private static bool _downloadingFf;
         private static volatile bool _cancelFfDl;
         private static string[] _pendingAddPaths;
+        private static string _updatedFromVer;
 
         // Picker controls
         private static Grid _pkOverlay, _pkNewRow;
@@ -393,7 +392,17 @@ namespace SliceIt
         // State
         private static string _availableUpdateVer;
         private static string _availableSetupUrl;
-        private static bool _checkingUpdates;
+        private static string _availableSetupSha256;
+        private static long _availableSetupSize;
+        private static long _availableFilesTotalSize;
+        private static List<string> _availableNotesRu = new List<string>();
+        private static List<string> _availableNotesEn = new List<string>();
+        private static bool _updateBusy;
+        private static bool _downloadingUpd;
+        private static volatile bool _cancelUpdDl;
+        private static readonly object _updReqLock = new object();
+        private static HttpWebRequest _activeUpdReq;
+        private static DispatcherTimer _updBtnResetTimer;
         private static ObservableCollection<VideoItem> _items = new ObservableCollection<VideoItem>();
         private static List<VideoItem> _queue = new List<VideoItem>();
         private static int _qi;
@@ -430,7 +439,6 @@ namespace SliceIt
         [STAThread]
         static void Main(string[] args)
         {
-            SmoothWindowPhysics.UnlockHighRefreshRate();
             _cfgDir = Loc.SettingsDir;
             _cfgFile = Loc.SettingsFile;
             _cfg = LoadSettings();
@@ -446,6 +454,10 @@ namespace SliceIt
                         Loc.Code = args[++i];
                         _cfg.lang = Loc.Code;
                         langFromArg = true;
+                    }
+                    else if (string.Equals(args[i], "--updated-from", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                    {
+                        _updatedFromVer = args[++i];
                     }
                     else if (!string.IsNullOrEmpty(args[i]) && !args[i].StartsWith("--"))
                     {
@@ -549,7 +561,7 @@ namespace SliceIt
             Assembly asm = Assembly.GetExecutingAssembly();
             using (Stream s = asm.GetManifestResourceStream("MainWindow.xaml"))
             {
-                _win = (Window)SmoothWindowPhysics.LoadXamlWithMotion(s);
+                _win = (Window)FunnelWindowAnimator.LoadXamlWithMotion(s);
             }
             _win.TaskbarItemInfo = new TaskbarItemInfo();
 
@@ -656,6 +668,19 @@ namespace SliceIt
             _ffModalStatus = Find<TextBlock>("ffModalStatus");
             _ffDlBtn = Find<Button>("ffDlBtn");
             _ffCancelBtn = Find<Button>("ffCancelBtn");
+            _updOverlay = Find<Grid>("updOverlay");
+            _updDim = Find<Border>("updDim");
+            _updCard = Find<Border>("updCard");
+            _updModalTitle = Find<TextBlock>("updModalTitle");
+            _updModalMeta = Find<TextBlock>("updModalMeta");
+            _updModalNotes = Find<TextBlock>("updModalNotes");
+            _updModalProgWrap = Find<StackPanel>("updModalProgWrap");
+            _updModalBar = Find<ProgressBar>("updModalBar");
+            _updModalStatus = Find<TextBlock>("updModalStatus");
+            _updModalErr = Find<TextBlock>("updModalErr");
+            _updGoBtn = Find<Button>("updGoBtn");
+            _updGoSpot = Find<Border>("updGoSpot");
+            _updCancelBtn = Find<Button>("updCancelBtn");
             _toast = Find<Border>("toast");
             _toastIcon = Find<TextBlock>("toastIcon");
             _toastText = Find<TextBlock>("toastText");
@@ -813,12 +838,14 @@ namespace SliceIt
             _chkDate.Checked += delegate { if (_uiReady) { RefreshInfo(); SaveSettings(); } };
             _chkDate.Unchecked += delegate { if (_uiReady) { RefreshInfo(); SaveSettings(); } };
 
-            _phys = new SmoothWindowPhysics(_win, _titleBar, _root);
-            SmoothWindowPhysics.AttachPointerSpotlight(_dropSpot, _drop, 0.72);
-            SmoothWindowPhysics.AttachPointerSpotlight(_btnGoSpot, _btnGo, 0.65);
+            FunnelWindowAnimator.AttachNativeDrag(_win, _titleBar, null);
+            _funnel = new FunnelWindowAnimator(_win, _root);
+            FunnelWindowAnimator.AttachPointerSpotlight(_dropSpot, _drop, 0.72);
+            FunnelWindowAnimator.AttachPointerSpotlight(_btnGoSpot, _btnGo, 0.65);
+            FunnelWindowAnimator.AttachPointerSpotlight(_updGoSpot, _updGoBtn, 0.65);
 
-            _btnClose.Click += delegate { _phys.AnimateClose(); };
-            _btnMin.Click += delegate { _phys.AnimateMinimize(); };
+            _btnClose.Click += delegate { _funnel.AnimateClose(); };
+            _btnMin.Click += delegate { _funnel.AnimateMinimize(380); };
             _btnZoom.Click += delegate
             {
                 ApplyTopmost(!_win.Topmost, true);
@@ -862,6 +889,21 @@ namespace SliceIt
             };
             _ffDlBtn.Click += delegate { StartFfmpegDownload(); };
             _btnUpdate.Click += delegate { CheckUpdatesAsync(false); };
+            _updDim.MouseLeftButtonDown += delegate { if (!_downloadingUpd) CloseModal(_updOverlay, _updCard); };
+            _updCancelBtn.Click += delegate
+            {
+                if (_downloadingUpd)
+                {
+                    _cancelUpdDl = true;
+                    AbortActiveUpdateReq();
+                    _updCancelBtn.IsEnabled = false;
+                }
+                else
+                {
+                    CloseModal(_updOverlay, _updCard);
+                }
+            };
+            _updGoBtn.Click += delegate { StartUpdateDownload(); };
             _btnUninstall.Click += delegate { OnUninstallClick(); };
             _unCancelBtn.Click += delegate { CloseModal(_unOverlay, _unCard); };
             _unDim.MouseLeftButtonDown += delegate { CloseModal(_unOverlay, _unCard); };
@@ -931,6 +973,8 @@ namespace SliceIt
                 if (e.Cancel) return;
                 SaveSettings();
                 _cancelFfDl = true;
+                _cancelUpdDl = true;
+                AbortActiveUpdateReq();
                 if (_running)
                 {
                     _runId++;
@@ -1017,10 +1061,18 @@ namespace SliceIt
             _win.Loaded += delegate
             {
                 _uiReady = true;
-                _phys.PlayOpen();
+                _funnel.PlayOpen(380);
                 RefreshChips(true);
                 ProbeNvencAsync();
-                if (UpdateConfig.IsOnlineConfigured) CheckUpdatesAsync(true);
+                Task.Run(delegate { UpdateConfig.CleanupOldUpdateDirs(UpdateConfig.UpdatesTempRoot, null); });
+                if (!string.IsNullOrEmpty(_updatedFromVer))
+                {
+                    if (UpdateConfig.CompareVersions(UpdateConfig.CurrentVersion, _updatedFromVer) > 0)
+                        ShowToast(Loc.T("Обновлено до SliceIt " + UpdateConfig.CurrentVersion + " ✓", "Updated to SliceIt " + UpdateConfig.CurrentVersion + " ✓"), "ok");
+                    else
+                        ShowToast(Loc.T("Запущена версия SliceIt " + UpdateConfig.CurrentVersion, "Running SliceIt " + UpdateConfig.CurrentVersion), "info");
+                }
+                else if (UpdateConfig.IsOnlineConfigured) CheckUpdatesAsync(true);
                 if (_startupPaths.Count > 0)
                 {
                     List<string> valid = new List<string>();
@@ -1115,12 +1167,13 @@ namespace SliceIt
             _btnUpdate.ToolTip = Loc.T("Проверить обновления SliceIt", "Check for SliceIt updates");
             _btnUninstall.ToolTip = Loc.T("Удалить приложение", "Uninstall app");
             _btnUninstall.Content = Loc.T("Удалить", "Uninstall");
-            if (!_checkingUpdates)
+            if (!_updateBusy && !_downloadingUpd)
             {
                 _btnUpdate.Content = !string.IsNullOrEmpty(_availableUpdateVer)
                     ? Loc.T("Обновить до " + _availableUpdateVer, "Update to " + _availableUpdateVer)
                     : Loc.T("Обновления", "Updates");
             }
+            if (_updOverlay != null && _updOverlay.Visibility == Visibility.Visible) RefreshUpdateModalTexts();
             UpdateFfmpegHint(_hasNvenc);
 
             _lblBtnGo.Text = Loc.T("Разрезать", "Slice");
@@ -1294,7 +1347,8 @@ namespace SliceIt
             return _pkOverlay.Visibility == Visibility.Visible ||
                    _diskOverlay.Visibility == Visibility.Visible ||
                    _unOverlay.Visibility == Visibility.Visible ||
-                   _ffOverlay.Visibility == Visibility.Visible;
+                   _ffOverlay.Visibility == Visibility.Visible ||
+                   _updOverlay.Visibility == Visibility.Visible;
         }
 
         static void OpenFfmpegModal(string[] pendingPaths)
@@ -1556,12 +1610,114 @@ namespace SliceIt
             });
         }
 
+        static void TrackActiveUpdateReq(HttpWebRequest req)
+        {
+            lock (_updReqLock) { _activeUpdReq = req; }
+        }
+
+        static void AbortActiveUpdateReq()
+        {
+            HttpWebRequest req;
+            lock (_updReqLock) { req = _activeUpdReq; }
+            if (req != null) { try { req.Abort(); } catch { } }
+        }
+
+        static void ResetUpdateButtonAfterDelay()
+        {
+            if (_updBtnResetTimer != null) _updBtnResetTimer.Stop();
+            _updBtnResetTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2500) };
+            _updBtnResetTimer.Tick += delegate
+            {
+                _updBtnResetTimer.Stop();
+                if (!_updateBusy && !_downloadingUpd && string.IsNullOrEmpty(_availableUpdateVer))
+                    _btnUpdate.Content = Loc.T("Обновления", "Updates");
+            };
+            _updBtnResetTimer.Start();
+        }
+
+        static void RefreshUpdateModalTexts()
+        {
+            if (string.IsNullOrEmpty(_availableUpdateVer)) return;
+            _updModalTitle.Text = Loc.T("Доступна версия SliceIt " + _availableUpdateVer, "SliceIt " + _availableUpdateVer + " is available");
+            string sizePart = _availableSetupSize > 0
+                ? string.Format(" · ~{0:N0} {1}", Math.Max(1, _availableSetupSize / 1024), Loc.T("КБ", "KB"))
+                : "";
+            _updModalMeta.Text = Loc.T("Текущая: v", "Current: v") + UpdateConfig.CurrentVersion +
+                                 " → v" + _availableUpdateVer + sizePart;
+
+            List<string> notes = (Loc.IsEn && _availableNotesEn.Count > 0) ? _availableNotesEn : _availableNotesRu;
+            if (notes.Count > 0)
+            {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < notes.Count; i++)
+                {
+                    if (i > 0) sb.Append("\n");
+                    sb.Append("— ").Append(notes[i]);
+                }
+                _updModalNotes.Text = sb.ToString();
+            }
+            else
+            {
+                _updModalNotes.Text = Loc.T("— Новая версия SliceIt готова к установке без потери настроек и файлов.",
+                                            "— A new SliceIt release is ready to install while keeping your settings and files intact.");
+            }
+
+            if (!_downloadingUpd)
+            {
+                bool hasErr = _updModalErr.Visibility == Visibility.Visible && !string.IsNullOrEmpty(_updModalErr.Text);
+                _updGoBtn.Content = hasErr
+                    ? Loc.T("Повторить", "Retry")
+                    : Loc.T("Обновить до " + _availableUpdateVer, "Update to " + _availableUpdateVer);
+                _updCancelBtn.Content = Loc.T("Позже", "Later");
+            }
+            else
+            {
+                _updGoBtn.Content = Loc.T("Загрузка…", "Downloading…");
+                _updCancelBtn.Content = Loc.T("Отмена", "Cancel");
+            }
+        }
+
+        static void OpenUpdateModal()
+        {
+            if (_running) return;
+            _updModalProgWrap.Visibility = Visibility.Collapsed;
+            _updModalBar.BeginAnimation(RangeBase.ValueProperty, null);
+            _updModalBar.Value = 0;
+            _updModalStatus.Text = "";
+            _updModalErr.Text = "";
+            _updModalErr.Visibility = Visibility.Collapsed;
+            _updGoBtn.IsEnabled = true;
+            _updCancelBtn.IsEnabled = true;
+            RefreshUpdateModalTexts();
+            OpenModal(_updOverlay, _updCard);
+        }
+
+        static List<string> ExtractStringList(Dictionary<string, object> d, string key)
+        {
+            List<string> res = new List<string>();
+            if (d == null || !d.ContainsKey(key) || d[key] == null) return res;
+            object[] arr = d[key] as object[];
+            if (arr != null)
+            {
+                for (int i = 0; i < arr.Length; i++)
+                    if (arr[i] != null) res.Add(Convert.ToString(arr[i]));
+                return res;
+            }
+            System.Collections.ArrayList al = d[key] as System.Collections.ArrayList;
+            if (al != null)
+            {
+                for (int i = 0; i < al.Count; i++)
+                    if (al[i] != null) res.Add(Convert.ToString(al[i]));
+            }
+            return res;
+        }
+
         static void CheckUpdatesAsync(bool silent)
         {
-            if (_checkingUpdates) return;
+            if (_updateBusy || _downloadingUpd) return;
             if (!string.IsNullOrEmpty(_availableUpdateVer) && !silent)
             {
-                LaunchUpdateFlow();
+                OpenUpdateModal();
                 return;
             }
             if (!UpdateConfig.IsOnlineConfigured)
@@ -1570,7 +1726,8 @@ namespace SliceIt
                 return;
             }
 
-            _checkingUpdates = true;
+            if (_updBtnResetTimer != null) _updBtnResetTimer.Stop();
+            _updateBusy = true;
             if (!silent)
             {
                 _btnUpdate.IsEnabled = false;
@@ -1581,77 +1738,323 @@ namespace SliceIt
             {
                 string latestVer = null;
                 string setupUrl = null;
+                string setupSha = null;
+                long setupSize = 0;
+                long filesTotalSize = 0;
+                List<string> notesRu = new List<string>();
+                List<string> notesEn = new List<string>();
                 string err = null;
+                bool manifestInvalid = false;
+
                 try
                 {
-                    try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls; } catch { }
-                    HttpWebRequest req = (HttpWebRequest)WebRequest.Create(UpdateConfig.ManifestUrl);
-                    req.Timeout = 6000;
-                    req.ReadWriteTimeout = 6000;
-                    req.UserAgent = "SliceIt/" + UpdateConfig.CurrentVersion;
-                    req.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
-                    using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
-                    using (Stream s = resp.GetResponseStream())
-                    using (StreamReader sr = new StreamReader(s, Encoding.UTF8))
+                    string raw = UpdateConfig.FetchTextNoCache(UpdateConfig.ManifestUrl, 8000, TrackActiveUpdateReq);
+                    JavaScriptSerializer js = new JavaScriptSerializer();
+                    Dictionary<string, object> d = js.Deserialize<Dictionary<string, object>>(raw);
+                    if (d == null || !d.ContainsKey("version") || d["version"] == null)
                     {
-                        JavaScriptSerializer js = new JavaScriptSerializer();
-                        Dictionary<string, object> d = js.Deserialize<Dictionary<string, object>>(sr.ReadToEnd());
-                        if (d != null)
+                        err = Loc.T("Пустой манифест обновлений", "Empty update manifest");
+                    }
+                    else
+                    {
+                        latestVer = Convert.ToString(d["version"]).Trim();
+                        if (d.ContainsKey("installerUrl") && d["installerUrl"] != null) setupUrl = Convert.ToString(d["installerUrl"]).Trim();
+                        if (d.ContainsKey("installerSha256") && d["installerSha256"] != null) setupSha = Convert.ToString(d["installerSha256"]).Trim();
+                        if (d.ContainsKey("installerSize") && d["installerSize"] != null) long.TryParse(Convert.ToString(d["installerSize"]), out setupSize);
+                        notesRu = ExtractStringList(d, "notes");
+                        notesEn = ExtractStringList(d, "notes_en");
+
+                        // Strict 3-way manifest consistency check (never allow mixed-version URLs!)
+                        if (UpdateConfig.CompareVersions(latestVer, UpdateConfig.CurrentVersion) > 0)
                         {
-                            if (d.ContainsKey("version") && d["version"] != null) latestVer = Convert.ToString(d["version"]);
-                            if (d.ContainsKey("installerUrl") && d["installerUrl"] != null) setupUrl = Convert.ToString(d["installerUrl"]);
+                            if (!UpdateConfig.UrlMatchesVersionTag(setupUrl, latestVer) || !UpdateConfig.IsValidSha256(setupSha))
+                            {
+                                manifestInvalid = true;
+                                err = Loc.T("Манифест повреждён: ссылка установщика или SHA-256 не совпадает с версией v" + latestVer,
+                                            "Invalid manifest: installer URL tag or SHA-256 does not match v" + latestVer);
+                            }
+                            else if (d.ContainsKey("files") && d["files"] != null)
+                            {
+                                System.Collections.IEnumerable flist = d["files"] as System.Collections.IEnumerable;
+                                if (flist != null)
+                                {
+                                    foreach (object item in flist)
+                                    {
+                                        Dictionary<string, object> fd = item as Dictionary<string, object>;
+                                        if (fd == null) continue;
+                                        string furl = fd.ContainsKey("url") && fd["url"] != null ? Convert.ToString(fd["url"]) : "";
+                                        string fsha = fd.ContainsKey("sha256") && fd["sha256"] != null ? Convert.ToString(fd["sha256"]) : "";
+                                        long fsz = 0;
+                                        if (fd.ContainsKey("size") && fd["size"] != null) long.TryParse(Convert.ToString(fd["size"]), out fsz);
+                                        filesTotalSize += Math.Max(0, fsz);
+                                        if (!UpdateConfig.UrlMatchesVersionTag(furl, latestVer) || !UpdateConfig.IsValidSha256(fsha))
+                                        {
+                                            manifestInvalid = true;
+                                            err = Loc.T("Манифест повреждён: смешаны теги версий в списке файлов",
+                                                        "Invalid manifest: mixed version tags detected in files list");
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-                catch (Exception ex) { err = ex.Message; }
+                catch (WebException)
+                {
+                    err = Loc.T("Нет связи с сервером обновлений", "Could not reach update server");
+                }
+                catch (Exception ex)
+                {
+                    err = ex.Message;
+                }
 
                 _win.Dispatcher.BeginInvoke(new Action(delegate
                 {
-                    _checkingUpdates = false;
+                    _updateBusy = false;
                     _btnUpdate.IsEnabled = !_running;
                     if (err != null || string.IsNullOrEmpty(latestVer))
                     {
                         _btnUpdate.Content = Loc.T("Обновления", "Updates");
-                        if (!silent) ShowToast(Loc.T("Не удалось проверить обновления", "Could not check for updates"), "warn");
+                        if (!silent)
+                            ShowToast(manifestInvalid ? err : Loc.T("Не удалось проверить обновления: ", "Update check failed: ") + (err ?? ""), "warn");
                         return;
                     }
                     if (UpdateConfig.CompareVersions(latestVer, UpdateConfig.CurrentVersion) > 0)
                     {
                         _availableUpdateVer = latestVer;
-                        _availableSetupUrl = !string.IsNullOrEmpty(setupUrl) ? setupUrl : UpdateConfig.ReleasesUrl;
+                        _availableSetupUrl = setupUrl;
+                        _availableSetupSha256 = setupSha;
+                        _availableSetupSize = setupSize;
+                        _availableFilesTotalSize = filesTotalSize;
+                        _availableNotesRu = notesRu;
+                        _availableNotesEn = notesEn;
                         _btnUpdate.Content = Loc.T("Обновить до " + latestVer, "Update to " + latestVer);
-                        ShowToast(Loc.T("Доступна новая версия SliceIt " + latestVer + "!", "New SliceIt " + latestVer + " is available!"), "ok");
+                        if (!silent) OpenUpdateModal();
+                        else ShowToast(Loc.T("Доступна новая версия SliceIt " + latestVer + "!", "New SliceIt " + latestVer + " is available!"), "ok");
                     }
                     else
                     {
-                        _btnUpdate.Content = Loc.T("Обновления", "Updates");
-                        if (!silent) ShowToast(Loc.T("Установлена последняя версия " + UpdateConfig.CurrentVersion + " ✓", "You're on the latest version " + UpdateConfig.CurrentVersion + " ✓"), "ok");
+                        _availableUpdateVer = null;
+                        if (!silent)
+                        {
+                            _btnUpdate.Content = Loc.T("✓ Версия " + UpdateConfig.CurrentVersion + " актуальна",
+                                                       "✓ v" + UpdateConfig.CurrentVersion + " up to date");
+                            ShowToast(Loc.T("Установлена последняя версия " + UpdateConfig.CurrentVersion + " ✓",
+                                            "You're on the latest version " + UpdateConfig.CurrentVersion + " ✓"), "ok");
+                            ResetUpdateButtonAfterDelay();
+                        }
+                        else
+                        {
+                            _btnUpdate.Content = Loc.T("Обновления", "Updates");
+                        }
                     }
                 }));
             });
         }
 
-        static void LaunchUpdateFlow()
+        static void StartUpdateDownload()
         {
-            if (_running) return;
-            try
-            {
-                string curDir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                string updater = System.IO.Path.Combine(curDir, "Uninstall.exe");
-                if (File.Exists(updater))
-                {
-                    ProcessStartInfo psi = new ProcessStartInfo(updater, "--update --lang " + Loc.Code);
-                    psi.WorkingDirectory = curDir;
-                    psi.UseShellExecute = true;
-                    Process.Start(psi);
-                    _win.Close();
-                    return;
-                }
-            }
-            catch { }
+            if (_downloadingUpd || _running || string.IsNullOrEmpty(_availableUpdateVer)) return;
 
-            string url = !string.IsNullOrEmpty(_availableSetupUrl) ? _availableSetupUrl : UpdateConfig.SiteUrl;
-            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+            string targetVer = _availableUpdateVer;
+            string setupUrl = _availableSetupUrl;
+            string expectedSha = _availableSetupSha256;
+            long expectedSize = _availableSetupSize;
+            long requiredBytes = Math.Max(5L * 1024 * 1024, (long)Math.Ceiling(2.5 * (Math.Max(0, expectedSize) + Math.Max(0, _availableFilesTotalSize))));
+            string installDir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+
+            // Re-verify strict manifest invariants right before download
+            if (!UpdateConfig.UrlMatchesVersionTag(setupUrl, targetVer) || !UpdateConfig.IsValidSha256(expectedSha))
+            {
+                _updModalErr.Text = Loc.T("Ошибка безопасности: URL или SHA-256 не соответствуют версии v" + targetVer,
+                                          "Security error: URL tag or SHA-256 mismatch for v" + targetVer);
+                _updModalErr.Visibility = Visibility.Visible;
+                RefreshUpdateModalTexts();
+                return;
+            }
+
+            long availTemp, availInstall;
+            if (!UpdateConfig.HasEnoughFreeSpace(UpdateConfig.UpdatesTempRoot, requiredBytes, out availTemp) ||
+                !UpdateConfig.HasEnoughFreeSpace(installDir, requiredBytes, out availInstall))
+            {
+                _updModalErr.Text = Loc.T("Недостаточно свободного места на диске для безопасного обновления.",
+                                          "Not enough free disk space for a safe update.");
+                _updModalErr.Visibility = Visibility.Visible;
+                RefreshUpdateModalTexts();
+                return;
+            }
+
+            _downloadingUpd = true;
+            _cancelUpdDl = false;
+            _updModalErr.Text = "";
+            _updModalErr.Visibility = Visibility.Collapsed;
+            _updModalProgWrap.Visibility = Visibility.Visible;
+            _updModalBar.BeginAnimation(RangeBase.ValueProperty, null);
+            _updModalBar.Value = 0;
+            _updModalStatus.Text = Loc.T("Подготовка изолированной папки…", "Preparing isolated update folder…");
+            _updGoBtn.IsEnabled = false;
+            _updCancelBtn.IsEnabled = true;
+            _btnUpdate.IsEnabled = false;
+            RefreshUpdateModalTexts();
+
+            string langCode = Loc.Code;
+            int myPid = Process.GetCurrentProcess().Id;
+
+            Task.Run(delegate
+            {
+                string workDir = System.IO.Path.Combine(
+                    UpdateConfig.UpdatesTempRoot,
+                    "v" + targetVer + "-" + Guid.NewGuid().ToString("N").Substring(0, 6));
+                string partPath = System.IO.Path.Combine(workDir, "SliceItSetup." + Guid.NewGuid().ToString("N").Substring(0, 8) + ".part");
+                string setupPath = System.IO.Path.Combine(workDir, "SliceItSetup.exe");
+                string err = null;
+                bool cancelled = false;
+
+                try
+                {
+                    UpdateConfig.CleanupOldUpdateDirs(UpdateConfig.UpdatesTempRoot, workDir);
+                    Directory.CreateDirectory(workDir);
+                    UpdateConfig.EnableTls12();
+
+                    HttpWebRequest req = (HttpWebRequest)WebRequest.Create(setupUrl);
+                    req.Method = "GET";
+                    req.Timeout = 15000;
+                    req.ReadWriteTimeout = 30000;
+                    req.AllowAutoRedirect = true;
+                    req.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+                    req.Headers.Add("Cache-Control", "no-cache, no-store, max-age=0");
+                    req.Headers.Add("Pragma", "no-cache");
+                    req.UserAgent = "SliceIt/" + UpdateConfig.CurrentVersion;
+                    TrackActiveUpdateReq(req);
+
+                    Stopwatch sw = Stopwatch.StartNew();
+                    long lastUiMs = -200;
+
+                    using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                    using (Stream rs = resp.GetResponseStream())
+                    using (FileStream fs = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 256 * 1024))
+                    {
+                        long total = resp.ContentLength > 0 ? resp.ContentLength : expectedSize;
+                        byte[] buf = new byte[64 * 1024];
+                        long got = 0;
+                        int n;
+                        while ((n = rs.Read(buf, 0, buf.Length)) > 0)
+                        {
+                            if (_cancelUpdDl) { cancelled = true; break; }
+                            fs.Write(buf, 0, n);
+                            got += n;
+                            long nowMs = sw.ElapsedMilliseconds;
+                            if (nowMs - lastUiMs >= 120)
+                            {
+                                lastUiMs = nowMs;
+                                double pct = total > 0 ? Math.Min(96.0, got * 96.0 / total) : 50.0;
+                                long gotKb = got / 1024;
+                                long totKb = total > 0 ? total / 1024 : 0;
+                                _win.Dispatcher.BeginInvoke(new Action(delegate
+                                {
+                                    _updModalBar.Value = pct;
+                                    _updModalStatus.Text = totKb > 0
+                                        ? string.Format(Loc.T("Скачиваю SliceItSetup.exe… {0:N0}% ({1:N0} / {2:N0} КБ)",
+                                                              "Downloading SliceItSetup.exe… {0:N0}% ({1:N0} / {2:N0} KB)"), pct, gotKb, totKb)
+                                        : string.Format(Loc.T("Скачиваю SliceItSetup.exe… {0:N0} КБ", "Downloading SliceItSetup.exe… {0:N0} KB"), gotKb);
+                                }));
+                            }
+                        }
+                    }
+
+                    TrackActiveUpdateReq(null);
+                    if (_cancelUpdDl) cancelled = true;
+                    if (!cancelled)
+                    {
+                        _win.Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            _updModalBar.Value = 98;
+                            _updModalStatus.Text = Loc.T("Проверяю SHA-256 и целостность…", "Verifying SHA-256 integrity…");
+                        }));
+
+                        long actualSize = new FileInfo(partPath).Length;
+                        if (expectedSize > 0 && actualSize != expectedSize)
+                            throw new InvalidDataException(Loc.T("Размер файла не совпадает с манифестом", "Downloaded size does not match manifest"));
+
+                        string gotSha = UpdateConfig.ComputeSha256(partPath);
+                        if (!string.Equals(gotSha, expectedSha, StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException(Loc.T("Не совпал SHA-256 — файл повреждён или подменён", "SHA-256 mismatch — file is corrupted or tampered"));
+
+                        if (File.Exists(setupPath)) File.Delete(setupPath);
+                        File.Move(partPath, setupPath);
+                    }
+                }
+                catch (WebException)
+                {
+                    if (_cancelUpdDl) cancelled = true;
+                    else err = Loc.T("Обрыв сети при скачивании обновления", "Network error while downloading update");
+                }
+                catch (Exception ex)
+                {
+                    if (_cancelUpdDl) cancelled = true;
+                    else err = ex.Message;
+                }
+                finally
+                {
+                    TrackActiveUpdateReq(null);
+                    try { if (File.Exists(partPath)) File.Delete(partPath); } catch { }
+                    if (cancelled || err != null)
+                    {
+                        try { if (Directory.Exists(workDir)) Directory.Delete(workDir, true); } catch { }
+                    }
+                }
+
+                _win.Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    _downloadingUpd = false;
+                    _btnUpdate.IsEnabled = !_running;
+                    if (cancelled)
+                    {
+                        _updModalProgWrap.Visibility = Visibility.Collapsed;
+                        _updModalErr.Text = Loc.T("Загрузка отменена.", "Download cancelled.");
+                        _updModalErr.Visibility = Visibility.Visible;
+                        _updGoBtn.IsEnabled = true;
+                        _updCancelBtn.IsEnabled = true;
+                        RefreshUpdateModalTexts();
+                        return;
+                    }
+                    if (err != null)
+                    {
+                        _updModalProgWrap.Visibility = Visibility.Collapsed;
+                        _updModalErr.Text = err;
+                        _updModalErr.Visibility = Visibility.Visible;
+                        _updGoBtn.IsEnabled = true;
+                        _updCancelBtn.IsEnabled = true;
+                        RefreshUpdateModalTexts();
+                        return;
+                    }
+
+                    try
+                    {
+                        _updModalBar.Value = 100;
+                        _updModalStatus.Text = Loc.T("Запускаю установщик v" + targetVer + "…", "Launching v" + targetVer + " updater…");
+                        ProcessStartInfo psi = new ProcessStartInfo();
+                        psi.FileName = setupPath;
+                        psi.Arguments = string.Format(
+                            "--update --dir \"{0}\" --pid {1} --target-ver \"{2}\" --lang \"{3}\"",
+                            (installDir ?? "").TrimEnd('\\'), myPid, targetVer, langCode);
+                        psi.WorkingDirectory = workDir;
+                        psi.UseShellExecute = true;
+                        Process.Start(psi);
+                        _funnel.AnimateClose();
+                    }
+                    catch (Exception ex)
+                    {
+                        _updModalProgWrap.Visibility = Visibility.Collapsed;
+                        _updModalErr.Text = Loc.T("Не удалось запустить установщик: ", "Failed to launch updater: ") + ex.Message;
+                        _updModalErr.Visibility = Visibility.Visible;
+                        _updGoBtn.IsEnabled = true;
+                        _updCancelBtn.IsEnabled = true;
+                        RefreshUpdateModalTexts();
+                    }
+                }));
+            });
         }
 
         // ---------- Keyboard & List Events ----------
@@ -1659,7 +2062,8 @@ namespace SliceIt
         {
             if (e.Key == Key.Escape)
             {
-                if (_ffOverlay.Visibility == Visibility.Visible) { if (!_downloadingFf) { _pendingAddPaths = null; CloseModal(_ffOverlay, _ffCard); } e.Handled = true; }
+                if (_updOverlay.Visibility == Visibility.Visible) { if (!_downloadingUpd) CloseModal(_updOverlay, _updCard); e.Handled = true; }
+                else if (_ffOverlay.Visibility == Visibility.Visible) { if (!_downloadingFf) { _pendingAddPaths = null; CloseModal(_ffOverlay, _ffCard); } e.Handled = true; }
                 else if (_unOverlay.Visibility == Visibility.Visible) { CloseModal(_unOverlay, _unCard); e.Handled = true; }
                 else if (_diskOverlay.Visibility == Visibility.Visible) { CloseModal(_diskOverlay, _diskCard); e.Handled = true; }
                 else if (_pkOverlay.Visibility == Visibility.Visible)

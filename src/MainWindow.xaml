@@ -1,4 +1,4 @@
-﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="SliceIt" Width="580" Height="880" WindowStartupLocation="CenterScreen"
@@ -555,7 +555,7 @@
       <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#38BF5AF2" Offset="0"/><GradientStop Color="#00BF5AF2" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
     </Ellipse>
 
-    <!-- ============ Title bar (Clean left brand, Glass Circles on right, Spring Follow drag) ============ -->
+    <!-- ============ Title bar (Clean left brand, Glass Circles on right, 1:1 native drag) ============ -->
     <Grid x:Name="titleBar" Grid.Row="0" Background="Transparent">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0" IsHitTestVisible="False">
         <Image x:Name="logo" Width="18" Height="18" Margin="0,0,8,0"/>
@@ -572,7 +572,12 @@
           <Style TargetType="StackPanel">
             <Style.Triggers>
               <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
-                <Setter Property="Opacity" Value="0.45"/>
+                <DataTrigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.15"/>
+                </Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+                <DataTrigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                </Storyboard></BeginStoryboard></DataTrigger.ExitActions>
               </DataTrigger>
             </Style.Triggers>
           </Style>
@@ -790,7 +795,7 @@
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-              <TextBlock x:Name="appVer" Text="SliceIt 2.4.1" FontSize="14" FontWeight="SemiBold"/>
+              <TextBlock x:Name="appVer" Text="SliceIt" FontSize="14" FontWeight="SemiBold"/>
               <TextBlock x:Name="appPathHint" FontSize="11" Opacity="0.58" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
               <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
                 <TextBlock x:Name="ffHint" FontSize="11" Opacity="0.58" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -1043,6 +1048,42 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="116"/></Grid.ColumnDefinitions>
             <Button x:Name="ffDlBtn" Grid.Column="0" Style="{StaticResource Primary}" Content="Скачать FFmpeg" Height="42" FontSize="13.5"/>
             <Button x:Name="ffCancelBtn" Grid.Column="2" Style="{StaticResource Glass}" Content="Отмена" Height="42" FontSize="13.5"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============ App update modal ============ -->
+    <Grid x:Name="updOverlay" Grid.RowSpan="3" Visibility="Collapsed" Opacity="0">
+      <Border x:Name="updDim" Background="#B0000000"/>
+      <Border x:Name="updCard" Width="452" VerticalAlignment="Center" CornerRadius="20" BorderBrush="{StaticResource ModalBorderSpecular}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FA262E48" Offset="0"/><GradientStop Color="#FA1B1E2B" Offset="0.6"/><GradientStop Color="#FA242442" Offset="1"/></LinearGradientBrush></Border.Background>
+        <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
+        <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.6" Color="Black"/></Border.Effect>
+        <StackPanel Margin="24,24,24,22">
+          <Border Width="52" Height="52" CornerRadius="15" HorizontalAlignment="Center">
+            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF5AC8FA" Offset="0"/><GradientStop Color="#FF0A84FF" Offset="0.6"/><GradientStop Color="#FF0066D6" Offset="1"/></LinearGradientBrush></Border.Background>
+            <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="updModalTitle" Text="Доступно обновление SliceIt" FontSize="18.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,4" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+          <TextBlock x:Name="updModalMeta" FontSize="12" Opacity="0.68" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
+          <Border CornerRadius="12" Background="#16FFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1" Padding="14,10" Margin="0,14,0,0" MaxHeight="160">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <TextBlock x:Name="updModalNotes" FontSize="12.5" Opacity="0.88" TextWrapping="Wrap" LineHeight="19"/>
+            </ScrollViewer>
+          </Border>
+          <StackPanel x:Name="updModalProgWrap" Margin="0,14,0,0" Visibility="Collapsed">
+            <ProgressBar x:Name="updModalBar" Minimum="0" Maximum="100" Value="0"/>
+            <TextBlock x:Name="updModalStatus" FontSize="11.5" Opacity="0.82" HorizontalAlignment="Center" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular"/>
+          </StackPanel>
+          <TextBlock x:Name="updModalErr" FontSize="12" Foreground="#FFFF7B73" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0" Visibility="Collapsed"/>
+          <Grid Margin="0,18,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="116"/></Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+              <Button x:Name="updGoBtn" Style="{StaticResource Primary}" Content="Обновить" Height="42" FontSize="13.5"/>
+              <Border x:Name="updGoSpot" CornerRadius="12" IsHitTestVisible="False" Opacity="0"/>
+            </Grid>
+            <Button x:Name="updCancelBtn" Grid.Column="2" Style="{StaticResource Glass}" Content="Позже" Height="42" FontSize="13.5"/>
           </Grid>
         </StackPanel>
       </Border>

@@ -1,8 +1,48 @@
 [
   {
+    "version": "2.5",
+    "date": "2026-12-28",
+    "latest": true,
+    "title": "Эффект воронки (Funnel Warp), перетаскивание 1:1, установщик без прав админа и единый VERSION",
+    "title_en": "Funnel Warp Window Motion, Native 1:1 Dragging, Zero-Admin Setup & Unified VERSION",
+    "tag": "release",
+    "categories": ["design", "perf", "fix"],
+    "releaseUrl": "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.5",
+    "downloadUrl": "https://github.com/Master202p-dev/SliceIt/releases/download/v2.5/SliceItSetup.exe",
+    "story": "Заменили пружинное перетаскивание на мгновенное нативное 1:1 (DragMove) без отставания от курсора, а сворачивание, разворот и открытие окна перевели на GPU-эффект воронки (Funnel Warp, 380 мс) к панели задач. Установщик SliceItSetup.exe теперь работает полностью без прав администратора (%LOCALAPPDATA%\\SliceIt, HKCU), а нумерация версий переведена на строгий формат X.Y из единого файла VERSION.",
+    "story_en": "Replaced spring-lag window dragging with instant native 1:1 DragMove, and upgraded window minimize, restore and open to a GPU Funnel Warp animation (380 ms) into the taskbar. SliceItSetup.exe now installs completely without administrator privileges (%LOCALAPPDATA%\\SliceIt, HKCU), and versioning is unified in strict X.Y format via a single root VERSION file.",
+    "highlights": [
+      {
+        "type": "new",
+        "text": "GPU-эффект воронки (Funnel Warp, 380 мс) при открытии, сворачивании и развороте обоих окон (Viewport3D + MeshGeometry3D 16×24 поверх DPI-снимка с тёмной скруглённой подложкой под Mica/Acrylic, 0% нагрузки в покое)",
+        "text_en": "GPU Funnel Warp animation (380 ms) on window open, minimize and restore across both app and installer (16×24 Viewport3D mesh over a DPI-aware snapshot with rounded dark glass backing, 0% idle CPU)"
+      },
+      {
+        "type": "perf",
+        "text": "Перетаскивание окна за шапку теперь строго 1:1 за курсором через нативный DragMove() без задержек и конфликтов с композитором DWM, с фильтром интерактивных кнопок",
+        "text_en": "Window dragging is now strictly 1:1 cursor-locked via native DragMove() with zero cursor lag or DWM artifacts, while keeping title bar controls cleanly clickable"
+      },
+      {
+        "type": "new",
+        "text": "Безопасное обновление без смешивания версий: стеклянная модалка обновления с 6 состояниями кнопки, no-cache манифест с проверкой тега /vX.Y/, изолированная загрузка нового Setup.exe с отменой, подготовка в .staging и полный автооткат .rollback при сбое",
+        "text_en": "Zero-mix safe updater: glass update modal with 6 honest button states, no-cache manifest with strict /vX.Y/ URL tag validation, isolated Setup.exe download with instant abort, plus .staging and full .rollback on error"
+      },
+      {
+        "type": "new",
+        "text": "Установщик SliceItSetup.exe работает без прав администратора (asInvoker, установка в %LOCALAPPDATA%\\SliceIt, ярлыки и регистрация в HKCU) с ожиданием выхода старого процесса (--pid) и проверкой итогового SHA-256 и версии",
+        "text_en": "Zero-admin SliceItSetup.exe installer (asInvoker, %LOCALAPPDATA%\\SliceIt, user shortcuts, HKCU registration) with previous-process --pid wait and post-swap SHA-256 & FileVersion verification"
+      },
+      {
+        "type": "perf",
+        "text": "Плавное 150 мс затухание кнопок Glass Circles в неактивном окне (с учётом Reduced Motion) и единый файл VERSION (X.Y) + скрипт bump-version.ps1 с автопереходом 1.9 → 2.0",
+        "text_en": "Smooth 150 ms inactive-window fade on right-aligned Glass Circles (Reduced Motion aware) plus a single root VERSION file (strict X.Y) and bump-version.ps1 (automatic 1.9 → 2.0 rollover)"
+      }
+    ]
+  },
+  {
     "version": "2.4.1",
     "date": "2026-12-27",
-    "latest": true,
+    "latest": false,
     "title": "Плавное закрытие по Alt+F4, Reduced Motion в XAML и микро-полировка сайта",
     "title_en": "Smooth Alt+F4 Close, XAML Reduced Motion & Website Micro-Polish",
     "tag": "release",

@@ -25,24 +25,26 @@
 
 ```text
 auto-cut-video/ (репозиторий: SliceIt)
+├── VERSION                   # Единственный источник версии строго в формате X.Y (например, 2.5)
+├── bump-version.ps1          # Повышение версии (-Type minor|major, автопереход 1.9 -> 2.0)
 ├── README.md                 # Главная страница на GitHub (описание, скриншоты, сборка, безопасность)
 ├── LICENSE                   # MIT License
 ├── CHANGELOG.md              # Текстовая история версий (зеркало влога)
 ├── RELEASE_MANUAL.md         # ЭТА мастер-инструкция (читать и обновлять перед каждым релизом!)
 ├── .gitignore                # Исключает backup/, *.bak, временные файлы
-├── build.ps1                 # Сборка SliceIt.exe -> генерация SHA-256 + manifest.json -> сборка SliceItSetup.exe
+├── build.ps1                 # Читает VERSION -> сборка SliceIt.exe -> SHA-256 + manifest.json -> сборка SliceItSetup.exe
 ├── release.ps1               # Автоматизация релиза: тест + сборка + публикация в GitHub & GitHub Releases
 ├── src/
 │   ├── App.cs                # Приложение SliceIt (C# 5, WPF, .NET 4.x) + проверка обновлений
 │   ├── MainWindow.xaml       # Стеклянный интерфейс главного окна
 │   ├── DateIcon.cs           # Генератор иконок-календарей для папок по дате
-│   ├── Installer.cs          # Умный установщик/апдейтер с открытым исходным кодом (SHA-256 + безопасная очистка)
+│   ├── Installer.cs          # Умный установщик/апдейтер без прав админа (%LOCALAPPDATA%, SHA-256, защита медиа)
 │   ├── Installer.xaml        # Стеклянный интерфейс установщика с отчётом проверки файлов
-│   ├── UpdateConfig.cs       # Общая конфигурация URL манифеста/репозитория (одно место для правки OWNER/REPO)
+│   ├── UpdateConfig.cs       # Общая конфигурация URL манифеста/репозитория (версия подтягивается из VERSION)
 │   ├── Lang.cs               # Модуль локализации RU (основной) + EN
 │   ├── FfmpegHelper.cs       # Глубокий поиск FFmpeg (реестр PATH, WinGet, AppData) + прямой HTTPS-загрузчик без winget
-│   ├── SmoothWindowPhysics.cs# Разблокировка 144+ FPS, физика окна Spring Follow, плавные open/min/close и PointerSpotlight
-│   └── setup.manifest        # Манифест UAC
+│   ├── FunnelWindowAnimator.cs# GPU-эффект воронки Funnel Warp (380 мс), 1:1 DragMove, плавное закрытие, PointerSpotlight и XAML Reduced Motion
+│   └── setup.manifest        # Шаблон манифеста asInvoker (версия подставляется из VERSION при сборке)
 ├── build/
 │   ├── icon.ico              # Иконка приложения
 │   └── setup.ico             # Иконка установщика
@@ -109,28 +111,37 @@ auto-cut-video/ (репозиторий: SliceIt)
 
 ## 5. Процедура каждого будущего обновления (Release Runbook)
 
-При выходе новой версии `X.Y.Z`:
+При выходе новой версии строго в формате **`X.Y`** (после `1.9` → `2.0`):
 1. Прочитать `RELEASE_MANUAL.md` целиком.
-2. Обновить версию в:
-   - `src/App.cs` (`AssemblyVersion` / `AssemblyFileVersion` / `AppVersion`)
-   - `src/MainWindow.xaml` (`appVer`)
-   - `src/Installer.cs` (`AssemblyVersion` / `AppVersion`)
-   - `src/Installer.xaml` (`vX.Y`, заголовок завершения)
-   - `src/setup.manifest` (`version`)
-3. Добавить новый пост во влог в `docs/changelog.json` и в `CHANGELOG.md`.
+2. Повысить версию **в единственном файле `VERSION`**:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\bump-version.ps1 -Type minor   # или -Type major
+   ```
+   (`build.ps1` сам подставит версию в `AssemblyVersion`, `setup.manifest`, `UpdateConfig.CurrentVersion` и `docs/manifest.json`).
+3. Добавить новый пост во влог в `docs/changelog.json` (сверху, `latest: true`), в `CHANGELOG.md` / `CHANGELOG.en.md` и обновить fallback-версию в `docs/index.html`.
 4. Запустить сборку и проверку:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\build.ps1
+   powershell -ExecutionPolicy Bypass -File .\test-updater.ps1
    ```
-   (`build.ps1` сам пересчитает SHA-256 и обновит `docs/manifest.json` и встроит его в `SliceItSetup.exe`).
-5. Запустить автотест установщика (`SmartScan` + проверка защиты видео/фото + удаление старых файлов приложения + проверка SHA-256).
-6. Запустить `release.ps1` (или `git add/commit/push` + `gh release create vX.Y.Z SliceItSetup.exe SliceIt.exe docs/manifest.json`).
-7. Проверить живую страницу на GitHub Pages и прямую ссылку скачивания в Releases.
+5. Проверить `0` запрещённых брендовых слов и `0` утечек приватности, а также живой запуск `SliceIt.exe` и `SliceItSetup.exe` (без прав админа).
+6. Запустить `release.ps1` (коммит в `main` без `.exe`, обновление GitHub Pages и публикация GitHub Release `vX.Y`).
+7. Проверить живую страницу на GitHub Pages (`HTTP 200`), `manifest.json` и `SHA-256` бинарников на CDN Releases.
 8. Записать итог в журнал `RELEASE_MANUAL.md`.
 
 ---
 
-## 6. Чек-лист текущего релиза v2.4.1 (плавное Alt+F4 закрытие, Reduced Motion в XAML, полировка сайта и 0 упоминаний сторонних брендов)
+## 6. Чек-лист текущего релиза v2.5 (Funnel Warp, 1:1 DragMove, установщик без прав админа, единый VERSION X.Y)
+
+- [x] `VERSION` (`2.5`) + `bump-version.ps1` (`1.9 → 2.0`) + автоматическая генерация `VersionInfo.g.cs` и `setup.manifest` внутри `build.ps1`
+- [x] `src/FunnelWindowAnimator.cs` — GPU-эффект воронки (`Funnel Warp`, `380 мс`) при открытии/сворачивании/развороте с тёмной скруглённой подложкой под Mica/Acrylic, нативное перетаскивание `1:1` (`DragMove`), плавное `Alt+F4` закрытие, `PointerSpotlight` и `LoadXamlWithMotion`
+- [x] `src/UpdateConfig.cs` + `src/App.cs` + `src/Installer.cs` + `src/setup.manifest` — полная архитектура обновлений без смешивания версий (no-cache манифест, проверка тега `/vX.Y/`, 6 состояний кнопки + стеклянная модалка обновления с отменой `req.Abort()`, изолированный `%LOCALAPPDATA%\SliceIt\updates\`, `--dir`/`--pid`/`--target-ver`, `.staging` + `SwapWithRollback` с автооткатом, проверка `SHA-256` и `FileVersionInfo`, работа без прав админа `asInvoker`/`HKCU`)
+- [x] `test-updater.ps1` — расширен до полной матрицы из 8 сценариев (включая реальную симуляцию сбоя с заблокированным файлом и автооткатом `.rollback`)
+- [x] `src/MainWindow.xaml` + `src/Installer.xaml` — плавное `150 мс` затухание `Glass Circles` в неактивном окне, динамическая версия из `VERSION`
+- [x] `docs/index.html`, `docs/changelog.json`, `CHANGELOG*`, `README*`, `RELEASE_MANUAL.md` — обновлены под `v2.5`, 0 упоминаний сторонних брендов
+- [x] Локальные проверки (`build.ps1`, `test-updater.ps1`, `LoadXamlWithMotion`, живой запуск `SliceIt.exe` и `SliceItSetup.exe` без UAC, WCAG AA, аудит приватности и брендов), публикация `v2.5` и живая проверка
+
+### Предыдущий релиз v2.4.1 (выполнен ✅)
 
 - [x] `RELEASE_MANUAL.md` — вычищены все оставшиеся упоминания сторонних брендов (0 совпадений по всему репозиторию, включая мастер-инструкцию)
 - [x] `src/SmoothWindowPhysics.cs` + `src/App.cs` + `src/Installer.cs` — плавное закрытие `AnimateClose()` при `Alt+F4` и закрытии из панели задач (с блокировкой во время активной установки и мгновенным выходом при `SessionEnding`), плюс `LoadXamlWithMotion` для соблюдения системного режима «Уменьшить движение» даже в XAML `ControlTemplate.Triggers`
@@ -189,11 +200,12 @@ auto-cut-video/ (репозиторий: SliceIt)
 - **Сайт и влог обновлений (GitHub Pages):** https://Master202p-dev.github.io/SliceIt/
 - **Онлайн-манифест автообновлений:** https://Master202p-dev.github.io/SliceIt/manifest.json
 - **Открытый репозиторий:** https://github.com/Master202p-dev/SliceIt
-- **Релиз v2.4.1 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.1
+- **Релиз v2.5 (прямые загрузки CDN):** https://github.com/Master202p-dev/SliceIt/releases/tag/v2.5
 
 ---
 
 ## 7. Журнал работы (последнее сверху)
+- **2026-12-27 (ОПУБЛИКОВАНО v2.4.1 ✅)**: Точечная полировка по итогам аудита v2.4.0 (коммит `4f52a301`, 28 файлов, GitHub Release `v2.4.1`). Полностью вычищены оставшиеся упоминания сторонних брендов из `RELEASE_MANUAL.md` (0 совпадений по всему репозиторию). В `src/SmoothWindowPhysics.cs` добавлен перехват `Window.Closing` для плавного `AnimateClose()` при `Alt+F4` и закрытии из панели задач (с блокировкой во время активной установки и мгновенным выходом при `SessionEnding`), а также `LoadXamlWithMotion` для соблюдения системного режима «Уменьшить движение» даже внутри XAML `ControlTemplate.Triggers`. В `docs/index.html` увеличен отступ тире во влоге (`20 px`), исправлена отмена таймеров в `replayScan()` и добавлено выравнивание 3D-наклона демо-окна над кнопками. Все проверки и живой CDN SHA-256 пройдены.
 - **2026-12-27 (ОПУБЛИКОВАНО v2.4.0 ✅)**: Полное внедрение всех стандартов `NEON_UI_ANIMATION_GUIDE.md` (коммит `37598e37`, 28 файлов, GitHub Release `v2.4.0`). Добавлен `src/SmoothWindowPhysics.cs` (разблокировка ≥ 144 FPS, перетаскивание окна по физике Spring Follow с субшагом 240 Гц и 0% CPU в покое, плавные открытие/сворачивание/закрытие и `PointerSpotlight`), перестроены шапки обоих окон (`Glass Circles 28×28 px` справа, перенос `RU / EN` главного окна в спокойный блок внизу, концентрический `28 px` сегмент в установщике), все кнопки переведены на 5-фазный пружинный отклик, сайт переработан с чистым редакционным Master-Detail влогом (1 выбранный релиз, SVG-иконки вместо эмодзи, 0 упоминаний сторонних брендов), пересняты свежие чистые скриншоты RU и EN (`PrintWindow`), проверено вживую (`HTTP 200`, CDN SHA-256 `True`, 0 утечек приватности).
 - **2026-12-27 (ОПУБЛИКОВАНО v2.3.0 ✅)**: Полная полировка по `NEON_UI_ANIMATION_GUIDE.md` (коммит `f94688a5`, 27 файлов, GitHub Release `v2.3.0`). Исправлено 9 багов (атомарное копирование `.sliceit.<runId>.part`, мгновенный `req.Abort()` при закрытии/отмене загрузки FFmpeg, точечная сортированная вставка в очередь без `_items.Clear()`, `Tag`-защита от гонки быстрого открытия/закрытия модалок и тостов, полный перевод статусов очереди, безопасный `try/finally` в `DateIcon.cs`, удаление мёртвого кода `winget`, склонение «5 версий» на сайте). Обновлён контраст до WCAG AA (`≥ 4.5:1`), добавлены Specular Rim, концентрические скругления, табличные цифры, GPU-скроллбар (`ScaleX`), пружинная пилюля `RU | EN`, направленные переходы мастера, тряска при ошибке ввода, Reduced Motion, пауза фоновых орбов и 3D-наклон на сайте. Проверено вживую (0 утечек приватности).
 - **2026-12-26 (ОПУБЛИКОВАНО v2.2.1 ✅)**: Опубликован хотфикс ошибки `ffprobe не найден` (коммит `d923308c`, 27 файлов, GitHub Release `v2.2.1`). Добавлен `src/FfmpegHelper.cs` с глубоким автопоиском FFmpeg (папка программы, `%APPDATA%\SliceIt\bin`, свежий PATH из реестра HKCU/HKLM, WinGet Links/Packages, Scoop, Chocolatey) и встроенной прямой загрузкой `ffmpeg.exe` + `ffprobe.exe` по HTTPS без `winget` как в установщике `SliceItSetup.exe`, так и в стеклянной модалке внутри `SliceIt.exe` (без прав администратора). Все тесты `test-updater.ps1` (5/5), XAML/JS, живой запуск и аудит приватности (0 утечек) пройдены.

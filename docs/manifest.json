@@ -1,28 +1,30 @@
 {
     "app":  "SliceIt",
-    "version":  "2.4.1",
-    "released":  "2026-12-27",
+    "version":  "2.5",
+    "released":  "2026-12-28",
     "siteUrl":  "https://Master202p-dev.github.io/SliceIt/",
     "repoUrl":  "https://github.com/Master202p-dev/SliceIt",
-    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
-    "installerSize":  439296,
-    "installerSha256":  "be9ab713c3835bbe561cfb0dd1d829c32d0374077084243be8d16dfae7854059",
+    "installerUrl":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.5/SliceItSetup.exe",
+    "installerSize":  477696,
+    "installerSha256":  "103413c38f2a8fad4f81f3b7dd54955533ee7fda2ef0dab4eddbc8c36f3f7465",
     "notes":  [
-                  "Плавное закрытие окна теперь работает и при Alt+F4 / закрытии из панели задач (с защитой установщика во время активной установки)",
-                  "Системный режим «Уменьшить движение» (ClientAreaAnimation) теперь распространяется и на все XAML-триггеры кнопок и переключателей",
-                  "Микро-полировка сайта и влога: увеличенный отступ тире, отмена перекрывающихся таймеров в симуляции апдейтера и 0 упоминаний сторонних брендов по всему репозиторию"
+                  "Эффект воронки (Funnel Warp, 380 мс) при сворачивании, развороте и открытии окна + нативное перетаскивание 1:1 за курсором",
+                  "Безопасное обновление без смешивания версий: no-cache манифест, проверка тегов URL и SHA-256, изолированная загрузка нового Setup.exe с отменой, staging + автоматический rollback",
+                  "Установщик SliceItSetup.exe работает без прав администратора (%LOCALAPPDATA%\\SliceIt, регистрация в HKCU) и проверяет место на диске (2.5×)",
+                  "Плавное 150 мс затухание Glass Circles в неактивном окне, единый файл VERSION (X.Y) и bump-version.ps1 (1.9 → 2.0)"
               ],
     "notes_en":  [
-                     "Smooth window close animation now also triggers on Alt+F4 and taskbar close (while guarding active installations)",
-                     "Windows Reduced Motion (ClientAreaAnimation) now automatically applies to all XAML ControlTemplate trigger durations too",
-                     "Website and devlog polish: cleaner em-dash spacing, overlapping timer cancellation in the updater demo, and zero third-party brand mentions repo-wide"
+                     "GPU Funnel Warp animation (380 ms) on window minimize, restore and open, plus crisp native 1:1 cursor dragging",
+                     "Zero-mix safe updater: no-cache manifest, strict URL version-tag \u0026 SHA-256 checks, isolated Setup.exe download with instant abort, plus .staging \u0026 automatic .rollback",
+                     "Zero-admin SliceItSetup.exe (%LOCALAPPDATA%\\SliceIt, HKCU registration) with 2.5× free disk space pre-check",
+                     "Smooth 150 ms inactive-window fade on Glass Circles, unified single-source X.Y VERSION file and bump-version.ps1 (1.9 → 2.0)"
                  ],
     "files":  [
                   {
                       "name":  "SliceIt.exe",
-                      "sha256":  "4d6e9782c0d5b08e24625e79c9cb34e59d3a9ceea3a3ce034626b4eba65ad4d5",
-                      "size":  241664,
-                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceIt.exe",
+                      "sha256":  "b7f206d07460cb15c7cd34c16762ba4a0ebbe51542654e4a27600a81d30a95bb",
+                      "size":  264192,
+                      "url":  "https://github.com/Master202p-dev/SliceIt/releases/download/v2.5/SliceIt.exe",
                       "required":  true
                   }
               ],

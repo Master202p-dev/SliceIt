@@ -5,6 +5,17 @@
 All notable changes to **SliceIt** and the open-source **SliceItSetup** updater.
 Interactive Devlog: https://Master202p-dev.github.io/SliceIt/?lang=en#vlog
 
+## [2.5] — 2026-12-28
+### New
+- **GPU Funnel Warp window motion (380 ms, `src/FunnelWindowAnimator.cs`):** smooth S-curve funnel minimize into the taskbar and reverse emergence on open/restore (`Viewport3D` + `16×24` `MeshGeometry3D` over a DPI-aware snapshot with rounded dark glass backing matching Mica/Acrylic, `0%` idle CPU).
+- **Zero-mix safe updater architecture:** glass update modal with 6 button states, no-cache manifest fetch (`?t=`, `NoCacheNoStore`) with strict `/vX.Y/` URL tag checks, numeric version comparison (`2.5 == 2.5.0`, downgrade guard), isolated `SliceItSetup.exe` download to `%LOCALAPPDATA%\SliceIt\updates\` with instant `req.Abort()`, `--dir`/`--pid`/`--target-ver` hand-off, `.staging-vX.Y` preparation, atomic `SwapWithRollback` with full automatic rollback on error, and post-swap `SHA-256` + `FileVersionInfo` verification.
+- **Zero-admin installer (`asInvoker`):** `SliceItSetup.exe` now installs per-user into `%LOCALAPPDATA%\SliceIt`, creates user Start Menu / Desktop shortcuts, registers in `HKCU`, and checks free disk space (`2.5×`).
+- **Unified `X.Y` versioning:** added single root `VERSION` file and `bump-version.ps1` (automatic `1.9 → 2.0` rollover); `build.ps1` and `release.ps1` read version strictly from `VERSION`.
+
+### Improved
+- **Native `1:1` cursor-locked window dragging (`DragMove`):** eliminated spring drag lag while keeping title bar controls cleanly clickable.
+- **Smooth `150 ms` inactive-window fade (`0.45`) on right-aligned `Glass Circles`**, respecting Windows Reduced Motion across both C# and XAML.
+
 ## [2.4.1] — 2026-12-27
 ### Improved
 - **Smooth `Alt+F4` and taskbar close (`src/SmoothWindowPhysics.cs`):** intercepts `Window.Closing` to run `AnimateClose()` (150 ms ease-in), blocks accidental close during active installation, and exits immediately on Windows `SessionEnding`.

@@ -415,6 +415,7 @@ code {
   color: #bfe0ff; padding: 1px 6px; border-radius: 6px;
 }
 
+.hero > *, .updater-grid > *, .ed-vlog > * { min-width: 0; }
 @media (max-width: 920px) {
   .hero, .updater-grid { grid-template-columns: 1fr; }
   .bento { grid-template-columns: 1fr; }
@@ -427,6 +428,14 @@ code {
   .ed-ver-list { flex-direction: row; overflow-x: auto; max-height: none; gap: 6px; padding-bottom: 2px; }
   .ed-ver-btn { width: auto; flex-shrink: 0; padding: 7px 11px; }
   .ed-article { padding: 20px 18px 18px; min-height: auto; }
+}
+@media (max-width: 520px) {
+  .container { padding: 0 16px; }
+  .nav { gap: 8px; }
+  .nav-right { gap: 6px; }
+  .btn-sm { padding: 7px 11px; font-size: 12.5px; }
+  .scan-item, .sim-row { flex-wrap: wrap; }
+  .app-mode-tag { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
@@ -446,7 +455,7 @@ code {
     <a href="#" class="brand">
       <img src="assets/icon.png" alt="SliceIt">
       <span>SliceIt</span>
-      <span class="brand-ver" id="navVer">v2.4.1</span>
+      <span class="brand-ver" id="navVer">v2.5</span>
     </a>
     <nav class="nav-links">
       <a href="#features" data-i18n="nav_features">Возможности</a>
@@ -470,8 +479,8 @@ code {
   <section class="hero" id="download">
     <div class="reveal">
       <div class="pill-row">
-        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.4.1 · Windows 10 / 11</span></span>
-        <span class="pill">144+ FPS · RU / EN · Open Source</span>
+        <span class="pill"><span class="pill-dot"></span> <span id="heroRelease">Релиз v2.5 · Windows 10 / 11</span></span>
+        <span class="pill">Funnel Warp · RU / EN · Open Source</span>
       </div>
       <h1 id="heroH1">Нарезай большие видео.<br><span class="grad-text">Быстро и без потерь.</span></h1>
       <p class="hero-sub" data-i18n="hero_sub">
@@ -497,7 +506,7 @@ code {
     <div class="app-stage reveal">
       <div class="stage-tabs">
         <button class="stage-tab active" data-stage="sim" data-i18n="tab_sim">Интерактивное демо</button>
-        <button class="stage-tab" data-stage="shot" data-i18n="tab_shot">Живой скриншот v2.4</button>
+        <button class="stage-tab" data-stage="shot" data-i18n="tab_shot">Живой скриншот v2.5</button>
       </div>
 
       <div class="app-window" id="simWindow">
@@ -576,7 +585,7 @@ code {
         </div>
       </div>
 
-      <img src="assets/preview-app.png" alt="SliceIt 2.4 Screenshot" class="real-shot" id="realShot">
+      <img src="assets/preview-app.png" alt="SliceIt 2.5 Screenshot" class="real-shot" id="realShot">
     </div>
   </section>
 
@@ -584,8 +593,8 @@ code {
   <section id="features">
     <div class="reveal">
       <div class="sec-eyebrow" data-i18n="feat_eye">Почему SliceIt</div>
-      <h2 class="sec-title" data-i18n="feat_title">Быстрый как диск. Плавный на 144+ FPS.</h2>
-      <p class="sec-desc" data-i18n="feat_desc">Никакого Electron и сотен мегабайт оперативки — нативный C# / WPF весом ~220 КБ с физикой окна Spring Follow, поддержкой RU / EN и бережным отношением к оригиналам.</p>
+      <h2 class="sec-title" data-i18n="feat_title">Быстрый как диск. Плавный и точный.</h2>
+      <p class="sec-desc" data-i18n="feat_desc">Никакого Electron и сотен мегабайт оперативки — нативный C# / WPF весом ~230 КБ с эффектом воронки Funnel Warp, перетаскиванием 1:1, поддержкой RU / EN и бережным отношением к оригиналам.</p>
     </div>
     <div class="bento">
       <div class="card reveal">
@@ -697,7 +706,7 @@ code {
       <aside class="ed-nav" aria-label="Release versions">
         <div class="ed-nav-head">
           <span data-i18n="ed_nav_title">Обновления</span>
-          <span class="ed-nav-count" id="edVerCount">7</span>
+          <span class="ed-nav-count" id="edVerCount">8</span>
         </div>
         <div class="ed-ver-list" id="edVerList"></div>
       </aside>
@@ -745,11 +754,11 @@ const I18N = {
     hero_h1: 'Нарезай большие видео.<br><span class="grad-text">Быстро и без потерь.</span>',
     hero_sub: "SliceIt режет гигабайтные записи под нужный лимит ГБ за секунды (без перекодирования), раскладывает их по папкам-календарям и обновляется умным инкрементальным апдейтером.",
     dl_btn: "Скачать SliceItSetup.exe", btn_code: "Открытый код",
-    tab_sim: "Интерактивное демо", tab_shot: "Живой скриншот v2.4",
+    tab_sim: "Интерактивное демо", tab_shot: "Живой скриншот v2.5",
     sim_size: "ОБЪЁМ", sim_dur: "ДЛИТЕЛЬНОСТЬ", sim_parts: "ЧАСТЕЙ", sim_queued: "В очереди", sim_copied: "Скопировано",
     sim_max: "Максимум на часть", sim_date_t: "Папки по дате с иконкой", sim_gpu_t: "Точная нарезка (GPU NVENC)",
-    feat_eye: "Почему SliceIt", feat_title: "Быстрый как диск. Плавный на 144+ FPS.",
-    feat_desc: "Никакого Electron и сотен мегабайт оперативки — нативный C# / WPF весом ~220 КБ с физикой окна Spring Follow, поддержкой RU / EN и бережным отношением к оригиналам.",
+    feat_eye: "Почему SliceIt", feat_title: "Быстрый как диск. Плавный и точный.",
+    feat_desc: "Никакого Electron и сотен мегабайт оперативки — нативный C# / WPF весом ~230 КБ с эффектом воронки Funnel Warp, перетаскиванием 1:1, поддержкой RU / EN и бережным отношением к оригиналам.",
     f1_t: "Нарезка без перекодирования", f1_d: "Упаковывает части максимально плотно под заданный лимит ГБ через stream copy. 10 ГБ режется за секунды со 100% оригинальным качеством.",
     f2_t: "Папки-календари по датам", f2_d: "Автоматически раскладывает видео по дате съёмки и рисует для каждой папки уникальную сезонную иконку-календарь (RU и EN) прямо в Проводнике Windows.",
     f3_t: "4-поточный анализ и GPU", f3_d: "Параллельный <code>ffprobe</code> сканирует до 50 файлов за секунду, а встроенный загрузчик сам скачает FFmpeg в 1 клик без <code>winget</code> и прав админа.",
@@ -782,11 +791,11 @@ const I18N = {
     hero_h1: 'Split huge videos.<br><span class="grad-text">Fast, fluid & lossless.</span>',
     hero_sub: "SliceIt packs multi-gigabyte recordings tightly under your target GB limit in seconds (without re-encoding), organizes them into calendar-icon folders, and stays fresh with an open-source incremental updater.",
     dl_btn: "Download SliceItSetup.exe", btn_code: "Open Source",
-    tab_sim: "Interactive Demo", tab_shot: "Live Screenshot v2.4",
+    tab_sim: "Interactive Demo", tab_shot: "Live Screenshot v2.5",
     sim_size: "SIZE", sim_dur: "DURATION", sim_parts: "PARTS", sim_queued: "Queued", sim_copied: "Copied",
     sim_max: "Max per part", sim_date_t: "Date folders with custom icon", sim_gpu_t: "Exact split (GPU NVENC)",
-    feat_eye: "Why SliceIt", feat_title: "As fast as your drive. Fluid at 144+ FPS.",
-    feat_desc: "No Electron bloat or hundreds of megabytes of RAM — native C# / WPF around 220 KB with Spring Follow window physics, bilingual RU / EN UI, and strict protection for your originals.",
+    feat_eye: "Why SliceIt", feat_title: "As fast as your drive. Fluid and crisp.",
+    feat_desc: "No Electron bloat or hundreds of megabytes of RAM — native C# / WPF around 230 KB with GPU Funnel Warp motion, native 1:1 dragging, bilingual RU / EN UI, and strict protection for your originals.",
     f1_t: "Lossless Stream-Copy Splitting", f1_d: "Packs each segment tightly under your target GB limit via stream copy. Splits 10 GB in seconds with 100% original quality.",
     f2_t: "Calendar Date Folders", f2_d: "Automatically organizes videos by recording date and renders custom seasonal calendar folder icons (EN & RU) in Windows Explorer.",
     f3_t: "4-Thread Scan & Auto FFmpeg", f3_d: "Parallel <code>ffprobe</code> analyzes up to 50 files in a flash, and the built-in downloader grabs FFmpeg in 1 click without <code>winget</code> or admin rights.",
@@ -816,12 +825,25 @@ const I18N = {
 };
 
 const FALLBACK_MANIFEST = {
-  version: "2.4.1", released: "2026-12-27", installerSize: 406000, installerSha256: "",
-  installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
+  version: "2.5", released: "2026-12-28", installerSize: 410000, installerSha256: "",
+  installerUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.5/SliceItSetup.exe",
   repoUrl: "https://github.com/Master202p-dev/SliceIt"
 };
 const FALLBACK_VLOG = [
-  { version: "2.4.1", date: "2026-12-27", latest: true,
+  { version: "2.5", date: "2026-12-28", latest: true,
+    releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.5",
+    downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.5/SliceItSetup.exe",
+    title: "Эффект воронки (Funnel Warp), перетаскивание 1:1, установщик без прав админа и единый VERSION",
+    title_en: "Funnel Warp Window Motion, Native 1:1 Dragging, Zero-Admin Setup & Unified VERSION",
+    story: "Перевели сворачивание, разворот и открытие окна на GPU-эффект воронки (Funnel Warp, 380 мс), заменили перетаскивание на нативное 1:1 без задержек, убрали требование прав администратора в установщике и ввели единый файл VERSION (формат X.Y).",
+    story_en: "Upgraded window minimize, restore and open to GPU Funnel Warp (380 ms), switched dragging to instant native 1:1 DragMove, removed admin requirements from SliceItSetup.exe, and unified versioning in a single X.Y VERSION file.",
+    highlights: [
+      { type: "new", text: "GPU-эффект воронки (Funnel Warp, 380 мс) при открытии, сворачивании и развороте окон (0% нагрузки в покое)", text_en: "GPU Funnel Warp animation (380 ms) on window open, minimize and restore (0% idle CPU)" },
+      { type: "perf", text: "Нативное перетаскивание окна 1:1 за курсором (DragMove) без отставания и плавное 150 мс затухание неактивных Glass Circles", text_en: "Instant native 1:1 cursor-locked window dragging (DragMove) and smooth 150 ms inactive-window fade on Glass Circles" },
+      { type: "new", text: "Безопасное обновление без смешивания версий: модалка обновления, no-cache манифест, проверка тега /vX.Y/, .staging + автооткат .rollback и работа без прав администратора (%LOCALAPPDATA%\\SliceIt)", text_en: "Zero-mix safe updater: glass update modal, no-cache manifest, /vX.Y/ URL tag check, .staging + automatic .rollback, and zero-admin install (%LOCALAPPDATA%\\SliceIt)" }
+    ]
+  },
+  { version: "2.4.1", date: "2026-12-27", latest: false,
     releaseUrl: "https://github.com/Master202p-dev/SliceIt/releases/tag/v2.4.1",
     downloadUrl: "https://github.com/Master202p-dev/SliceIt/releases/download/v2.4.1/SliceItSetup.exe",
     title: "Плавное закрытие по Alt+F4, Reduced Motion в XAML и микро-полировка сайта",
@@ -1097,7 +1119,7 @@ function hydrateManifestUI() {
 
 async function loadManifest() {
   try {
-    const r = await fetch('manifest.json?v=2.4.1', { cache: 'no-store' });
+    const r = await fetch('manifest.json?v=2.5', { cache: 'no-store' });
     if (r.ok) curManifest = await r.json();
   } catch {}
   hydrateManifestUI();
@@ -1105,7 +1127,7 @@ async function loadManifest() {
 
 async function loadVlog() {
   try {
-    const r = await fetch('changelog.json?v=2.4.1', { cache: 'no-store' });
+    const r = await fetch('changelog.json?v=2.5', { cache: 'no-store' });
     if (r.ok) {
       const data = await r.json();
       if (Array.isArray(data) && data.length > 0) allPosts = data;
@@ -1206,7 +1228,7 @@ const simWin = document.getElementById('simWindow');
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (simWin && !reducedMotion) {
   simWin.addEventListener('mousemove', e => {
-    if (e.target.closest('button')) { simWin.style.transform = ''; return; }
+    if (e.target.closest('button, input, a')) { simWin.style.transform = ''; return; }
     const r = simWin.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
